@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3433130506679356750}
+  - component: {fileID: -4007410095960181118}
   m_Layer: 0
   m_Name: ShapeHolder_Prefab
   m_TagString: Untagged
@@ -35,6 +36,23 @@ Transform:
   - {fileID: 4606652261798588620}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &-4007410095960181118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 541794973316059664}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e4604da1bac51f45a16809101523b25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Views.ShapeHolderView
+  _cubeObject: {fileID: 0}
+  _sphereObject: {fileID: 0}
+  _cylinderObject: {fileID: 0}
+  _capsuleObject: {fileID: 0}
+  _idleRotateSpeed: 35
 --- !u!1 &2831586963594386315
 GameObject:
   m_ObjectHideFlags: 0

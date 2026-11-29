@@ -210,6 +210,7 @@ GameObject:
   - component: {fileID: 1091731978}
   - component: {fileID: 1091731977}
   - component: {fileID: 1091731976}
+  - component: {fileID: 1091731980}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -287,6 +288,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1091731980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091731975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a741da7e7d531f94a9eb2ad9df006737, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Audio.AudioManager
+  _bgmSource: {fileID: 0}
+  _sfxSource: {fileID: 0}
+  _bgmClip: {fileID: 8300000, guid: 44c878ee323d08e48947e087c698c308, type: 3}
+  _atmInteractClip: {fileID: 8300000, guid: 36d5530864fc4154a986607587c5d23a, type: 3}
+  _atmLockedClip: {fileID: 8300000, guid: 2f5b6c6427417224ca2de0107826e6b6, type: 3}
+  _atmUnlockedClip: {fileID: 8300000, guid: d69cbf7eaabc7144c9c3d26a9a15e68b, type: 3}
+  _keycardPickupClip: {fileID: 8300000, guid: d69cbf7eaabc7144c9c3d26a9a15e68b, type: 3}
+  _laserHitClip: {fileID: 8300000, guid: 2f5b6c6427417224ca2de0107826e6b6, type: 3}
+  _droneAlertClip: {fileID: 8300000, guid: 2f5b6c6427417224ca2de0107826e6b6, type: 3}
+  _doorUnlockedClip: {fileID: 8300000, guid: d69cbf7eaabc7144c9c3d26a9a15e68b, type: 3}
+  _victoryClip: {fileID: 8300000, guid: 067bfdf3e348fb049ba4cb54b5525b31, type: 3}
+  _gameOverClip: {fileID: 8300000, guid: 2f5b6c6427417224ca2de0107826e6b6, type: 3}
 --- !u!1 &1635449489
 GameObject:
   m_ObjectHideFlags: 0

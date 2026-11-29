@@ -190,6 +190,7 @@ GameObject:
   - component: {fileID: 1772281845212530203}
   - component: {fileID: 2096744425611986771}
   - component: {fileID: 7666857699756298684}
+  - component: {fileID: -6675104475801298127}
   m_Layer: 0
   m_Name: ATM_Prefab
   m_TagString: Untagged
@@ -292,6 +293,21 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 9c9c01ea5d9bcf74db52c9818f202508, type: 3}
+--- !u!114 &-6675104475801298127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7381017360545036370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb480aa7fe58b5749aadf6393cb6608d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Views.AtmView
+  _screenPanel: {fileID: 0}
+  _screenText: {fileID: 0}
+  _tweenDuration: 0.25
 --- !u!1 &8759460839006566925
 GameObject:
   m_ObjectHideFlags: 0

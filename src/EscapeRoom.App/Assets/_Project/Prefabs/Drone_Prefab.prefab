@@ -99,6 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2731113840611671995}
+  - component: {fileID: -8057111343419781616}
   m_Layer: 0
   m_Name: Drone_Prefab
   m_TagString: Untagged
@@ -123,6 +124,21 @@ Transform:
   - {fileID: 4920846775138947882}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &-8057111343419781616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2559694029193201599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08c2469fa3605a4294d39244fe0629e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Views.DroneView
+  _eyeRenderer: {fileID: 0}
+  _positionLerpSpeed: 12
+  _rotationLerpSpeed: 10
 --- !u!1 &7720941994910280498
 GameObject:
   m_ObjectHideFlags: 0

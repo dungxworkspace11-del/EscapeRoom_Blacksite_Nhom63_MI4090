@@ -12,5 +12,9 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <Nullable>disable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <None Update="Config\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Levels\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

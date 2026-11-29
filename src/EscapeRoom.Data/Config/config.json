@@ -1,0 +1,12 @@
+{
+  "BaseClearScore": 1000,
+  "TimeBonusPerSecond": 10,
+  "OptimalStepBonus": 300,
+  "LaserPenaltySeconds": 10.0,
+  "LaserPenaltyScore": 150,
+  "LaserHitCooldownSeconds": 1.5,
+  "DroneCatchPenaltySeconds": 15.0,
+  "DroneCatchPenaltyScore": 200,
+  "DroneHitCooldownSeconds": 2.0,
+  "HintPenaltyScore": 50
+}

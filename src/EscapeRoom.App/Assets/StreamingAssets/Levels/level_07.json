@@ -1,0 +1,94 @@
+{
+  "LevelId": "LV07",
+  "LevelName": "Man 7 - Hanh lang Laser",
+  "RoomPrefabName": "Room_Partitioned",
+  "TimeLimitSeconds": 105.0,
+  "ShapeCount": 4,
+  "GridWidth": 9,
+  "GridHeight": 9,
+  "CellSize": 1.0,
+  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
+  "PlayerSpawn": { "X": 1.5, "Y": 0.2, "Z": 1.5 },
+  "DoorPosition": { "X": 7.5, "Y": 1.25, "Z": 8.6 },
+  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
+  "ClueText": "Canh giac 2 cum tia Laser (-10s/lan cham). Dich: Capsule - Cylinder - Sphere - Cube",
+  "TargetShapes": ["Capsule", "Cylinder", "Sphere", "Cube"],
+  "BlockedCells": [
+    { "X": 3, "Z": 1 },
+    { "X": 3, "Z": 2 },
+    { "X": 3, "Z": 3 },
+    { "X": 3, "Z": 4 },
+    { "X": 3, "Z": 5 },
+    { "X": 6, "Z": 3 },
+    { "X": 6, "Z": 4 },
+    { "X": 6, "Z": 5 },
+    { "X": 6, "Z": 6 },
+    { "X": 6, "Z": 7 }
+  ],
+  "Atms": [
+    {
+      "Id": "ATM_GREEN",
+      "Color": "Green",
+      "Position": { "X": 1.2, "Y": 0.0, "Z": 7.5 },
+      "RotationY": 90.0,
+      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "TargetSlotIndex": 0,
+      "InitialShape": "Cube",
+      "RequiredKeycardId": "",
+      "LinkedSlotIndices": []
+    },
+    {
+      "Id": "ATM_RED",
+      "Color": "Red",
+      "Position": { "X": 4.5, "Y": 0.0, "Z": 4.5 },
+      "RotationY": 180.0,
+      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "TargetSlotIndex": 1,
+      "InitialShape": "Sphere",
+      "RequiredKeycardId": "",
+      "LinkedSlotIndices": []
+    },
+    {
+      "Id": "ATM_PURPLE",
+      "Color": "Purple",
+      "Position": { "X": 4.5, "Y": 0.0, "Z": 1.2 },
+      "RotationY": 0.0,
+      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "TargetSlotIndex": 2,
+      "InitialShape": "Cylinder",
+      "RequiredKeycardId": "",
+      "LinkedSlotIndices": []
+    },
+    {
+      "Id": "ATM_YELLOW",
+      "Color": "Yellow",
+      "Position": { "X": 7.8, "Y": 0.0, "Z": 4.5 },
+      "RotationY": -90.0,
+      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "TargetSlotIndex": 3,
+      "InitialShape": "Capsule",
+      "RequiredKeycardId": "",
+      "LinkedSlotIndices": []
+    }
+  ],
+  "Keycards": [],
+  "Lasers": [
+    {
+      "Id": "LASER_01",
+      "Position": { "X": 1.5, "Y": 1.2, "Z": 4.5 },
+      "Size": { "X": 2.8, "Y": 2.4, "Z": 0.5 },
+      "ActiveDuration": 2.5,
+      "InactiveDuration": 2.0,
+      "InitialPhaseOffset": 0.0
+    },
+    {
+      "Id": "LASER_02",
+      "Position": { "X": 7.5, "Y": 1.2, "Z": 2.5 },
+      "Size": { "X": 2.8, "Y": 2.4, "Z": 0.5 },
+      "ActiveDuration": 2.2,
+      "InactiveDuration": 2.0,
+      "InitialPhaseOffset": 1.5
+    }
+  ],
+  "Drones": []
+}

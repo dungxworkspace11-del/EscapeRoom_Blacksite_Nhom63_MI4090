@@ -198,6 +198,95 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1091731975
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1091731979}
+  - component: {fileID: 1091731978}
+  - component: {fileID: 1091731977}
+  - component: {fileID: 1091731976}
+  m_Layer: 0
+  m_Name: GameSystems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1091731976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091731975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 594de0eab39981f46bbf81ee349b6727, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Builder.LevelSceneBuilder
+  _roomSmallPrefab: {fileID: 6168323905879821562, guid: 317c3fd3e7b3f5145b31292c7a36a0b4, type: 3}
+  _roomMediumPrefab: {fileID: 513291300579025709, guid: 2e1870bf91d420343a0499cf7779d60d, type: 3}
+  _roomPartitionedPrefab: {fileID: 7277549671272402531, guid: ce5d57b85417b7a4fb98b17b25fcbf5a, type: 3}
+  _atmPrefab: {fileID: 7381017360545036370, guid: 246c6a3088525e947b2210f37230aee5, type: 3}
+  _shapeHolderPrefab: {fileID: 541794973316059664, guid: 623d8ff504cbe5f4cbac77955a0be995, type: 3}
+  _doorPrefab: {fileID: 557822373012099682, guid: e1d6aeb9737831b42bd43cc5ab4a9817, type: 3}
+  _clueBoardPrefab: {fileID: 1885867839110987885, guid: 70ec7cc5da133944d88af2671ec0b7e3, type: 3}
+  _keycardPrefab: {fileID: 8321568733138249917, guid: 23a3e195835db584c80522662308351a, type: 3}
+  _laserBeamPrefab: {fileID: 6026993579183620142, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+  _dronePrefab: {fileID: 2559694029193201599, guid: f40510ec8e05d7b498b5cc3adad6007c, type: 3}
+  _matGreen: {fileID: 2100000, guid: 927408a419e58524291d7c9ca5621137, type: 2}
+  _matRed: {fileID: 2100000, guid: b2ed00834e73b8a4796d0f3e8dad6c02, type: 2}
+  _matPurple: {fileID: 2100000, guid: 506939a5507918f419a899e7ed43a5ea, type: 2}
+  _matYellow: {fileID: 2100000, guid: 7fcb3374c2276de498ff9fce792523f2, type: 2}
+  _matCyan: {fileID: 2100000, guid: c33338f862ba55448879dcf7888e5589, type: 2}
+--- !u!114 &1091731977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091731975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09db4c379ce78f8488782653c543d7a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Pool.VfxPool
+  _vfxPrefab: {fileID: 9157105887693468085, guid: d7c06acd64405494d918e5fc487cdd92, type: 3}
+  _initialPoolSize: 5
+  _defaultReturnDelay: 2.5
+--- !u!114 &1091731978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091731975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca2ae0bd2733dd94599c5a405f4e7760, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Input.UnityInputAdapter
+  _playerCapsuleTransform: {fileID: 1705993566}
+--- !u!4 &1091731979
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091731975}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1635449489
 GameObject:
   m_ObjectHideFlags: 0
@@ -442,6 +531,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 284852788acddec43a5bcb8eeca481be, type: 3}
+--- !u!4 &1705993566 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4836489984180173158, guid: 284852788acddec43a5bcb8eeca481be, type: 3}
+  m_PrefabInstance: {fileID: 1705993565}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -449,3 +543,4 @@ SceneRoots:
   - {fileID: 1635449491}
   - {fileID: 1705993565}
   - {fileID: 109624999}
+  - {fileID: 1091731979}

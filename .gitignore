@@ -6,6 +6,9 @@ obj/
 *.user
 *.suo
 *.cache
+*.dll
+!src/EscapeRoom.App/Assets/_Project/Plugins/EscapeRoom.Core.dll
+!src/EscapeRoom.App/Assets/_Project/Plugins/EscapeRoom.Data.dll
 *.pdb
 TestResults/
 

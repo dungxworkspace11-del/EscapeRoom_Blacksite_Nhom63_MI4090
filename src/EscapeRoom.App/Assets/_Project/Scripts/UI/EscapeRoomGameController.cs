@@ -130,6 +130,8 @@ namespace EscapeRoom.App.UI
 
             _currentLevelId = levelId;
             LevelDataDto levelData = _levelRepository.LoadLevel(levelId);
+            _overrideDifficulty = ResolveDefaultDifficulty(levelData);
+            _hudPresenter?.ResetLevelHud();
             BuildSceneForLevel(levelData);
 
             _session.StartLevel(levelId);
@@ -197,6 +199,8 @@ namespace EscapeRoom.App.UI
             GameSaveDto preview = _saveManager.Load(DefaultSaveSlot);
             _currentLevelId = preview.LevelId;
             LevelDataDto levelData = _levelRepository.LoadLevel(preview.LevelId);
+            _overrideDifficulty = ResolveDefaultDifficulty(levelData);
+            _hudPresenter?.ResetLevelHud();
             BuildSceneForLevel(levelData);
 
             if (_session.LoadGame(DefaultSaveSlot))
@@ -523,6 +527,22 @@ namespace EscapeRoom.App.UI
 
             Cursor.lockState = isPlaying ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !isPlaying;
+        }
+
+        private static DroneDifficulty ResolveDefaultDifficulty(LevelDataDto levelData)
+        {
+            if (levelData?.Drones != null)
+            {
+                foreach (DroneConfigDto drone in levelData.Drones)
+                {
+                    if (drone != null && drone.Difficulty == DroneDifficulty.Hard)
+                    {
+                        return DroneDifficulty.Hard;
+                    }
+                }
+            }
+
+            return DroneDifficulty.Easy;
         }
 
         private static AtmConfigDto FindAtmConfig(LevelDataDto levelData, string atmId)

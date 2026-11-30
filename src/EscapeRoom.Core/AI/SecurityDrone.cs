@@ -188,6 +188,11 @@ namespace EscapeRoom.Core.AI
 
             if (context.CurrentState != previousState)
             {
+                if (previousState == DroneStateType.Chase && context.CurrentState == DroneStateType.Patrol)
+                {
+                    _fsm.TryTransitionTo(DroneStateType.Return);
+                }
+
                 if (!_fsm.TryTransitionTo(context.CurrentState))
                 {
                     _fsm.ForceState(context.CurrentState);

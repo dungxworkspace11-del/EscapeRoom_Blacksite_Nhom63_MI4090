@@ -68,6 +68,27 @@ namespace EscapeRoom.App.UI
             }
         }
 
+        public void ResetLevelHud()
+        {
+            _slotShapes.Clear();
+            _hintClearTimer = 0f;
+
+            if (_shapesText != null)
+            {
+                _shapesText.text = "SHAPES: -";
+            }
+
+            if (_promptText != null)
+            {
+                _promptText.text = string.Empty;
+            }
+
+            if (_hintText != null)
+            {
+                _hintText.text = string.Empty;
+            }
+        }
+
         public void ShowStatusBanner(string message)
         {
             if (_hintText != null)

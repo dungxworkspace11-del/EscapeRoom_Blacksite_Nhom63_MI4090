@@ -220,6 +220,143 @@ namespace EscapeRoom.Core.Tests
             Assert.Contains(AudioEventType.Victory, audioSpy.Events);
         }
 
+        [Fact]
+        public void GameSession_LaserAndDronePenalties_EnforceCooldown_AndTriggerGameOverOnExpiry()
+        {
+            MockInputProvider input = new MockInputProvider();
+            SpyAudioObserver audioSpy = new SpyAudioObserver();
+            GameSession session = new GameSession(input);
+            session.SubscribeAudioObserver(audioSpy);
+
+            LevelDataDto level = CreateSimpleLevel(timeLimit: 25f);
+            level.Lasers.Add(new LaserConfigDto
+            {
+                Id = "LASER_TEST",
+                Position = new Vec3Dto(3.0f, 1.0f, 3.0f),
+                Size = new Vec3Dto(2.0f, 2.5f, 2.0f),
+                ActiveDuration = 5.0f,
+                InactiveDuration = 1.0f,
+                InitialPhaseOffset = 0.0f
+            });
+            level.Drones.Add(new DroneConfigDto
+            {
+                Id = "DRONE_TEST",
+                Difficulty = DroneDifficulty.Easy,
+                Speed = 0f,
+                AlertRadius = 4.0f,
+                CatchRadius = 1.5f,
+                Waypoints = { new Vec3Dto(5.0f, 0.2f, 5.0f) }
+            });
+
+            GameConfigDto config = new GameConfigDto
+            {
+                LaserPenaltySeconds = 8f,
+                LaserPenaltyScore = 100,
+                LaserHitCooldownSeconds = 2.0f,
+                DroneCatchPenaltySeconds = 12f,
+                DroneCatchPenaltyScore = 150,
+                DroneHitCooldownSeconds = 2.0f
+            };
+
+            session.StartLevel(level, config);
+
+            // Chạm Laser -> trừ 8s và kẹp score >= 0
+            input.PlayerPosition = new Vec3(3.0f, 0.5f, 3.0f);
+            session.FixedUpdate(0.5f);
+            Assert.Equal(16.5f, session.RemainingTime, precision: 3);
+            Assert.Equal(0, session.Score);
+            Assert.Contains(AudioEventType.LaserHit, audioSpy.Events);
+
+            // Ngay trong cooldown -> không trừ phạt Laser lần 2
+            session.FixedUpdate(0.5f);
+            Assert.Equal(16.0f, session.RemainingTime, precision: 3);
+
+            // Chạm Drone -> trừ 12s -> còn 4s
+            input.PlayerPosition = new Vec3(5.0f, 0.2f, 5.0f);
+            session.FixedUpdate(0.5f);
+            Assert.Equal(3.5f, session.RemainingTime, precision: 3);
+            Assert.Contains(AudioEventType.DroneAlert, audioSpy.Events);
+
+            // Hết cooldown Drone -> chạm lại Drone -> tụt về 0s -> GameOver
+            session.FixedUpdate(2.1f);
+            session.FixedUpdate(0.1f);
+            Assert.Equal(0f, session.RemainingTime);
+            Assert.Equal(GameStateType.GameOver, session.CurrentStateType);
+        }
+
+        [Fact]
+        public void GameSession_SaveAndLoad_PreservesDronePositionStateAndHighScoreOnVictory()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "EscapeRoom_GoalTests_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string highScorePath = Path.Combine(tempDir, "highscore.json");
+                MockInputProvider input = new MockInputProvider();
+                MockSaveStorage saveStorage = new MockSaveStorage();
+                HighScoreBoard highScoreBoard = new HighScoreBoard(highScorePath);
+
+                GameSession session = new GameSession(
+                    input,
+                    saveStorage: saveStorage,
+                    highScoreStorage: highScoreBoard);
+                session.PlayerName = "TV1_Tester";
+
+                LevelDataDto level = CreateSimpleLevel(timeLimit: 80f);
+                level.Drones.Add(new DroneConfigDto
+                {
+                    Id = "DRONE_01",
+                    Difficulty = DroneDifficulty.Hard,
+                    Speed = 2.0f,
+                    AlertRadius = 5.0f,
+                    CatchRadius = 0.8f,
+                    Waypoints =
+                    {
+                        new Vec3Dto(1.5f, 0f, 1.5f),
+                        new Vec3Dto(4.5f, 0f, 1.5f)
+                    }
+                });
+
+                session.StartLevel(level);
+                input.PlayerPosition = new Vec3(2.0f, 0f, 2.0f);
+                session.FixedUpdate(0.4f);
+                session.FixedUpdate(0.4f);
+
+                Vec3 dronePosBeforeSave = session.Drones[0].Position;
+                DroneStateType droneStateBeforeSave = session.Drones[0].CurrentState;
+                session.SaveGame("slot_full");
+
+                // Tiến thêm và thay đổi vị trí rồi Load lại đúng snapshot đã lưu
+                session.FixedUpdate(1.0f);
+                Assert.True(session.LoadGame("slot_full"));
+                Assert.Equal(dronePosBeforeSave, session.Drones[0].Position);
+                Assert.Equal(droneStateBeforeSave, session.Drones[0].CurrentState);
+
+                // Giải ATM và về đích -> lưu điểm cao vào HighScoreBoard
+                input.PlayerPosition = new Vec3(2.0f, 0f, 2.0f);
+                session.FixedUpdate(0.05f);
+                input.EnqueueActionPress(InputActionType.Interact);
+                session.FixedUpdate(0.05f);
+
+                Assert.True(session.CurrentLevel.Door.IsUnlocked);
+                input.PlayerPosition = new Vec3(4.5f, 1.25f, 5.5f);
+                session.FixedUpdate(0.05f);
+
+                Assert.Equal(GameStateType.Victory, session.CurrentStateType);
+                var highScores = highScoreBoard.LoadAll();
+                Assert.Single(highScores);
+                Assert.Equal("TV1_Tester", highScores[0].PlayerName);
+                Assert.Equal("LV_TEST", highScores[0].LevelId);
+                Assert.True(highScores[0].Score > 0);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                {
+                    Directory.Delete(tempDir, recursive: true);
+                }
+            }
+        }
+
         private static LevelDataDto CreateSimpleLevel(float timeLimit)
         {
             return new LevelDataDto

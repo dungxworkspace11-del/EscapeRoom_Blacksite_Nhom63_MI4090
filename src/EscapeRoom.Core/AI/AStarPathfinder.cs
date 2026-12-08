@@ -96,32 +96,6 @@ namespace EscapeRoom.Core.AI
             return Array.Empty<GridCoord>();
         }
 
-        public IReadOnlyList<Vec3> FindWorldPath(IRoomGrid grid, Vec3 startWorld, Vec3 goalWorld)
-        {
-            if (grid == null)
-            {
-                throw new ArgumentNullException(nameof(grid));
-            }
-
-            GridCoord start = grid.WorldToGrid(startWorld);
-            GridCoord goal = grid.WorldToGrid(goalWorld);
-            IReadOnlyList<GridCoord> gridPath = FindPath(grid, start, goal);
-
-            if (gridPath.Count == 0)
-            {
-                return Array.Empty<Vec3>();
-            }
-
-            Vec3[] worldPath = new Vec3[gridPath.Count];
-            for (int i = 0; i < gridPath.Count; i++)
-            {
-                Vec3 cellCenter = grid.GridToWorld(gridPath[i]);
-                worldPath[i] = new Vec3(cellCenter.X, startWorld.Y, cellCenter.Z);
-            }
-
-            return worldPath;
-        }
-
         private static IReadOnlyList<GridCoord> ReconstructPath(
             IReadOnlyDictionary<GridCoord, GridCoord> cameFrom,
             GridCoord goal)

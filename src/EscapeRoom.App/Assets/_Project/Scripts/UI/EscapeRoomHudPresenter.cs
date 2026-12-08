@@ -36,6 +36,8 @@ namespace EscapeRoom.App.UI
         private Text _endTitleText;
         private Text _endSummaryText;
         private Text _highScoreText;
+        private Text _controlsHintText;
+        private Text _settingsInfoText;
         private Button _continueButton;
 
         private readonly Dictionary<int, ShapeType> _slotShapes = new Dictionary<int, ShapeType>();
@@ -87,6 +89,8 @@ namespace EscapeRoom.App.UI
             {
                 _hintText.text = string.Empty;
             }
+
+            RefreshSettingsDisplay();
         }
 
         public void ShowStatusBanner(string message)
@@ -95,6 +99,34 @@ namespace EscapeRoom.App.UI
             {
                 _hintText.text = message ?? string.Empty;
                 _hintClearTimer = 3.5f;
+            }
+
+            RefreshSettingsDisplay();
+        }
+
+        public void RefreshSettingsDisplay()
+        {
+            string interactKey = _inputAdapter != null ? _inputAdapter.GetBoundKeyName(InputActionType.Interact) : "E";
+            string hintKey = _inputAdapter != null ? _inputAdapter.GetBoundKeyName(InputActionType.Hint) : "H";
+            string pauseKey = _inputAdapter != null ? _inputAdapter.GetBoundKeyName(InputActionType.Pause) : "Escape";
+
+            if (_controlsHintText != null)
+            {
+                _controlsHintText.text = $"[{interactKey}] Tuong tac ATM  |  [{hintKey}] Goi y  |  [{pauseKey}] Tam dung";
+            }
+
+            if (_settingsInfoText != null)
+            {
+                int bgmPct = _audioManager != null ? Mathf.RoundToInt(_audioManager.BgmVolume * 100f) : 50;
+                int sfxPct = _audioManager != null ? Mathf.RoundToInt(_audioManager.SfxVolume * 100f) : 80;
+                string muteLabel = (_audioManager != null && _audioManager.IsMuted) ? "Muted" : "On";
+                string aiLabel = _controller != null ? _controller.CurrentDroneDifficulty.ToString() : "Easy";
+                string scoringLabel = _controller?.Session != null
+                    ? _controller.Session.ScoringStrategyName.Replace("ScoringStrategy", string.Empty)
+                    : "Standard";
+                _settingsInfoText.text =
+                    $"Audio: {muteLabel}  |  BGM: {bgmPct}%  |  SFX: {sfxPct}%  |  Drone AI: {aiLabel}\n" +
+                    $"Scoring: {scoringLabel}  |  Keybind: Interact=[{interactKey}]  Hint=[{hintKey}]";
             }
         }
 
@@ -197,6 +229,10 @@ namespace EscapeRoom.App.UI
             if (_pausePanel != null)
             {
                 _pausePanel.SetActive(newState == GameStateType.Paused);
+                if (newState == GameStateType.Paused)
+                {
+                    RefreshSettingsDisplay();
+                }
             }
 
             if (_endPanel != null)
@@ -300,13 +336,11 @@ namespace EscapeRoom.App.UI
             _promptText = CreateText(_hudPanel.transform, "PromptText", string.Empty, 26, TextAnchor.MiddleCenter,
                 new Vector2(0f, 110f), new Vector2(850f, 60f), new Vector2(0.5f, 0f), Color.cyan);
 
-            string interactKey = _inputAdapter != null ? _inputAdapter.GetBoundKeyName(InputActionType.Interact) : "E";
-            string hintKey = _inputAdapter != null ? _inputAdapter.GetBoundKeyName(InputActionType.Hint) : "H";
-            string pauseKey = _inputAdapter != null ? _inputAdapter.GetBoundKeyName(InputActionType.Pause) : "Escape";
-            CreateText(_hudPanel.transform, "ControlsHint",
-                $"[{interactKey}] Tuong tac ATM  |  [{hintKey}] Goi y  |  [{pauseKey}] Tam dung",
+            _controlsHintText = CreateText(_hudPanel.transform, "ControlsHint",
+                string.Empty,
                 18, TextAnchor.MiddleCenter, new Vector2(0f, 28f), new Vector2(900f, 36f), new Vector2(0.5f, 0f),
                 new Color(0.85f, 0.9f, 0.95f, 0.85f));
+            RefreshSettingsDisplay();
         }
 
         private void BuildMainMenuPanel(Transform root)
@@ -345,27 +379,48 @@ namespace EscapeRoom.App.UI
         {
             _pausePanel = CreatePanel(root, "Pause_Panel", new Color(0.04f, 0.05f, 0.09f, 0.86f), stretch: true);
 
-            CreateText(_pausePanel.transform, "PauseTitle", "PAUSED", 46, TextAnchor.MiddleCenter,
-                new Vector2(0f, 220f), new Vector2(500f, 70f), new Vector2(0.5f, 0.5f), Color.white);
+            CreateText(_pausePanel.transform, "PauseTitle", "PAUSED & SETTINGS", 44, TextAnchor.MiddleCenter,
+                new Vector2(0f, 250f), new Vector2(600f, 70f), new Vector2(0.5f, 0.5f), Color.white);
+
+            _settingsInfoText = CreateText(_pausePanel.transform, "SettingsInfo", string.Empty, 20, TextAnchor.MiddleCenter,
+                new Vector2(0f, 195f), new Vector2(960f, 56f), new Vector2(0.5f, 0.5f), Color.cyan);
 
             CreateButton(_pausePanel.transform, "BtnResume", "Tiep tuc choi",
-                new Vector2(0f, 130f), new Vector2(320f, 50f), () => _controller?.ResumeGame());
+                new Vector2(-180f, 120f), new Vector2(320f, 48f), () => _controller?.ResumeGame());
             CreateButton(_pausePanel.transform, "BtnSave", "Luu tien trinh (Save)",
-                new Vector2(0f, 68f), new Vector2(320f, 50f), () => _controller?.SaveCurrentGame());
+                new Vector2(-180f, 60f), new Vector2(320f, 48f), () => _controller?.SaveCurrentGame());
             CreateButton(_pausePanel.transform, "BtnLoad", "Tai lai Save (Load)",
-                new Vector2(0f, 6f), new Vector2(320f, 50f), () => _controller?.LoadSavedGame());
+                new Vector2(-180f, 0f), new Vector2(320f, 48f), () => _controller?.LoadSavedGame());
             CreateButton(_pausePanel.transform, "BtnSwapAi", "Doi Strategy Drone (Easy/Hard)",
-                new Vector2(0f, -56f), new Vector2(320f, 50f), () => _controller?.ToggleDroneStrategyDifficulty());
+                new Vector2(-180f, -60f), new Vector2(320f, 48f), () => _controller?.ToggleDroneStrategyDifficulty());
+            CreateButton(_pausePanel.transform, "BtnSwapScore", "Doi Scoring (Standard/Time)",
+                new Vector2(-180f, -120f), new Vector2(320f, 48f), () => _controller?.ToggleScoringStrategy());
+            CreateButton(_pausePanel.transform, "BtnMainMenu", "Ve Menu Chinh",
+                new Vector2(-180f, -180f), new Vector2(320f, 48f), () => _controller?.ReturnToMainMenu());
+
+            CreateButton(_pausePanel.transform, "BtnBgmDown", "BGM -15%",
+                new Vector2(100f, 120f), new Vector2(150f, 48f), () => { _controller?.AdjustBgmVolume(-0.15f); RefreshSettingsDisplay(); });
+            CreateButton(_pausePanel.transform, "BtnBgmUp", "BGM +15%",
+                new Vector2(265f, 120f), new Vector2(150f, 48f), () => { _controller?.AdjustBgmVolume(0.15f); RefreshSettingsDisplay(); });
+            CreateButton(_pausePanel.transform, "BtnSfxDown", "SFX -15%",
+                new Vector2(100f, 60f), new Vector2(150f, 48f), () => { _controller?.AdjustSfxVolume(-0.15f); RefreshSettingsDisplay(); });
+            CreateButton(_pausePanel.transform, "BtnSfxUp", "SFX +15%",
+                new Vector2(265f, 60f), new Vector2(150f, 48f), () => { _controller?.AdjustSfxVolume(0.15f); RefreshSettingsDisplay(); });
             CreateButton(_pausePanel.transform, "BtnMute", "Bat/Tat Am Thanh (Mute)",
-                new Vector2(0f, -118f), new Vector2(320f, 50f), () =>
+                new Vector2(182f, 0f), new Vector2(315f, 48f), () =>
                 {
                     if (_audioManager != null)
                     {
                         _audioManager.SetMuted(!_audioManager.IsMuted);
+                        RefreshSettingsDisplay();
                     }
                 });
-            CreateButton(_pausePanel.transform, "BtnMainMenu", "Ve Menu Chinh",
-                new Vector2(0f, -180f), new Vector2(320f, 50f), () => _controller?.ReturnToMainMenu());
+            CreateButton(_pausePanel.transform, "BtnRebindInteract", "Doi phim Interact (E/F)",
+                new Vector2(182f, -60f), new Vector2(315f, 48f), () => _controller?.ToggleInteractKeyBinding());
+            CreateButton(_pausePanel.transform, "BtnRebindHint", "Doi phim Hint (H/G)",
+                new Vector2(182f, -120f), new Vector2(315f, 48f), () => _controller?.ToggleHintKeyBinding());
+
+            RefreshSettingsDisplay();
         }
 
         private void BuildEndPanel(Transform root)

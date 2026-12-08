@@ -60,6 +60,7 @@ namespace EscapeRoom.App.UI
         public GameSession Session => _session;
         public IReadOnlyList<string> AvailableLevelIds => _availableLevelIds;
         public string CurrentLevelId => _currentLevelId;
+        public DroneDifficulty CurrentDroneDifficulty => _overrideDifficulty;
         public bool HasSavedGame => _saveManager != null && _saveManager.Exists(DefaultSaveSlot);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -227,6 +228,72 @@ namespace EscapeRoom.App.UI
             IDroneAIStrategy strategy = SecurityDrone.CreateStrategy(_overrideDifficulty);
             _session.SetAllDronesStrategy(strategy);
             _hudPresenter?.ShowStatusBanner($"Drone AI: {_overrideDifficulty}");
+        }
+
+        public void ToggleScoringStrategy()
+        {
+            if (_session == null)
+            {
+                return;
+            }
+
+            bool isStandard = string.Equals(
+                _session.ScoringStrategyName,
+                nameof(StandardScoringStrategy),
+                StringComparison.Ordinal);
+
+            IScoringStrategy next = isStandard
+                ? (IScoringStrategy)new TimeBonusScoringStrategy()
+                : new StandardScoringStrategy();
+
+            _session.SetScoringStrategy(next);
+            _hudPresenter?.ShowStatusBanner($"Scoring: {next.StrategyName}");
+        }
+
+        public void AdjustBgmVolume(float delta)
+        {
+            if (_audioManager == null)
+            {
+                return;
+            }
+
+            _audioManager.SetBgmVolume(_audioManager.BgmVolume + delta);
+        }
+
+        public void AdjustSfxVolume(float delta)
+        {
+            if (_audioManager == null)
+            {
+                return;
+            }
+
+            _audioManager.SetSfxVolume(_audioManager.SfxVolume + delta);
+        }
+
+        public void ToggleInteractKeyBinding()
+        {
+            if (_inputAdapter == null)
+            {
+                return;
+            }
+
+            string current = _inputAdapter.GetBoundKeyName(InputActionType.Interact);
+            string next = string.Equals(current, "E", StringComparison.OrdinalIgnoreCase) ? "F" : "E";
+            _inputAdapter.RebindKey(InputActionType.Interact, next);
+            _hudPresenter?.RefreshSettingsDisplay();
+        }
+
+        public void ToggleHintKeyBinding()
+        {
+            if (_inputAdapter == null)
+            {
+                return;
+            }
+
+            string current = _inputAdapter.GetBoundKeyName(InputActionType.Hint);
+            string next = string.Equals(current, "H", StringComparison.OrdinalIgnoreCase) ? "G" : "H";
+            _inputAdapter.RebindKey(InputActionType.Hint, next);
+            _hudPresenter?.RefreshSettingsDisplay();
         }
 
         public IReadOnlyList<HighScoreEntryDto> GetHighScores()

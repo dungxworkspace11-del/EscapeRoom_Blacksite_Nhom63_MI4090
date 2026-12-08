@@ -37,6 +37,7 @@ namespace EscapeRoom.Core.Rules
         private readonly List<SecurityDrone> _drones = new List<SecurityDrone>();
 
         private RuleEngine _ruleEngine;
+        private IScoringStrategy _scoringStrategy = new StandardScoringStrategy();
         private RoomLevel _currentLevel;
         private GameConfigDto _gameConfig;
         private Vec3 _previousPlayerPosition;
@@ -97,6 +98,7 @@ namespace EscapeRoom.Core.Rules
         public Vec3 CurrentPlayerPosition => _currentPlayerPosition;
         public string NearestAtmId => _nearestAtmId;
         public int OptimalStepCount => _optimalStepCount;
+        public string ScoringStrategyName => _scoringStrategy.StrategyName;
         public IReadOnlyList<SecurityDrone> Drones => _drones.AsReadOnly();
 
         public string PlayerName
@@ -240,6 +242,17 @@ namespace EscapeRoom.Core.Rules
             {
                 drone.SetStrategy(strategy);
             }
+        }
+
+        public void SetScoringStrategy(IScoringStrategy strategy)
+        {
+            if (strategy == null)
+            {
+                throw new ArgumentNullException(nameof(strategy));
+            }
+
+            _scoringStrategy = strategy;
+            _ruleEngine.ScoreCalculator.SetStrategy(strategy);
         }
 
         public void FixedUpdate(float deltaTime)
@@ -476,7 +489,8 @@ namespace EscapeRoom.Core.Rules
         {
             _gameConfig = config ?? new GameConfigDto();
             _currentLevel = new RoomLevel(levelData, _deviceFactory);
-            _ruleEngine = new RuleEngine(Math.Max(0f, levelData.TimeLimitSeconds), _gameConfig);
+            ScoreCalculator calculator = new ScoreCalculator(_scoringStrategy);
+            _ruleEngine = new RuleEngine(Math.Max(0f, levelData.TimeLimitSeconds), _gameConfig, calculator);
 
             _previousPlayerPosition = _currentLevel.PlayerSpawn;
             _currentPlayerPosition = _currentLevel.PlayerSpawn;
@@ -672,75 +686,61 @@ namespace EscapeRoom.Core.Rules
             NotifyInventoryChanged(_currentLevel.Inventory.GetOwnedKeycardIds());
         }
 
+        private void ForEachHudObserver(Action<IHudObserver> action)
+        {
+            IHudObserver[] snapshot = _hudObservers.ToArray();
+            for (int i = 0; i < snapshot.Length; i++)
+            {
+                action(snapshot[i]);
+            }
+        }
+
         private void NotifyTimerChanged(float remainingSeconds)
         {
-            foreach (IHudObserver observer in _hudObservers)
-            {
-                observer.OnTimerChanged(remainingSeconds);
-            }
+            ForEachHudObserver(observer => observer.OnTimerChanged(remainingSeconds));
         }
 
         private void NotifyScoreChanged(int newScore)
         {
-            foreach (IHudObserver observer in _hudObservers)
-            {
-                observer.OnScoreChanged(newScore);
-            }
+            ForEachHudObserver(observer => observer.OnScoreChanged(newScore));
         }
 
         private void NotifyShapeChanged(int slotIndex, ShapeType newShape)
         {
-            foreach (IHudObserver observer in _hudObservers)
-            {
-                observer.OnShapeChanged(slotIndex, newShape);
-            }
+            ForEachHudObserver(observer => observer.OnShapeChanged(slotIndex, newShape));
         }
 
         private void NotifyInventoryChanged(IReadOnlyList<string> keycardIds)
         {
-            foreach (IHudObserver observer in _hudObservers)
-            {
-                observer.OnInventoryChanged(keycardIds);
-            }
+            ForEachHudObserver(observer => observer.OnInventoryChanged(keycardIds));
         }
 
         private void NotifyAtmProximity(string atmId, bool isInRange, string promptMessage)
         {
-            foreach (IHudObserver observer in _hudObservers)
-            {
-                observer.OnAtmProximityChanged(atmId, isInRange, promptMessage);
-            }
+            ForEachHudObserver(observer => observer.OnAtmProximityChanged(atmId, isInRange, promptMessage));
         }
 
         private void NotifyHintProvided(string hintMessage)
         {
-            foreach (IHudObserver observer in _hudObservers)
-            {
-                observer.OnHintProvided(hintMessage);
-            }
+            ForEachHudObserver(observer => observer.OnHintProvided(hintMessage));
         }
 
         private void NotifyDoorUnlocked()
         {
-            foreach (IHudObserver observer in _hudObservers)
-            {
-                observer.OnDoorUnlocked();
-            }
+            ForEachHudObserver(observer => observer.OnDoorUnlocked());
         }
 
         private void NotifyGameStateChanged(GameStateType newState)
         {
-            foreach (IHudObserver observer in _hudObservers)
-            {
-                observer.OnGameStateChanged(newState);
-            }
+            ForEachHudObserver(observer => observer.OnGameStateChanged(newState));
         }
 
         private void NotifyAudio(AudioEventType audioEvent)
         {
-            foreach (IAudioObserver observer in _audioObservers)
+            IAudioObserver[] snapshot = _audioObservers.ToArray();
+            for (int i = 0; i < snapshot.Length; i++)
             {
-                observer.OnPlayAudio(audioEvent);
+                snapshot[i].OnPlayAudio(audioEvent);
             }
         }
     }

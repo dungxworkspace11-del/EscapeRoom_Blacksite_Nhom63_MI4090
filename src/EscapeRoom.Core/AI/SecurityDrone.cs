@@ -233,9 +233,10 @@ namespace EscapeRoom.Core.AI
         {
             if (newState == DroneStateType.Alert || newState == DroneStateType.Chase)
             {
-                foreach (IAudioObserver observer in _audioObservers)
+                IAudioObserver[] snapshot = _audioObservers.ToArray();
+                for (int i = 0; i < snapshot.Length; i++)
                 {
-                    observer.OnPlayAudio(AudioEventType.DroneAlert);
+                    snapshot[i].OnPlayAudio(AudioEventType.DroneAlert);
                 }
             }
         }

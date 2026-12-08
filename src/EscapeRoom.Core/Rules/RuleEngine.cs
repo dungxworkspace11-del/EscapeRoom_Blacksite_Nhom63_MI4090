@@ -109,11 +109,6 @@ namespace EscapeRoom.Core.Rules
             _stepCount++;
         }
 
-        public int AwardInteractionScore(int points)
-        {
-            return _scoreCalculator.AddPoints(points);
-        }
-
         public int FinalizeVictoryScore(int optimalStepCount)
         {
             return _scoreCalculator.AwardVictoryScore(_config, _remainingTime, _stepCount, optimalStepCount);
@@ -124,26 +119,6 @@ namespace EscapeRoom.Core.Rules
             _remainingTime = Math.Max(0f, remainingTime);
             _scoreCalculator.Reset(Math.Max(0, score));
             _stepCount = Math.Max(0, stepCount);
-            _laserCooldownRemaining = 0f;
-            _droneCooldownRemaining = 0f;
-        }
-
-        public void Reset(float timeLimitSeconds, GameConfigDto config = null, int initialScore = 0)
-        {
-            if (timeLimitSeconds < 0f)
-            {
-                throw new ArgumentOutOfRangeException(nameof(timeLimitSeconds), "Time limit cannot be negative.");
-            }
-
-            if (config != null)
-            {
-                _config = config;
-            }
-
-            _timeLimitSeconds = timeLimitSeconds;
-            _remainingTime = timeLimitSeconds;
-            _scoreCalculator.Reset(Math.Max(0, initialScore));
-            _stepCount = 0;
             _laserCooldownRemaining = 0f;
             _droneCooldownRemaining = 0f;
         }

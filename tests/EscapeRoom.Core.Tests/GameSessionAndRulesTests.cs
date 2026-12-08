@@ -33,6 +33,7 @@ namespace EscapeRoom.Core.Tests
 
             GameStateMachine machine = new GameStateMachine(states, GameStateType.MainMenu);
             Assert.Equal(GameStateType.MainMenu, machine.CurrentStateType);
+            Assert.IsType<MainMenuState>(machine.CurrentState);
 
             Assert.False(machine.TryTransitionTo(GameStateType.Paused));
             Assert.False(machine.TryTransitionTo(GameStateType.Victory));
@@ -355,6 +356,204 @@ namespace EscapeRoom.Core.Tests
                     Directory.Delete(tempDir, recursive: true);
                 }
             }
+        }
+
+        [Fact]
+        public void GameSession_WorksIndependentlyWithMockLevelRepositoryAndMockHighScoreStorage()
+        {
+            LevelDataDto mockLevel = CreateSimpleLevel(timeLimit: 40f);
+            GameConfigDto mockConfig = new GameConfigDto
+            {
+                BaseClearScore = 500,
+                TimeBonusPerSecond = 5,
+                OptimalStepBonus = 100
+            };
+
+            MockInputProvider input = new MockInputProvider();
+            MockLevelRepository levelRepo = new MockLevelRepository(mockConfig, mockLevel);
+            MockSaveStorage saveStorage = new MockSaveStorage();
+            MockHighScoreStorage highScoreStorage = new MockHighScoreStorage();
+
+            GameSession session = new GameSession(input, levelRepo, saveStorage, highScoreStorage);
+            Assert.True(session.StartLevel("LV_TEST"));
+
+            input.PlayerPosition = new Vec3(2.0f, 0f, 2.0f);
+            session.FixedUpdate(0.05f);
+            input.EnqueueActionPress(InputActionType.Interact);
+            session.FixedUpdate(0.05f);
+            input.EnqueueActionPress(InputActionType.Interact);
+            session.FixedUpdate(0.05f);
+
+            Assert.True(session.CurrentLevel.Door.IsUnlocked);
+            input.PlayerPosition = new Vec3(4.5f, 1.25f, 5.5f);
+            session.FixedUpdate(0.05f);
+
+            Assert.Equal(GameStateType.Victory, session.CurrentStateType);
+            Assert.Single(highScoreStorage.LoadAll());
+        }
+
+        [Fact]
+        public void GameSession_SetScoringStrategy_PersistsAcrossStartLevel_AndAffectsVictoryScore()
+        {
+            LevelDataDto mockLevel = CreateSimpleLevel(timeLimit: 30f);
+            GameConfigDto mockConfig = new GameConfigDto
+            {
+                BaseClearScore = 1000,
+                TimeBonusPerSecond = 10,
+                OptimalStepBonus = 0
+            };
+
+            MockInputProvider input = new MockInputProvider();
+            MockLevelRepository levelRepo = new MockLevelRepository(mockConfig, mockLevel);
+            GameSession session = new GameSession(input, levelRepo);
+            session.SetScoringStrategy(new TimeBonusScoringStrategy());
+
+            session.StartLevel("LV_TEST");
+            Assert.Equal(nameof(TimeBonusScoringStrategy), session.ScoringStrategyName);
+
+            input.PlayerPosition = new Vec3(2.0f, 0f, 2.0f);
+            session.FixedUpdate(0.05f);
+            input.EnqueueActionPress(InputActionType.Interact);
+            session.FixedUpdate(0.05f);
+
+            input.PlayerPosition = new Vec3(4.5f, 1.25f, 5.5f);
+            session.FixedUpdate(0.05f);
+
+            // ~29.85s * 10 * 1.5 = ~448 + 1000 = ~1448 (> standard max 1300)
+            Assert.Equal(GameStateType.Victory, session.CurrentStateType);
+            Assert.True(session.Score > 1300);
+        }
+
+        [Fact]
+        public void GameStateMachine_TransitionTo_ThrowsInvalidOperationException_OnDisallowedTransition()
+        {
+            IGameState[] states =
+            {
+                new MainMenuState(),
+                new PlayingState(_ => { }),
+                new PausedState(),
+                new VictoryState(),
+                new GameOverState()
+            };
+
+            GameStateMachine machine = new GameStateMachine(states, GameStateType.MainMenu);
+            Assert.Throws<InvalidOperationException>(() => machine.TransitionTo(GameStateType.Paused));
+            machine.TransitionTo(GameStateType.Playing);
+            Assert.Equal(GameStateType.Playing, machine.CurrentStateType);
+        }
+
+        [Fact]
+        public void GameSession_SelfUnsubscribingObservers_DoNotThrowDuringNotification()
+        {
+            MockInputProvider input = new MockInputProvider();
+            GameSession session = new GameSession(input);
+            SelfUnsubscribingHudObserver selfUnsubHud = new SelfUnsubscribingHudObserver(session);
+            SpyHudObserver hudSpy = new SpyHudObserver();
+            SelfUnsubscribingAudioObserver selfUnsubAudio =
+                new SelfUnsubscribingAudioObserver(obs => session.UnsubscribeAudioObserver(obs));
+            SpyAudioObserver audioSpy = new SpyAudioObserver();
+
+            session.SubscribeHudObserver(selfUnsubHud);
+            session.SubscribeHudObserver(hudSpy);
+            session.SubscribeAudioObserver(selfUnsubAudio);
+            session.SubscribeAudioObserver(audioSpy);
+
+            session.StartLevel(CreateSimpleLevel(timeLimit: 2f));
+            session.FixedUpdate(0.5f);
+            session.FixedUpdate(3.0f);
+
+            Assert.Equal(1, selfUnsubHud.CallCount);
+            Assert.Equal(1, selfUnsubAudio.CallCount);
+            Assert.Contains(AudioEventType.GameOver, audioSpy.Events);
+            Assert.Contains(GameStateType.GameOver, hudSpy.StateEvents);
+        }
+
+        [Fact]
+        public void BugTv103_Regression_UnlockingLockedAtm_DoesNotIncrementPuzzleStepCount()
+        {
+            LevelDataDto level = CreateSimpleLevel(timeLimit: 60f);
+            level.Atms[0].RequiredKeycardId = "KEY_01";
+            level.Keycards.Add(new KeycardConfigDto
+            {
+                Id = "KEY_01",
+                DisplayName = "Card 01",
+                Position = new Vec3Dto(1.5f, 0.5f, 1.5f),
+                PickupSize = new Vec3Dto(1.2f, 1.5f, 1.2f)
+            });
+
+            MockInputProvider input = new MockInputProvider();
+            GameSession session = new GameSession(input);
+            session.StartLevel(level);
+
+            // Nhặt thẻ từ
+            input.PlayerPosition = new Vec3(1.5f, 0.5f, 1.5f);
+            session.FixedUpdate(0.05f);
+
+            // Tới ATM đang khóa: lần bấm 1 chỉ mở khóa -> StepCount vẫn = 0
+            input.PlayerPosition = new Vec3(2.0f, 0f, 2.0f);
+            session.FixedUpdate(0.05f);
+            input.EnqueueActionPress(InputActionType.Interact);
+            session.FixedUpdate(0.05f);
+            Assert.Equal(0, session.StepCount);
+
+            // Lần bấm 2 xoay hình -> StepCount tăng lên 1
+            input.EnqueueActionPress(InputActionType.Interact);
+            session.FixedUpdate(0.05f);
+            Assert.Equal(1, session.StepCount);
+        }
+
+        [Fact]
+        public void BugTv104_Regression_StartingThreeSlotLevelAfterFiveSlotLevel_EmitsExactThreeShapes()
+        {
+            LevelDataDto fiveSlot = CreateSimpleLevel(timeLimit: 60f);
+            fiveSlot.LevelId = "LV_FIVE";
+            fiveSlot.ShapeCount = 4;
+            fiveSlot.TargetShapes.Clear();
+            fiveSlot.TargetShapes.AddRange(new[]
+            {
+                ShapeType.Sphere, ShapeType.Cube, ShapeType.Cylinder, ShapeType.Capsule, ShapeType.Sphere
+            });
+            fiveSlot.Atms.Clear();
+            for (int i = 0; i < 5; i++)
+            {
+                fiveSlot.Atms.Add(new AtmConfigDto
+                {
+                    Id = $"ATM_{i}",
+                    Color = AtmColor.Green,
+                    Position = new Vec3Dto(1f + i, 0f, 2f),
+                    TargetSlotIndex = i,
+                    InitialShape = ShapeType.Cube
+                });
+            }
+
+            LevelDataDto threeSlot = CreateSimpleLevel(timeLimit: 60f);
+            threeSlot.LevelId = "LV_THREE";
+            threeSlot.TargetShapes.Clear();
+            threeSlot.TargetShapes.AddRange(new[] { ShapeType.Sphere, ShapeType.Sphere, ShapeType.Sphere });
+            threeSlot.Atms.Clear();
+            for (int i = 0; i < 3; i++)
+            {
+                threeSlot.Atms.Add(new AtmConfigDto
+                {
+                    Id = $"ATM_{i}",
+                    Color = AtmColor.Green,
+                    Position = new Vec3Dto(1f + i, 0f, 2f),
+                    TargetSlotIndex = i,
+                    InitialShape = ShapeType.Cube
+                });
+            }
+
+            MockInputProvider input = new MockInputProvider();
+            GameSession session = new GameSession(input);
+            SpyHudObserver hudSpy = new SpyHudObserver();
+            session.SubscribeHudObserver(hudSpy);
+
+            session.StartLevel(fiveSlot);
+            hudSpy.ShapeEvents.Clear();
+
+            session.StartLevel(threeSlot);
+            Assert.Equal(3, hudSpy.ShapeEvents.Count);
+            Assert.DoesNotContain(hudSpy.ShapeEvents, e => e.SlotIndex >= 3);
         }
 
         private static LevelDataDto CreateSimpleLevel(float timeLimit)

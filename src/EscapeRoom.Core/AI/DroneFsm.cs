@@ -82,10 +82,5 @@ namespace EscapeRoom.Core.AI
         {
             _currentState = state;
         }
-
-        public void Reset(DroneStateType initialState = DroneStateType.Patrol)
-        {
-            _currentState = initialState;
-        }
     }
 }

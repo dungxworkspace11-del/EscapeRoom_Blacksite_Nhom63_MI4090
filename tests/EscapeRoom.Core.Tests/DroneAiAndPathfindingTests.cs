@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EscapeRoom.Core.AI;
 using EscapeRoom.Core.Entities;
@@ -205,6 +206,121 @@ namespace EscapeRoom.Core.Tests
 
             drone.Update(0.2f, nearPlayer);
             Assert.Equal(DroneStateType.Return, drone.CurrentState);
+        }
+
+        [Fact]
+        public void AStarPathfinder_AndSecurityDrone_OperateIndependentlyUsingMockRoomGrid()
+        {
+            MockRoomGrid mockGrid = new MockRoomGrid(
+                5,
+                5,
+                1.0f,
+                new GridCoord(2, 0),
+                new GridCoord(2, 1),
+                new GridCoord(2, 2));
+
+            AStarPathfinder pathfinder = new AStarPathfinder();
+            IReadOnlyList<GridCoord> path = pathfinder.FindPath(mockGrid, new GridCoord(0, 1), new GridCoord(4, 1));
+            Assert.NotEmpty(path);
+            Assert.DoesNotContain(new GridCoord(2, 1), path);
+
+            SecurityDrone drone = new SecurityDrone(
+                "DRONE_MOCK_GRID",
+                mockGrid,
+                new[] { new Vec3(0.5f, 0f, 1.5f) },
+                new HardChaseStrategy(),
+                speed: 3.0f,
+                alertRadius: 6.0f,
+                catchRadius: 0.5f);
+
+            Vec3 playerBehindWall = new Vec3(4.5f, 0f, 1.5f);
+            drone.Update(0.2f, playerBehindWall);
+            for (int i = 0; i < 5; i++)
+            {
+                drone.Update(0.4f, playerBehindWall);
+            }
+
+            Assert.Equal(DroneStateType.Chase, drone.CurrentState);
+            Assert.True(drone.Position.X > 0.5f);
+            Assert.True(drone.Position.Z > 1.5f);
+        }
+
+        [Fact]
+        public void DroneFsm_TransitionTo_ThrowsInvalidOperationException_OnDisallowedJump()
+        {
+            DroneFsm fsm = new DroneFsm(DroneStateType.Patrol);
+            Assert.Throws<InvalidOperationException>(() => fsm.TransitionTo(DroneStateType.Chase));
+            fsm.TransitionTo(DroneStateType.Alert);
+            Assert.Equal(DroneStateType.Alert, fsm.CurrentState);
+        }
+
+        [Fact]
+        public void BugTv101_Regression_SecurityDrone_MovesTowardSecondWaypointOnFirstUpdate()
+        {
+            MockRoomGrid mockGrid = new MockRoomGrid(6, 6);
+            SecurityDrone drone = new SecurityDrone(
+                "DRONE_BUG_01",
+                mockGrid,
+                new[] { new Vec3(1.5f, 0f, 1.5f), new Vec3(1.5f, 0f, 4.5f) },
+                new EasyPatrolStrategy(),
+                speed: 2.0f,
+                alertRadius: 2.0f);
+
+            drone.Update(0.25f, new Vec3(5.5f, 0f, 5.5f));
+            Assert.Equal(1, drone.CurrentWaypointIndex);
+            Assert.True(drone.Position.Z > 1.5f);
+        }
+
+        [Fact]
+        public void BugTv102_Regression_ChaseToHomeInSingleStep_TransitionsThroughReturnToPatrol()
+        {
+            MockRoomGrid mockGrid = new MockRoomGrid(6, 6);
+            SecurityDrone drone = new SecurityDrone(
+                "DRONE_BUG_02",
+                mockGrid,
+                new[] { new Vec3(1.5f, 0f, 1.5f) },
+                new HardChaseStrategy(),
+                speed: 5.0f,
+                alertRadius: 3.0f);
+
+            List<DroneStateType> observed = new List<DroneStateType>();
+            drone.Update(0.2f, new Vec3(2.5f, 0f, 1.5f)); // Patrol -> Alert
+            observed.Add(drone.CurrentState);
+            drone.Update(0.2f, new Vec3(2.5f, 0f, 1.5f)); // Alert -> Chase
+            observed.Add(drone.CurrentState);
+
+            // Người chơi thoát khỏi AlertRadius trong bước deltaTime lớn đủ để về HomePosition ngay
+            drone.Update(2.0f, new Vec3(20.0f, 0f, 20.0f));
+            observed.Add(drone.CurrentState);
+
+            Assert.Equal(DroneStateType.Alert, observed[0]);
+            Assert.Equal(DroneStateType.Chase, observed[1]);
+            Assert.Equal(DroneStateType.Patrol, observed[2]);
+        }
+
+        [Fact]
+        public void SecurityDrone_SelfUnsubscribingAudioObserver_DoesNotThrowDuringCallback()
+        {
+            MockRoomGrid mockGrid = new MockRoomGrid(5, 5);
+            SecurityDrone drone = new SecurityDrone(
+                "DRONE_UNSUB",
+                mockGrid,
+                new[] { new Vec3(1.5f, 0f, 1.5f) },
+                new EasyPatrolStrategy(),
+                speed: 1.0f,
+                alertRadius: 4.0f);
+
+            SelfUnsubscribingAudioObserver selfUnsub = null;
+            selfUnsub = new SelfUnsubscribingAudioObserver(obs => drone.UnsubscribeAudioObserver(obs));
+            SpyAudioObserver bystander = new SpyAudioObserver();
+
+            drone.SubscribeAudioObserver(selfUnsub);
+            drone.SubscribeAudioObserver(bystander);
+
+            drone.Update(0.1f, new Vec3(2.5f, 0f, 1.5f));
+
+            Assert.Equal(1, selfUnsub.CallCount);
+            Assert.Single(bystander.Events);
         }
     }
 }

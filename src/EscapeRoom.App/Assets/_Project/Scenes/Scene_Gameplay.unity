@@ -211,6 +211,8 @@ GameObject:
   - component: {fileID: 1091731977}
   - component: {fileID: 1091731976}
   - component: {fileID: 1091731980}
+  - component: {fileID: 1091731982}
+  - component: {fileID: 1091731981}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -312,6 +314,36 @@ MonoBehaviour:
   _doorUnlockedClip: {fileID: 8300000, guid: d69cbf7eaabc7144c9c3d26a9a15e68b, type: 3}
   _victoryClip: {fileID: 8300000, guid: 067bfdf3e348fb049ba4cb54b5525b31, type: 3}
   _gameOverClip: {fileID: 8300000, guid: 2f5b6c6427417224ca2de0107826e6b6, type: 3}
+--- !u!114 &1091731981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091731975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ecd9be5c688ad44ca2edb180ddcc29e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Bridge.GameplayController
+  _inputAdapter: {fileID: 0}
+  _levelBuilder: {fileID: 0}
+  _vfxPool: {fileID: 0}
+  _audioManager: {fileID: 0}
+  _hudView: {fileID: 0}
+  _playerCapsuleTransform: {fileID: 1705993566}
+--- !u!114 &1091731982
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091731975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df2140f59e4dda74a80f729472957be1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.UI.HudView
 --- !u!1 &1635449489
 GameObject:
   m_ObjectHideFlags: 0

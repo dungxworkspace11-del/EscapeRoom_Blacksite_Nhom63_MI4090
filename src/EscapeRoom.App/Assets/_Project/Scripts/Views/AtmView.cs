@@ -11,9 +11,11 @@ namespace EscapeRoom.App.Views
     public class AtmView : MonoBehaviour
     {
         private const string DefaultPanelName = "ScreenPanel";
+        private const string DefaultBeaconName = "ColorBeacon";
 
         [SerializeField] private GameObject _screenPanel;
         [SerializeField] private TMP_Text _screenText;
+        [SerializeField] private MeshRenderer _accentRenderer;
         [SerializeField] private float _tweenDuration = 0.25f;
 
         private string _atmId = string.Empty;
@@ -122,20 +124,25 @@ namespace EscapeRoom.App.Views
                     _screenPanel = found.gameObject;
                 }
             }
+
+            if (_accentRenderer == null)
+            {
+                Transform beacon = FindChildRecursive(transform, DefaultBeaconName);
+                if (beacon != null)
+                {
+                    _accentRenderer = beacon.GetComponent<MeshRenderer>();
+                }
+            }
         }
 
         private void ApplyColorHint(Material accentMaterial)
         {
-            if (accentMaterial == null)
+            if (accentMaterial == null || _accentRenderer == null)
             {
                 return;
             }
 
-            MeshRenderer bodyRenderer = GetComponentInChildren<MeshRenderer>();
-            if (bodyRenderer != null)
-            {
-                bodyRenderer.sharedMaterial = accentMaterial;
-            }
+            _accentRenderer.sharedMaterial = accentMaterial;
         }
 
         private static Transform FindChildRecursive(Transform parent, string targetName)

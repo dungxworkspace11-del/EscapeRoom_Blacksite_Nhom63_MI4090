@@ -14,13 +14,13 @@ Dự án Bài tập lớn môn **Lập trình hướng đối tượng (MI4090)*
    - Cài đặt `ILevelRepository` (`JsonLevelLoader`), `ISaveStorage` (`JsonSaveManager`), `IHighScoreStorage` (`HighScoreBoard`), cùng các ngoại lệ tùy chỉnh (`InvalidLevelDataException`, `SaveCorruptedException`).
    - Lưu trữ 10 màn chơi dữ liệu (`Levels/level_01.json` .. `level_10.json`) và thông số cân bằng (`Config/config.json`).
 3. **`src/EscapeRoom.App`** (Unity `6000.3.29f1`, URP):
-   - Tầng Presentation mỏng: `LevelSceneBuilder`, `UnityInputAdapter` (`IInputProvider`), `AudioManager` (`IAudioObserver`), `VfxPool`, các `*View` 3D, `EscapeRoomGameController` (`IHudObserver`) và `EscapeRoomHudPresenter` (`IHudObserver`).
+   - Tầng Presentation mỏng: `Scene_MainMenu.unity` (`MainMenuController`), `Scene_Gameplay.unity` (`GameplayController` làm Composition Root nối `GameSession`, `HudView : IHudObserver`, `LevelSceneBuilder`, `UnityInputAdapter : IInputProvider`, `AudioManager : IAudioObserver`, `VfxPool` và 7 `*View` 3D).
 
 ### Ma trận phân công dọc (TV1 vs TV2)
 | Thành viên | Phạm vi sở hữu trong mã nguồn | Pattern / Thuật toán chính |
 | :--- | :--- | :--- |
-| **TV1** | `Core/States/`, `Core/Commands/`, `Core/Rules/`, `Core/AI/`, `App/Scripts/UI/` (`EscapeRoomGameController`, `EscapeRoomHudPresenter`), `tests/...` (TV1 + Mocks), `README.md`, `docs/TV1_*.md` | **State**, **Command**, **Observer** (`IHudObserver`, `IAudioObserver`), **Strategy + Template Method** (`IDroneAIStrategy`, `IScoringStrategy`), **A\* Pathfinding** (Manhattan + Min-Heap), **Drone FSM** |
-| **TV2** | `Core/Interfaces/`, `Core/Enums/`, `Core/DTOs/`, `Core/Entities/`, `Core/Devices/`, `Core/World/`, `Core/Collision/`, `Core/Solver/`, toàn bộ `EscapeRoom.Data/`, `App` (Scene, Prefab, `Views/`, `Audio/`, `Input/`, `Builder/`, `Pool/`), 4 file test TV2 | **Factory Method** (`PuzzleDeviceFactoryBase`), **Decorator** (`LockedAtmDecorator`, `LinkedAtmDecorator`), **Swept AABB (Slab Method)**, **BFS PuzzleHintSolver**, **Object Pool** (`VfxPool`), **JSON Data Persistence** |
+| **TV1** | `Core/States/`, `Core/Commands/`, `Core/Rules/`, `Core/AI/`, tích hợp Pha 5 `GameplayController` ↔ `GameSession`, `tests/...` (TV1 + Mocks), `README.md`, `docs/TV1_*.md` | **State**, **Command**, **Observer** (`IHudObserver`, `IAudioObserver`), **Strategy + Template Method** (`IDroneAIStrategy`, `IScoringStrategy`), **A\* Pathfinding** (Manhattan + Min-Heap), **Drone FSM** |
+| **TV2** | `Core/Interfaces/`, `Core/Enums/`, `Core/DTOs/`, `Core/Entities/`, `Core/Devices/`, `Core/World/`, `Core/Collision/`, `Core/Solver/`, toàn bộ `EscapeRoom.Data/`, `App` (Scene, Prefab, `MainMenuController`, `HudView`, `UiElementFactory`, `Views/`, `Audio/`, `Input/`, `Builder/`, `Pool/`), 4 file test TV2 | **Factory Method** (`PuzzleDeviceFactoryBase`), **Decorator** (`LockedAtmDecorator`, `LinkedAtmDecorator`), **Swept AABB (Slab Method)**, **BFS PuzzleHintSolver**, **Object Pool** (`VfxPool`), **JSON Data Persistence** |
 
 ---
 
@@ -59,8 +59,8 @@ EscapeRoom_NhomXX_v2026/
 │   └── EscapeRoom.App/                   # Tầng 3: Unity 6000.3.29f1 URP
 │       ├── Assets/_Project/
 │       │   ├── Plugins/                  # EscapeRoom.Core.dll, EscapeRoom.Data.dll
-│       │   ├── Scenes/                   # Scene_Gameplay.unity (scene chạy chính)
-│       │   ├── Scripts/                  # Audio, Bridge, Builder, Input, Pool, UI, Views
+│       │   ├── Scenes/                   # Scene_MainMenu.unity (0), Scene_Gameplay.unity (1)
+│       │   ├── Scripts/                  # Audio, Bridge (GameplayController), Builder, Input, Pool, UI (MainMenu/HudView), Views
 │       │   └── ...
 │       └── Assets/StreamingAssets/       # Config/config.json & Levels/level_01..10.json
 └── tests/
@@ -117,12 +117,12 @@ Select-String -Path (Get-ChildItem src\EscapeRoom.Core -Recurse -Filter *.cs).Fu
    - Mở **Unity Hub** -> **Add** -> **Add project from disk** -> chọn thư mục `src/EscapeRoom.App`.
    - Mở dự án bằng đúng phiên bản **Unity `6000.3.29f1`**.
 
-3. **Mở đúng Scene Gameplay**:
-   - Trong cửa sổ **Project**, mở `Assets/_Project/Scenes/Scene_Gameplay.unity` (lưu ý: `EditorBuildSettings` mặc định đang trỏ `SampleScene.unity`, nên cần mở trực tiếp `Scene_Gameplay.unity`).
-   - Thành phần `EscapeRoomGameController` và `EscapeRoomHudPresenter` tự động gắn vào `GameSystems` (`LevelSceneBuilder`) qua `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]` khi bấm **Play**.
+3. **Mở đúng Scene khởi động**:
+   - Trong cửa sổ **Project**, mở `Assets/_Project/Scenes/Scene_MainMenu.unity` (đã cấu hình là scene `0` trong `EditorBuildSettings.asset`, tiếp theo là `Scene_Gameplay.unity`).
+   - Khi chọn màn chơi hoặc tải Save, `MainMenuController` truyền ngữ cảnh qua `GameLaunchContext` sang `Scene_Gameplay.unity`, nơi `GameplayController` (Composition Root) khởi tạo `GameSession`, gắn `HudView` & `AudioManager` làm Observer và đồng bộ 7 `*View` 3D.
 
 4. **Bấm Play & Kiểm thử 10 màn chơi (`LV01`–`LV10`)**:
-   - Tại `MainMenu_Panel`, chọn bất kỳ màn nào từ `LV01` đến `LV10` hoặc bấm **Tiep tuc (Load Save)** nếu đã có file lưu `save_slot_1.json`.
+   - Tại `Scene_MainMenu`, chọn **CHOI MOI (MAN 1)**, **CHON MAN CHOI (1 - 10)**, **TIEP TUC / LOAD SAVE**, **BANG XEP HANG** hoặc **CAI DAT**.
 
 ---
 
@@ -142,32 +142,30 @@ Select-String -Path (Get-ChildItem src\EscapeRoom.Core -Recurse -Filter *.cs).Fu
 | `LV09` | Man 9 - Truy duoi | `Room_Partitioned` | 125s | 4 × 4 | 4 / 1 / 0 / 1 |
 | `LV10` | Man 10 - Thoat hiem cuoi cung | `Room_Partitioned` | 150s | 4 × 5 | 5 / 2 / 2 / 2 |
 
-### Bảng điều khiển & Cài đặt trong Pause (`Pause_Panel`)
+### Bảng điều khiển & Cài đặt trong Pause (`PauseOverlay` / `SettingsOverlay`)
 | Phím mặc định | Hành động | Ghi chú |
 | :--- | :--- | :--- |
-| `W / A / S / D` (hoặc Phím mũi tên) | Di chuyển nhân vật | Khóa khi ở `MainMenu`, `Paused`, `Victory`, `GameOver` |
+| `W / A / S / D` (hoặc Phím mũi tên) | Di chuyển nhân vật | Khóa khi ở `Paused`, `Victory`, `GameOver` |
 | Chuột (`Mouse`) | Xoay góc nhìn thứ nhất | Tự động khóa con trỏ khi `Playing`, mở lại khi `Paused` |
 | `Left Shift` | Chạy nhanh (Sprint) | Starter Assets FirstPersonController |
 | `Space` | Nhảy | Starter Assets FirstPersonController |
-| `E` (đổi được sang `F`) | Tương tác ATM gần nhất | Mở khóa ATM (nếu có thẻ từ) hoặc xoay cột hình |
-| `H` (đổi được sang `G`) | Xin gợi ý bước đi tối ưu (BFS) | Trừ `HintPenaltyScore = 50` điểm (không âm) |
-| `Esc` | Tạm dừng / Tiếp tục (`Paused` ↔ `Playing`) | Đóng băng bộ đếm thời gian, Drone và Laser |
+| `E` (đổi được sang bất kỳ phím nào) | Tương tác ATM gần nhất | Mở khóa ATM (nếu có thẻ từ) hoặc xoay cột hình |
+| `H` (đổi được sang bất kỳ phím nào) | Xin gợi ý bước đi tối ưu (BFS) | Trừ `HintPenaltyScore = 50` điểm (không âm) |
+| `Esc` (đổi được trong Settings) | Tạm dừng / Tiếp tục (`Paused` ↔ `Playing`) | Đóng băng bộ đếm thời gian, Drone và Laser |
 
-Trong màn hình **PAUSED & SETTINGS**, người chơi có thể:
-- Lưu tiến trình (**Save** -> `save_slot_1.json`) và Tải lại (**Load**).
-- Hoán đổi chiến lược AI Drone tại runtime (**Easy** ↔ **Hard**).
-- Hoán đổi chiến lược tính điểm tại runtime (**Standard** ↔ **TimeBonus**).
-- Điều chỉnh âm lượng **BGM +/-15%**, **SFX +/-15%**, **Mute/Unmute**.
-- Đổi phím **Interact (`E` ↔ `F`)** và **Hint (`H` ↔ `G`)** (tự đồng bộ prompt ở đáy HUD).
+Trong màn hình **Pause & Settings**, người chơi có thể:
+- Lưu tiến trình (**Luu tien trinh** -> `save_slot_1.json`) và Tải lại (**Tai tien trinh**).
+- Hoán đổi chiến lược AI Drone tại runtime (**Drone AI: Easy ↔ Hard**).
+- Hoán đổi chiến lược tính điểm tại runtime (**Tinh diem: Standard (1.0x) ↔ TimeBonus (1.5x)**).
+- Điều chỉnh thanh trượt âm lượng **BGM / SFX**, **Mute/Unmute** và **Rebind phím bấm** (lưu bền vững bằng `PlayerPrefs`, có nút khôi phục mặc định `E / H / Esc`).
 
 ---
 
 ## 7. Hướng dẫn Build file thực thi Windows (`.exe`)
 
 1. Chạy `./sync-to-unity.ps1` để đảm bảo `Plugins/*.dll` và `StreamingAssets/*` mới nhất.
-2. Mở dự án trong Unity `6000.3.29f1` và mở `Assets/_Project/Scenes/Scene_Gameplay.unity`.
-3. Vào **File -> Build Settings** (hoặc **File -> Build Profiles** trên Unity 6):
-   - Nhấn **Add Open Scenes** để đưa `Assets/_Project/Scenes/Scene_Gameplay.unity` vào danh sách build và đặt lên vị trí đầu tiên (`index 0`, bỏ tick `SampleScene.unity`).
+2. Mở dự án trong Unity `6000.3.29f1` và kiểm tra **File -> Build Profiles / Build Settings**:
+   - Đảm bảo thứ tự scene trong `EditorBuildSettings.asset` là: `0: Assets/_Project/Scenes/Scene_MainMenu.unity`, `1: Assets/_Project/Scenes/Scene_Gameplay.unity`.
    - Chọn Platform **Windows** (Architecture `x86_64`).
 4. Nhấn **Build** (hoặc **Build And Run**), chọn thư mục xuất ngoài repo (ví dụ `Builds/Win64/`).
 5. Chạy file `.exe` đã xuất trong thư mục build (thư mục `*_Data/StreamingAssets/` phải nằm cùng cấp với `.exe` — Unity tự sao chép khi build).

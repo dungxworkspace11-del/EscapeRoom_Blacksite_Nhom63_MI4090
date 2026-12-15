@@ -26,6 +26,8 @@ namespace EscapeRoom.App.UI
         public event Action OnNextLevelClicked;
         public event Action OnMainMenuClicked;
         public event Action<string> OnSaveHighScoreClicked;
+        public event Action OnToggleDroneAiClicked;
+        public event Action OnToggleScoringClicked;
 
         private AudioManager _audioManager;
         private UnityInputAdapter _inputAdapter;
@@ -51,6 +53,8 @@ namespace EscapeRoom.App.UI
         private Button _saveHighScoreButton;
 
         private TMP_Text _rebindStatusText;
+        private TMP_Text _droneAiButtonLabel;
+        private TMP_Text _scoringButtonLabel;
         private readonly Dictionary<InputActionType, TMP_Text> _keyButtonLabels = new Dictionary<InputActionType, TMP_Text>();
         private InputActionType? _listeningAction;
         private int _lastRebindFrame = -1;
@@ -104,6 +108,30 @@ namespace EscapeRoom.App.UI
                 {
                     lbl.text = "Luu diem vao Bang Xep Hang";
                 }
+            }
+
+            if (_hintText != null)
+            {
+                _hintText.text = "Tim cac may ATM de xoay hinh mo cua.";
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật nhãn hiển thị 2 Strategy của TV1 trên màn hình Pause.
+        /// </summary>
+        public void SetStrategyLabels(string droneMode, string scoringName)
+        {
+            if (_droneAiButtonLabel != null)
+            {
+                _droneAiButtonLabel.text = $"Drone AI: {droneMode}";
+            }
+
+            if (_scoringButtonLabel != null)
+            {
+                string shortName = string.Equals(scoringName, "TimeBonusScoringStrategy", StringComparison.Ordinal)
+                    ? "TimeBonus (1.5x)"
+                    : "Standard (1.0x)";
+                _scoringButtonLabel.text = $"Tinh diem: {shortName}";
             }
         }
 
@@ -300,17 +328,24 @@ namespace EscapeRoom.App.UI
         private void BuildPauseOverlay(Transform parent)
         {
             _pauseOverlay = CreateBackdrop(parent, "PauseOverlay");
-            GameObject card = UiElementFactory.CreateCenteredCard(_pauseOverlay.transform, "PauseCard", new Color(0.1f, 0.13f, 0.19f, 0.96f), 540f, 640f);
-            UiElementFactory.AddVerticalLayout(card, 14f, 28);
+            GameObject card = UiElementFactory.CreateCenteredCard(_pauseOverlay.transform, "PauseCard", new Color(0.1f, 0.13f, 0.19f, 0.96f), 560f, 680f);
+            UiElementFactory.AddVerticalLayout(card, 11f, 24);
 
-            UiElementFactory.CreateText(card.transform, "Title", "TAM DUNG & LUU GAME", 32f, TextAlignmentOptions.Center, Color.white, 48f);
-            UiElementFactory.CreateButton(card.transform, "BtnResume", "Tiep tuc choi (Resume)", new Color(0.18f, 0.62f, 0.36f, 1f), () => OnResumeClicked?.Invoke());
-            UiElementFactory.CreateButton(card.transform, "BtnSave", "Luu tien trinh (Save JSON)", new Color(0.18f, 0.48f, 0.76f, 1f), () => OnSaveClicked?.Invoke());
-            UiElementFactory.CreateButton(card.transform, "BtnLoad", "Tai tien trinh (Load JSON)", new Color(0.22f, 0.42f, 0.65f, 1f), () => OnLoadClicked?.Invoke());
-            UiElementFactory.CreateButton(card.transform, "BtnSettings", "Cai dat am thanh & phim", new Color(0.45f, 0.36f, 0.68f, 1f), OpenSettingsFromPause);
-            UiElementFactory.CreateButton(card.transform, "BtnRestart", "Choi lai man nay", new Color(0.75f, 0.52f, 0.18f, 1f), () => OnRestartClicked?.Invoke());
-            UiElementFactory.CreateButton(card.transform, "BtnMainMenu", "Ve Main Menu", new Color(0.68f, 0.24f, 0.24f, 1f), () => OnMainMenuClicked?.Invoke());
-            _pauseStatusText = UiElementFactory.CreateText(card.transform, "StatusText", string.Empty, 20f, TextAlignmentOptions.Center, new Color(0.55f, 1f, 0.7f, 1f), 36f);
+            UiElementFactory.CreateText(card.transform, "Title", "TAM DUNG & LUU GAME", 30f, TextAlignmentOptions.Center, Color.white, 44f);
+            UiElementFactory.CreateButton(card.transform, "BtnResume", "Tiep tuc choi (Resume)", new Color(0.18f, 0.62f, 0.36f, 1f), () => OnResumeClicked?.Invoke(), height: 48f, fontSize: 21f);
+            UiElementFactory.CreateButton(card.transform, "BtnSave", "Luu tien trinh (Save JSON)", new Color(0.18f, 0.48f, 0.76f, 1f), () => OnSaveClicked?.Invoke(), height: 48f, fontSize: 21f);
+            UiElementFactory.CreateButton(card.transform, "BtnLoad", "Tai tien trinh (Load JSON)", new Color(0.22f, 0.42f, 0.65f, 1f), () => OnLoadClicked?.Invoke(), height: 48f, fontSize: 21f);
+
+            Button droneBtn = UiElementFactory.CreateButton(card.transform, "BtnToggleDroneAi", "Drone AI: Easy", new Color(0.32f, 0.46f, 0.62f, 1f), () => OnToggleDroneAiClicked?.Invoke(), height: 46f, fontSize: 20f);
+            _droneAiButtonLabel = droneBtn.GetComponentInChildren<TMP_Text>();
+
+            Button scoreBtn = UiElementFactory.CreateButton(card.transform, "BtnToggleScoring", "Tinh diem: Standard (1.0x)", new Color(0.32f, 0.46f, 0.62f, 1f), () => OnToggleScoringClicked?.Invoke(), height: 46f, fontSize: 20f);
+            _scoringButtonLabel = scoreBtn.GetComponentInChildren<TMP_Text>();
+
+            UiElementFactory.CreateButton(card.transform, "BtnSettings", "Cai dat am thanh & phim", new Color(0.45f, 0.36f, 0.68f, 1f), OpenSettingsFromPause, height: 48f, fontSize: 21f);
+            UiElementFactory.CreateButton(card.transform, "BtnRestart", "Choi lai man nay", new Color(0.75f, 0.52f, 0.18f, 1f), () => OnRestartClicked?.Invoke(), height: 48f, fontSize: 21f);
+            UiElementFactory.CreateButton(card.transform, "BtnMainMenu", "Ve Main Menu", new Color(0.68f, 0.24f, 0.24f, 1f), () => OnMainMenuClicked?.Invoke(), height: 48f, fontSize: 21f);
+            _pauseStatusText = UiElementFactory.CreateText(card.transform, "StatusText", string.Empty, 19f, TextAlignmentOptions.Center, new Color(0.55f, 1f, 0.7f, 1f), 32f);
         }
 
         private void BuildSettingsOverlay(Transform parent)

@@ -12,7 +12,7 @@ Sơ đồ dưới đây thể hiện đầy đủ 6 loại quan hệ UML 2.5:
 - **Generalization (`<|--`)**: Kế thừa lớp trừu tượng (`GameStateBase`, `DroneAIStrategyBase`).
 - **Composition (`*--`)**: Sở hữu vòng đời (`GameSession` sở hữu `GameStateMachine`, `RuleEngine`, `SecurityDrone`, các `ICommand`; `SecurityDrone` sở hữu `DroneFsm`; `DroneAIStrategyBase` sở hữu `AStarPathfinder`; `AStarPathfinder` sở hữu `MinHeap`).
 - **Aggregation (`o--`)**: Tham chiếu tập hợp có thể tồn tại độc lập (`GameSession` giữ danh sách `IHudObserver`, `IAudioObserver`, `RoomLevel`; `SecurityDrone` giữ `IAudioObserver` và `IRoomGrid`).
-- **Association (`-->`)**: Liên kết trực tiếp (`EscapeRoomGameController` <-> `EscapeRoomHudPresenter` <-> `GameSession`; `RuleEngine` -> `ScoreCalculator`).
+- **Association (`-->`)**: Liên kết trực tiếp (`GameplayController` <-> `HudView`; `RuleEngine` -> `ScoreCalculator`).
 - **Dependency (`..>`)**: Phụ thuộc tham số/kết quả tức thời (`AStarPathfinder ..> IRoomGrid`, `GameSession ..> CollisionDetector`, `GameSession ..> PuzzleHintSolver`).
 
 ```mermaid
@@ -291,22 +291,21 @@ classDiagram
         <<TV2 Core>>
     }
 
-    class EscapeRoomGameController {
-        <<App UI Bridge>>
+    class GameplayController {
+        <<App Composition Root>>
         -GameSession _session
-        -EscapeRoomHudPresenter _hudPresenter
-        +StartLevelById(string levelId) void
-        +ToggleDroneStrategyDifficulty() void
-        +ToggleScoringStrategy() void
-        +ToggleInteractKeyBinding() void
-        +ToggleHintKeyBinding() void
+        -HudView _hudView
+        +Session GameSession
+        +OnGameStateChanged(GameStateType newState) void
+        +OnAtmProximityChanged(string atmId, bool isInRange, string promptMessage) void
     }
-    class EscapeRoomHudPresenter {
+    class HudView {
         <<App UI View>>
-        -EscapeRoomGameController _controller
-        +RefreshSettingsDisplay() void
-        +ResetLevelHud() void
-        +ShowStatusBanner(string message) void
+        -AudioManager _audioManager
+        -UnityInputAdapter _inputAdapter
+        +SetLevelHeader(string levelId, string levelName, bool hasNextLevel) void
+        +SetStrategyLabels(string droneMode, string scoringName) void
+        +OnGameStateChanged(GameStateType newState) void
     }
 
     IGameState <|.. GameStateBase : implements
@@ -354,10 +353,10 @@ classDiagram
     GameSession ..> CollisionDetector : evaluates frame
     GameSession ..> PuzzleHintSolver : computes optimal/hint
 
-    IHudObserver <|.. EscapeRoomGameController
-    IHudObserver <|.. EscapeRoomHudPresenter
-    EscapeRoomGameController *-- GameSession
-    EscapeRoomGameController <--> EscapeRoomHudPresenter
+    IHudObserver <|.. GameplayController
+    IHudObserver <|.. HudView
+    GameplayController *-- GameSession
+    GameplayController --> HudView : binds & subscribes events
 ```
 
 ---
@@ -410,7 +409,7 @@ stateDiagram-v2
 sequenceDiagram
     autonumber
     actor Player as Người chơi
-    participant Ctrl as EscapeRoomGameController
+    participant Ctrl as GameplayController
     participant Session as GameSession
     participant CmdP as PauseCommand
     participant GSM as GameStateMachine
@@ -490,8 +489,8 @@ sequenceDiagram
 flowchart TB
     subgraph App["EscapeRoom.App (Unity 6000.3.29f1 URP)"]
         direction LR
-        UI["UI (TV1)\nEscapeRoomGameController\nEscapeRoomHudPresenter"]
-        AppAdapters["Adapters & Views (TV2)\nUnityInputAdapter, AudioManager\nLevelSceneBuilder, VfxPool, Views/*"]
+        Bridge["Composition Root (Pha 5)\nGameplayController"]
+        AppAdapters["UI, Adapters & Views (TV2)\nMainMenuController, HudView\nUnityInputAdapter, AudioManager\nLevelSceneBuilder, VfxPool, Views/*"]
     end
 
     subgraph Data["EscapeRoom.Data (netstandard2.1 + Newtonsoft.Json)"]

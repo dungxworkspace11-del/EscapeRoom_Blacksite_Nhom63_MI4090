@@ -6,13 +6,13 @@ using EscapeRoom.App.Input;
 using EscapeRoom.App.Pool;
 using EscapeRoom.App.UI;
 using EscapeRoom.App.Views;
-using EscapeRoom.Core.Collision;
+using EscapeRoom.Core.AI;
 using EscapeRoom.Core.Devices;
 using EscapeRoom.Core.DTOs;
 using EscapeRoom.Core.Entities;
 using EscapeRoom.Core.Enums;
 using EscapeRoom.Core.Interfaces;
-using EscapeRoom.Core.Solver;
+using EscapeRoom.Core.Rules;
 using EscapeRoom.Core.World;
 using EscapeRoom.Data;
 using EscapeRoom.Data.Exceptions;
@@ -22,10 +22,11 @@ using UnityEngine.SceneManagement;
 namespace EscapeRoom.App.Bridge
 {
     /// <summary>
-    /// Lớp Composition Root của Scene_Gameplay: nối tầng Core/Data với 7 View mỏng, Input, Audio, VFX Pool và HUD.
-    /// Lưu ý Pha 5: phần đếm giờ/Drone tuần tra tạm thời tại đây sẽ ủy quyền trực tiếp cho GameSession & SecurityDrone của TV1.
+    /// Composition Root mỏng của Scene_Gameplay (Pha 5):
+    /// Nối GameSession (Core thuần C#) và EscapeRoom.Data với 7 View 3D, Input, Audio, VFX Pool và HudView.
+    /// Không chứa luật chơi, không tự đếm giờ hay tự tính AI/điểm.
     /// </summary>
-    public class GameplayController : MonoBehaviour
+    public class GameplayController : MonoBehaviour, IHudObserver
     {
         [Header("He thong tren Scene_Gameplay")]
         [SerializeField] private UnityInputAdapter _inputAdapter;
@@ -38,36 +39,24 @@ namespace EscapeRoom.App.Bridge
         private JsonLevelLoader _levelLoader;
         private JsonSaveManager _saveManager;
         private HighScoreBoard _highScoreBoard;
-        private PuzzleDeviceFactory _deviceFactory;
-        private CollisionDetector _collisionDetector;
-        private PuzzleHintSolver _hintSolver;
+        private GameSession _session;
 
-        private GameConfigDto _gameConfig;
         private IReadOnlyList<string> _availableLevelIds = Array.Empty<string>();
         private LevelDataDto _currentLevelDto;
-        private RoomLevel _roomLevel;
         private BuiltLevelContainer _sceneContainer;
 
-        private readonly Dictionary<string, AtmView> _atmViews = new Dictionary<string, AtmView>();
+        private readonly Dictionary<string, AtmView> _atmViews = new Dictionary<string, AtmView>(StringComparer.Ordinal);
         private readonly List<ShapeHolderView> _shapeViews = new List<ShapeHolderView>();
-        private readonly Dictionary<string, KeycardView> _keycardViews = new Dictionary<string, KeycardView>();
-        private readonly Dictionary<string, LaserView> _laserViews = new Dictionary<string, LaserView>();
-        private readonly Dictionary<string, DroneView> _droneViews = new Dictionary<string, DroneView>();
+        private readonly Dictionary<string, KeycardView> _keycardViews = new Dictionary<string, KeycardView>(StringComparer.Ordinal);
+        private readonly Dictionary<string, LaserView> _laserViews = new Dictionary<string, LaserView>(StringComparer.Ordinal);
+        private readonly Dictionary<string, DroneView> _droneViews = new Dictionary<string, DroneView>(StringComparer.Ordinal);
         private DoorView _doorView;
 
-        private readonly List<DroneSaveStateDto> _droneRuntimeStates = new List<DroneSaveStateDto>();
         private Behaviour _playerMoveController;
+        private DroneDifficulty _currentDroneDifficulty = DroneDifficulty.Easy;
+        private bool _suppressTransitionVfx;
 
-        private GameStateType _currentState = GameStateType.Playing;
-        private float _remainingTime;
-        private int _score;
-        private int _stepCount;
-        private int _initialOptimalSteps;
-        private bool _wasDoorUnlocked;
-        private string _activeAtmId = string.Empty;
-        private Vec3 _previousPlayerPos;
-        private float _laserHitCooldown;
-        private float _droneHitCooldown;
+        public GameSession Session => _session;
 
         private void Awake()
         {
@@ -91,7 +80,7 @@ namespace EscapeRoom.App.Bridge
 
         private void Update()
         {
-            if (_roomLevel == null || _inputAdapter == null)
+            if (_session == null || _inputAdapter == null)
             {
                 return;
             }
@@ -101,60 +90,13 @@ namespace EscapeRoom.App.Bridge
                 return;
             }
 
-            if (_inputAdapter.IsActionPressed(InputActionType.Pause))
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            _session.FixedUpdate(dt);
+
+            if (_session.CurrentStateType == GameStateType.Playing)
             {
-                if (_currentState == GameStateType.Playing)
-                {
-                    SetGameState(GameStateType.Paused);
-                }
-                else if (_currentState == GameStateType.Paused)
-                {
-                    SetGameState(GameStateType.Playing);
-                }
-
-                return;
+                SyncDynamicViews(dt);
             }
-
-            if (_currentState != GameStateType.Playing)
-            {
-                return;
-            }
-
-            if (_inputAdapter.IsActionPressed(InputActionType.Interact) && !string.IsNullOrEmpty(_activeAtmId))
-            {
-                HandleAtmInteraction(_activeAtmId);
-            }
-
-            if (_inputAdapter.IsActionPressed(InputActionType.Hint))
-            {
-                HandleHintRequest();
-            }
-        }
-
-        private void FixedUpdate()
-        {
-            if (_currentState != GameStateType.Playing || _roomLevel == null)
-            {
-                return;
-            }
-
-            float dt = Time.fixedDeltaTime;
-            UpdateTimer(dt);
-            if (_currentState != GameStateType.Playing)
-            {
-                return;
-            }
-
-            _laserHitCooldown = Mathf.Max(0f, _laserHitCooldown - dt);
-            _droneHitCooldown = Mathf.Max(0f, _droneHitCooldown - dt);
-
-            _roomLevel.UpdateEntities(dt);
-            SyncLaserViews();
-
-            Vec3 currentPlayerPos = _inputAdapter.GetPlayerPosition();
-            ProcessCollisions(currentPlayerPos);
-            UpdatePlaceholderDrones(currentPlayerPos, dt);
-            _previousPlayerPos = currentPlayerPos;
         }
 
         private void OnDestroy()
@@ -162,7 +104,94 @@ namespace EscapeRoom.App.Bridge
             Time.timeScale = 1f;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+
             UnsubscribeHudEvents();
+
+            if (_session != null)
+            {
+                _session.UnsubscribeHudObserver(this);
+                if (_hudView != null)
+                {
+                    _session.UnsubscribeHudObserver(_hudView);
+                }
+
+                if (_audioManager != null)
+                {
+                    _session.UnsubscribeAudioObserver(_audioManager);
+                }
+            }
+        }
+
+        public void OnTimerChanged(float remainingSeconds) { }
+
+        public void OnScoreChanged(int newScore) { }
+
+        public void OnShapeChanged(int slotIndex, ShapeType newShape)
+        {
+            if (slotIndex >= 0 && slotIndex < _shapeViews.Count && _shapeViews[slotIndex] != null)
+            {
+                _shapeViews[slotIndex].SetShape(newShape);
+            }
+
+            if (_suppressTransitionVfx || _vfxPool == null || _session?.CurrentLevel == null)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(_session.NearestAtmId))
+            {
+                AtmDevice atm = _session.CurrentLevel.GetAtmEntityById(_session.NearestAtmId);
+                if (atm != null)
+                {
+                    _vfxPool.SpawnAt(atm.Position.ToUnityVector3() + Vector3.up * 1.1f);
+                }
+            }
+        }
+
+        public void OnInventoryChanged(IReadOnlyList<string> keycardIds) { }
+
+        public void OnAtmProximityChanged(string atmId, bool isInRange, string promptMessage)
+        {
+            if (!string.IsNullOrEmpty(atmId) && _atmViews.TryGetValue(atmId, out AtmView atmView) && atmView != null)
+            {
+                atmView.SetPromptVisible(isInRange, promptMessage);
+            }
+        }
+
+        public void OnHintProvided(string hintMessage) { }
+
+        public void OnDoorUnlocked()
+        {
+            _doorView?.SetUnlocked(true, immediate: _suppressTransitionVfx);
+
+            if (!_suppressTransitionVfx && _vfxPool != null && _sceneContainer?.DoorInstance != null)
+            {
+                _vfxPool.SpawnAt(_sceneContainer.DoorInstance.transform.position + new Vector3(0f, 1.5f, 0f));
+            }
+        }
+
+        public void OnGameStateChanged(GameStateType newState)
+        {
+            bool isPlaying = newState == GameStateType.Playing;
+            ApplyCursorAndMovementState(isPlaying);
+
+            if (_session == null || _hudView == null)
+            {
+                return;
+            }
+
+            if (newState == GameStateType.Victory)
+            {
+                _hudView.SetVictorySummary(_session.Score, _session.RemainingTime, _session.StepCount);
+                if (_vfxPool != null && _sceneContainer?.DoorInstance != null)
+                {
+                    _vfxPool.SpawnAt(_sceneContainer.DoorInstance.transform.position + new Vector3(0f, 1.6f, 0f));
+                }
+            }
+            else if (newState == GameStateType.GameOver)
+            {
+                _hudView.SetGameOverSummary("Het thoi gian! Ban chua kip thoat khoi phong.", _session.Score);
+            }
         }
 
         private void StartLevel(string levelId)
@@ -172,44 +201,55 @@ namespace EscapeRoom.App.Bridge
                 _currentLevelDto = _levelLoader.LoadLevel(levelId);
                 BuildRuntimeLevel(_currentLevelDto);
 
-                _remainingTime = _currentLevelDto.TimeLimitSeconds;
-                _score = 0;
-                _stepCount = 0;
-                _laserHitCooldown = 0f;
-                _droneHitCooldown = 0f;
-                _wasDoorUnlocked = _roomLevel.Door.IsUnlocked;
-                _previousPlayerPos = _roomLevel.PlayerSpawn;
+                _suppressTransitionVfx = true;
+                try
+                {
+                    if (!_session.StartLevel(levelId))
+                    {
+                        ReturnToMainMenu();
+                        return;
+                    }
+                }
+                finally
+                {
+                    _suppressTransitionVfx = false;
+                }
 
-                PuzzleHintResult baseline = _hintSolver.SolveForLevel(_roomLevel, ignoreLockedState: true);
-                _initialOptimalSteps = baseline.IsSolvable ? baseline.OptimalStepCount : 0;
-
-                InitializeDroneStatesFromDto(_currentLevelDto);
+                _currentDroneDifficulty = ResolveCurrentDifficulty(_currentLevelDto);
+                ApplyCursorAndMovementState(_session.CurrentStateType == GameStateType.Playing);
                 SyncAllViewsImmediate();
-                NotifyInitialHudState();
-                SetGameState(GameStateType.Playing);
+                UpdateHudHeaderAndStrategies();
             }
             catch (InvalidLevelDataException ex)
             {
-                Debug.LogError($"[GameplayController] Lỗi nạp màn chơi '{levelId}': {ex.Message}");
+                Debug.LogError($"[GameplayController] Loi nap man choi '{levelId}': {ex.Message}");
                 ReturnToMainMenu();
             }
         }
 
         private void BuildRuntimeLevel(LevelDataDto dto)
         {
-            _activeAtmId = string.Empty;
-            _roomLevel = new RoomLevel(dto, _deviceFactory);
+            ResetCachedViews();
             _sceneContainer = _levelBuilder.BuildLevel(dto, _playerCapsuleTransform);
             CacheAndInitializeViews(dto);
         }
 
-        private void CacheAndInitializeViews(LevelDataDto dto)
+        private void ResetCachedViews()
         {
             _atmViews.Clear();
             _shapeViews.Clear();
             _keycardViews.Clear();
             _laserViews.Clear();
             _droneViews.Clear();
+            _doorView = null;
+        }
+
+        private void CacheAndInitializeViews(LevelDataDto dto)
+        {
+            if (_sceneContainer == null)
+            {
+                return;
+            }
 
             if (_sceneContainer.DoorInstance != null)
             {
@@ -219,34 +259,37 @@ namespace EscapeRoom.App.Bridge
             if (_sceneContainer.ClueBoardInstance != null)
             {
                 ClueBoardView clueView = _sceneContainer.ClueBoardInstance.GetComponent<ClueBoardView>();
-                clueView?.SetClueText(_roomLevel.Clue.Content);
+                clueView?.SetClueText(dto.ClueText);
             }
 
             foreach (GameObject holderObj in _sceneContainer.ShapeHolderInstances)
             {
-                ShapeHolderView view = holderObj.GetComponent<ShapeHolderView>();
+                ShapeHolderView view = holderObj != null ? holderObj.GetComponent<ShapeHolderView>() : null;
                 if (view != null)
                 {
                     _shapeViews.Add(view);
                 }
             }
 
-            foreach (AtmConfigDto atmCfg in dto.Atms)
+            if (dto.Atms != null)
             {
-                if (_sceneContainer.AtmInstances.TryGetValue(atmCfg.Id, out GameObject atmObj))
+                foreach (AtmConfigDto atmCfg in dto.Atms)
                 {
-                    AtmView view = atmObj.GetComponent<AtmView>();
-                    if (view != null)
+                    if (atmCfg != null && _sceneContainer.AtmInstances.TryGetValue(atmCfg.Id, out GameObject atmObj) && atmObj != null)
                     {
-                        view.Initialize(atmCfg.Id, atmCfg.Color, _levelBuilder.GetMaterialForColor(atmCfg.Color));
-                        _atmViews[atmCfg.Id] = view;
+                        AtmView view = atmObj.GetComponent<AtmView>();
+                        if (view != null)
+                        {
+                            view.Initialize(atmCfg.Id, atmCfg.Color, _levelBuilder.GetMaterialForColor(atmCfg.Color));
+                            _atmViews[atmCfg.Id] = view;
+                        }
                     }
                 }
             }
 
             foreach (KeyValuePair<string, GameObject> pair in _sceneContainer.KeycardInstances)
             {
-                KeycardView view = pair.Value.GetComponent<KeycardView>();
+                KeycardView view = pair.Value != null ? pair.Value.GetComponent<KeycardView>() : null;
                 if (view != null)
                 {
                     _keycardViews[pair.Key] = view;
@@ -255,7 +298,7 @@ namespace EscapeRoom.App.Bridge
 
             foreach (KeyValuePair<string, GameObject> pair in _sceneContainer.LaserInstances)
             {
-                LaserView view = pair.Value.GetComponent<LaserView>();
+                LaserView view = pair.Value != null ? pair.Value.GetComponent<LaserView>() : null;
                 if (view != null)
                 {
                     _laserViews[pair.Key] = view;
@@ -264,7 +307,7 @@ namespace EscapeRoom.App.Bridge
 
             foreach (KeyValuePair<string, GameObject> pair in _sceneContainer.DroneInstances)
             {
-                DroneView view = pair.Value.GetComponent<DroneView>();
+                DroneView view = pair.Value != null ? pair.Value.GetComponent<DroneView>() : null;
                 if (view != null)
                 {
                     _droneViews[pair.Key] = view;
@@ -272,233 +315,72 @@ namespace EscapeRoom.App.Bridge
             }
         }
 
-        private void UpdateTimer(float dt)
+        private void SyncAllViewsImmediate()
         {
-            _remainingTime = Mathf.Max(0f, _remainingTime - dt);
-            _hudView.OnTimerChanged(_remainingTime);
-
-            if (_remainingTime <= 0f)
-            {
-                _audioManager?.OnPlayAudio(AudioEventType.GameOver);
-                _hudView.SetGameOverSummary("Het thoi gian! Ban chua kip thoat khoi phong.", _score);
-                SetGameState(GameStateType.GameOver);
-            }
-        }
-
-        private void ProcessCollisions(Vec3 currentPlayerPos)
-        {
-            CollisionFrameResult collision = _collisionDetector.EvaluateFrame(_roomLevel, _previousPlayerPos, currentPlayerPos);
-
-            UpdateAtmProximity(collision.ActiveAtmId);
-
-            foreach (string keycardId in collision.TouchedKeycardIds)
-            {
-                if (_roomLevel.TryCollectKeycard(keycardId))
-                {
-                    if (_keycardViews.TryGetValue(keycardId, out KeycardView cardView))
-                    {
-                        cardView.SetCollected(true);
-                    }
-
-                    _audioManager?.OnPlayAudio(AudioEventType.KeycardPickup);
-                    _hudView.OnInventoryChanged(_roomLevel.Inventory.GetOwnedKeycardIds());
-                }
-            }
-
-            if (collision.HitLaserIds.Count > 0 && _laserHitCooldown <= 0f)
-            {
-                _laserHitCooldown = _gameConfig.LaserHitCooldownSeconds;
-                ApplyPenalty(_gameConfig.LaserPenaltySeconds, _gameConfig.LaserPenaltyScore, AudioEventType.LaserHit);
-            }
-
-            if (collision.EnteredUnlockedDoor)
-            {
-                HandleVictory();
-            }
-        }
-
-        private void UpdateAtmProximity(string newActiveAtmId)
-        {
-            if (string.Equals(_activeAtmId, newActiveAtmId, StringComparison.Ordinal))
+            RoomLevel room = _session?.CurrentLevel;
+            if (room == null)
             {
                 return;
             }
 
-            if (!string.IsNullOrEmpty(_activeAtmId) && _atmViews.TryGetValue(_activeAtmId, out AtmView prevView))
+            ShapeType[] shapes = room.GetCurrentShapes();
+            for (int i = 0; i < shapes.Length && i < _shapeViews.Count; i++)
             {
-                prevView.SetPromptVisible(false, string.Empty);
-                _hudView.OnAtmProximityChanged(_activeAtmId, false, string.Empty);
+                _shapeViews[i]?.SetShape(shapes[i]);
             }
 
-            _activeAtmId = newActiveAtmId;
-
-            if (!string.IsNullOrEmpty(_activeAtmId) && _atmViews.TryGetValue(_activeAtmId, out AtmView currView))
-            {
-                string prompt = BuildAtmPromptText(_activeAtmId);
-                currView.SetPromptVisible(true, prompt);
-                _hudView.OnAtmProximityChanged(_activeAtmId, true, prompt);
-            }
+            _doorView?.SetUnlocked(room.Door.IsUnlocked, immediate: true);
+            SyncDynamicViews(1f);
         }
 
-        private void HandleAtmInteraction(string atmId)
+        private void SyncDynamicViews(float deltaTime)
         {
-            InteractionResult result = _roomLevel.InteractWithAtm(atmId);
-            _audioManager?.OnPlayAudio(result.AudioEvent);
-
-            if (result.Success && result.AffectedSlotIndices.Count > 0)
-            {
-                _stepCount++;
-                foreach (int slotIndex in result.AffectedSlotIndices)
-                {
-                    ShapeType newShape = _roomLevel.ShapeSlots[slotIndex].CurrentShape;
-                    if (slotIndex >= 0 && slotIndex < _shapeViews.Count)
-                    {
-                        _shapeViews[slotIndex].SetShape(newShape);
-                    }
-
-                    _hudView.OnShapeChanged(slotIndex, newShape);
-                }
-            }
-
-            if (_atmViews.TryGetValue(atmId, out AtmView atmView))
-            {
-                atmView.SetPromptText(BuildAtmPromptText(atmId));
-            }
-
-            if (!_wasDoorUnlocked && _roomLevel.Door.IsUnlocked)
-            {
-                _wasDoorUnlocked = true;
-                _doorView?.SetUnlocked(true);
-                _audioManager?.OnPlayAudio(AudioEventType.DoorUnlocked);
-                _hudView.OnDoorUnlocked();
-
-                if (_vfxPool != null && _sceneContainer.DoorInstance != null)
-                {
-                    Vector3 vfxPos = _sceneContainer.DoorInstance.transform.position + new Vector3(0f, 1.5f, 0f);
-                    _vfxPool.SpawnAt(vfxPos);
-                }
-            }
-        }
-
-        private void HandleHintRequest()
-        {
-            PuzzleHintResult hint = _hintSolver.SolveForLevel(_roomLevel, ignoreLockedState: true);
-            _score = Mathf.Max(0, _score - _gameConfig.HintPenaltyScore);
-            _hudView.OnScoreChanged(_score);
-            _hudView.OnHintProvided(hint.HintMessage);
-            _audioManager?.OnPlayAudio(AudioEventType.AtmInteract);
-        }
-
-        private void HandleVictory()
-        {
-            int timeBonus = Mathf.RoundToInt(_remainingTime) * _gameConfig.TimeBonusPerSecond;
-            int stepBonus = (_initialOptimalSteps > 0 && _stepCount <= _initialOptimalSteps)
-                ? _gameConfig.OptimalStepBonus
-                : 0;
-
-            _score += _gameConfig.BaseClearScore + timeBonus + stepBonus;
-            _hudView.OnScoreChanged(_score);
-            _hudView.SetVictorySummary(_score, _remainingTime, _stepCount);
-            _audioManager?.OnPlayAudio(AudioEventType.Victory);
-
-            if (_vfxPool != null && _sceneContainer.DoorInstance != null)
-            {
-                _vfxPool.SpawnAt(_sceneContainer.DoorInstance.transform.position + new Vector3(0f, 1.6f, 0f));
-            }
-
-            SetGameState(GameStateType.Victory);
-        }
-
-        private void ApplyPenalty(float penaltySeconds, int penaltyScore, AudioEventType audioEvent)
-        {
-            _remainingTime = Mathf.Max(0f, _remainingTime - penaltySeconds);
-            _score = Mathf.Max(0, _score - penaltyScore);
-            _hudView.OnTimerChanged(_remainingTime);
-            _hudView.OnScoreChanged(_score);
-            _audioManager?.OnPlayAudio(audioEvent);
-
-            if (_remainingTime <= 0f)
-            {
-                _audioManager?.OnPlayAudio(AudioEventType.GameOver);
-                _hudView.SetGameOverSummary("Het thoi gian do dinh phat bay / Drone!", _score);
-                SetGameState(GameStateType.GameOver);
-            }
-        }
-
-        // TODO (Pha 5): Thay phần di chuyển Drone tạm thời này bằng SecurityDrone + AStarPathfinder + Strategy của TV1.
-        private void UpdatePlaceholderDrones(Vec3 playerPos, float dt)
-        {
-            if (_currentLevelDto == null || _currentLevelDto.Drones == null)
+            RoomLevel room = _session?.CurrentLevel;
+            if (room == null)
             {
                 return;
             }
 
-            for (int i = 0; i < _currentLevelDto.Drones.Count && i < _droneRuntimeStates.Count; i++)
+            foreach (KeycardItem keycard in room.Keycards)
             {
-                DroneConfigDto cfg = _currentLevelDto.Drones[i];
-                DroneSaveStateDto state = _droneRuntimeStates[i];
-                if (cfg.Waypoints == null || cfg.Waypoints.Count == 0)
+                if (_keycardViews.TryGetValue(keycard.Id, out KeycardView view) && view != null)
                 {
-                    continue;
+                    view.SetCollected(keycard.IsCollected);
                 }
+            }
 
-                Vec3 currentPos = state.Position.ToVec3();
-                Vec3 targetWp = cfg.Waypoints[state.CurrentWaypointIndex % cfg.Waypoints.Count].ToVec3();
-                Vec3 delta = targetWp - currentPos;
-                float distToWp = delta.Magnitude;
-
-                if (distToWp < 0.25f)
+            foreach (LaserTrap laser in room.Lasers)
+            {
+                if (_laserViews.TryGetValue(laser.Id, out LaserView view) && view != null)
                 {
-                    state.CurrentWaypointIndex = (state.CurrentWaypointIndex + 1) % cfg.Waypoints.Count;
+                    view.SetBeamActive(laser.IsBeamActive);
                 }
-                else
-                {
-                    Vec3 nextPos = currentPos + delta.Normalized * (cfg.Speed * dt);
-                    state.Position = Vec3Dto.FromVec3(nextPos);
-                    currentPos = nextPos;
-                }
+            }
 
-                float distToPlayer = Vec3.DistanceXZ(currentPos, playerPos);
-                state.State = distToPlayer <= cfg.AlertRadius ? DroneStateType.Alert : DroneStateType.Patrol;
-
-                if (distToPlayer <= cfg.CatchRadius && _droneHitCooldown <= 0f)
+            foreach (SecurityDrone drone in _session.Drones)
+            {
+                if (_droneViews.TryGetValue(drone.Id, out DroneView view) && view != null)
                 {
-                    _droneHitCooldown = _gameConfig.DroneHitCooldownSeconds;
-                    ApplyPenalty(_gameConfig.DroneCatchPenaltySeconds, _gameConfig.DroneCatchPenaltyScore, AudioEventType.DroneAlert);
-                }
-
-                if (_droneViews.TryGetValue(cfg.Id, out DroneView view))
-                {
-                    view.SyncState(currentPos.ToUnityVector3(), state.State, dt);
+                    view.SyncState(drone.Position.ToUnityVector3(), drone.CurrentState, deltaTime);
                 }
             }
         }
 
         private void SaveCurrentGame()
         {
-            if (_roomLevel == null)
+            if (_session?.CurrentLevel == null)
             {
                 return;
             }
 
             try
             {
-                GameSaveDto dto = new GameSaveDto
-                {
-                    RemainingTime = _remainingTime,
-                    Score = _score,
-                    StepCount = _stepCount,
-                    PlayerPosition = Vec3Dto.FromVec3(_inputAdapter.GetPlayerPosition()),
-                    DroneStates = new List<DroneSaveStateDto>(_droneRuntimeStates)
-                };
-
-                _roomLevel.PopulateSaveDto(dto);
-                _saveManager.Save(GameLaunchContext.DefaultSaveSlotName, dto);
-                _hudView.ShowPauseStatus("Da luu tien trinh thanh cong (save_slot_1.json)!");
+                _session.SaveGame(GameLaunchContext.DefaultSaveSlotName);
+                _hudView?.ShowPauseStatus("Da luu tien trinh thanh cong (save_slot_1.json)!");
             }
             catch (SaveCorruptedException ex)
             {
-                _hudView.ShowPauseStatus($"Loi luu game: {ex.Message}");
+                _hudView?.ShowPauseStatus($"Loi luu game: {ex.Message}");
             }
         }
 
@@ -506,35 +388,50 @@ namespace EscapeRoom.App.Bridge
         {
             try
             {
-                GameSaveDto saved = _saveManager.Load(slotName);
-                _currentLevelDto = _levelLoader.LoadLevel(saved.LevelId);
+                if (!_saveManager.Exists(slotName))
+                {
+                    _hudView?.ShowPauseStatus("Chua co file luu de tai.");
+                    if (_session.CurrentLevel == null)
+                    {
+                        StartLevel("LV01");
+                    }
+
+                    return;
+                }
+
+                GameSaveDto preview = _saveManager.Load(slotName);
+                _currentLevelDto = _levelLoader.LoadLevel(preview.LevelId);
                 BuildRuntimeLevel(_currentLevelDto);
 
-                _roomLevel.RestoreFromSaveDto(saved);
-                _remainingTime = saved.RemainingTime;
-                _score = saved.Score;
-                _stepCount = saved.StepCount;
-                _wasDoorUnlocked = _roomLevel.Door.IsUnlocked;
-                _laserHitCooldown = 0f;
-                _droneHitCooldown = 0f;
+                _suppressTransitionVfx = true;
+                try
+                {
+                    if (!_session.LoadGame(slotName))
+                    {
+                        _hudView?.ShowPauseStatus("Khong the tai file luu.");
+                        return;
+                    }
+                }
+                finally
+                {
+                    _suppressTransitionVfx = false;
+                }
 
-                Vec3 restoredPos = saved.PlayerPosition.ToVec3();
-                _levelBuilder.TeleportPlayerSafely(_playerCapsuleTransform, restoredPos.ToUnityVector3());
-                _previousPlayerPos = restoredPos;
+                _levelBuilder.TeleportPlayerSafely(
+                    _playerCapsuleTransform,
+                    _session.CurrentPlayerPosition.ToUnityVector3());
 
-                PuzzleHintResult baseline = _hintSolver.SolveForLevel(_roomLevel, ignoreLockedState: true);
-                _initialOptimalSteps = baseline.IsSolvable ? baseline.OptimalStepCount : 0;
-
-                RestoreDroneStates(saved.DroneStates);
+                _currentDroneDifficulty = ResolveCurrentDifficulty(_currentLevelDto);
+                ApplyCursorAndMovementState(_session.CurrentStateType == GameStateType.Playing);
                 SyncAllViewsImmediate();
-                NotifyInitialHudState();
-                SetGameState(GameStateType.Playing);
+                UpdateHudHeaderAndStrategies();
+                _hudView?.ShowPauseStatus("Da tai tien trinh thanh cong!");
             }
             catch (Exception ex) when (ex is SaveCorruptedException || ex is InvalidLevelDataException)
             {
-                Debug.LogError($"[GameplayController] Lỗi tải Save '{slotName}': {ex.Message}");
-                _hudView.ShowPauseStatus($"Khong the tai file luu: {ex.Message}");
-                if (_roomLevel == null)
+                Debug.LogError($"[GameplayController] Loi tai Save '{slotName}': {ex.Message}");
+                _hudView?.ShowPauseStatus($"Khong the tai file luu: {ex.Message}");
+                if (_session?.CurrentLevel == null)
                 {
                     StartLevel("LV01");
                 }
@@ -543,7 +440,7 @@ namespace EscapeRoom.App.Bridge
 
         private void SaveHighScoreEntry(string playerName)
         {
-            if (_roomLevel == null)
+            if (_session?.CurrentLevel == null)
             {
                 return;
             }
@@ -553,19 +450,24 @@ namespace EscapeRoom.App.Bridge
                 _highScoreBoard.SaveEntry(new HighScoreEntryDto
                 {
                     PlayerName = playerName,
-                    LevelId = _roomLevel.LevelId,
-                    Score = _score
+                    LevelId = _session.CurrentLevel.LevelId,
+                    Score = _session.Score,
+                    CompletedAtUtc = DateTime.UtcNow.ToString("O")
                 });
             }
             catch (SaveCorruptedException ex)
             {
-                Debug.LogError($"[GameplayController] Lỗi lưu HighScore: {ex.Message}");
+                Debug.LogError($"[GameplayController] Loi luu HighScore: {ex.Message}");
             }
         }
 
         private void LoadNextLevel()
         {
-            string nextId = GetNextLevelId(_currentLevelDto != null ? _currentLevelDto.LevelId : string.Empty);
+            string currentId = _session?.CurrentLevel != null
+                ? _session.CurrentLevel.LevelId
+                : (_currentLevelDto != null ? _currentLevelDto.LevelId : string.Empty);
+
+            string nextId = GetNextLevelId(currentId);
             if (!string.IsNullOrEmpty(nextId))
             {
                 StartLevel(nextId);
@@ -578,17 +480,77 @@ namespace EscapeRoom.App.Bridge
 
         private void ReturnToMainMenu()
         {
+            _session?.ReturnToMainMenu();
             Time.timeScale = 1f;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             SceneManager.LoadScene(GameLaunchContext.MainMenuSceneName);
         }
 
-        private void SetGameState(GameStateType newState)
-        {
-            _currentState = newState;
-            bool isPlaying = newState == GameStateType.Playing;
+        private void HandleResumeClicked() => _session?.Resume();
 
+        private void HandleLoadDefaultSlot() => LoadFromSaveSlot(GameLaunchContext.DefaultSaveSlotName);
+
+        private void HandleRestartCurrentLevel()
+        {
+            string levelId = _session?.CurrentLevel != null
+                ? _session.CurrentLevel.LevelId
+                : (_currentLevelDto != null ? _currentLevelDto.LevelId : GameLaunchContext.SelectedLevelId);
+            StartLevel(levelId);
+        }
+
+        private void HandleToggleDroneAiClicked()
+        {
+            if (_session == null)
+            {
+                return;
+            }
+
+            _currentDroneDifficulty = _currentDroneDifficulty == DroneDifficulty.Easy
+                ? DroneDifficulty.Hard
+                : DroneDifficulty.Easy;
+
+            IDroneAIStrategy strategy = SecurityDrone.CreateStrategy(_currentDroneDifficulty);
+            _session.SetAllDronesStrategy(strategy);
+            _hudView?.SetStrategyLabels(_currentDroneDifficulty.ToString(), _session.ScoringStrategyName);
+            _hudView?.ShowPauseStatus($"Drone AI -> {_currentDroneDifficulty}");
+        }
+
+        private void HandleToggleScoringClicked()
+        {
+            if (_session == null)
+            {
+                return;
+            }
+
+            bool isStandard = string.Equals(
+                _session.ScoringStrategyName,
+                nameof(StandardScoringStrategy),
+                StringComparison.Ordinal);
+
+            IScoringStrategy next = isStandard
+                ? (IScoringStrategy)new TimeBonusScoringStrategy()
+                : new StandardScoringStrategy();
+
+            _session.SetScoringStrategy(next);
+            _hudView?.SetStrategyLabels(_currentDroneDifficulty.ToString(), _session.ScoringStrategyName);
+            _hudView?.ShowPauseStatus($"Scoring -> {_session.ScoringStrategyName}");
+        }
+
+        private void UpdateHudHeaderAndStrategies()
+        {
+            if (_session?.CurrentLevel == null || _hudView == null)
+            {
+                return;
+            }
+
+            bool hasNext = !string.IsNullOrEmpty(GetNextLevelId(_session.CurrentLevel.LevelId));
+            _hudView.SetLevelHeader(_session.CurrentLevel.LevelId, _session.CurrentLevel.LevelName, hasNext);
+            _hudView.SetStrategyLabels(_currentDroneDifficulty.ToString(), _session.ScoringStrategyName);
+        }
+
+        private void ApplyCursorAndMovementState(bool isPlaying)
+        {
             Time.timeScale = isPlaying ? 1f : 0f;
             Cursor.lockState = isPlaying ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !isPlaying;
@@ -597,125 +559,27 @@ namespace EscapeRoom.App.Bridge
             {
                 _playerMoveController.enabled = isPlaying;
             }
-
-            _hudView.OnGameStateChanged(newState);
         }
 
-        private void SyncAllViewsImmediate()
+        private DroneDifficulty ResolveCurrentDifficulty(LevelDataDto dto)
         {
-            for (int i = 0; i < _roomLevel.ShapeSlots.Count && i < _shapeViews.Count; i++)
+            if (_session != null && _session.Drones.Count > 0)
             {
-                _shapeViews[i].SetShape(_roomLevel.ShapeSlots[i].CurrentShape);
+                return _session.Drones[0].Difficulty;
             }
 
-            foreach (KeycardItem keycard in _roomLevel.Keycards)
+            if (dto?.Drones != null)
             {
-                if (_keycardViews.TryGetValue(keycard.Id, out KeycardView view))
+                foreach (DroneConfigDto drone in dto.Drones)
                 {
-                    view.SetCollected(keycard.IsCollected);
-                }
-            }
-
-            _doorView?.SetUnlocked(_roomLevel.Door.IsUnlocked, immediate: true);
-            SyncLaserViews();
-
-            foreach (DroneSaveStateDto droneState in _droneRuntimeStates)
-            {
-                if (_droneViews.TryGetValue(droneState.Id, out DroneView view))
-                {
-                    view.SyncState(droneState.Position.ToVec3().ToUnityVector3(), droneState.State, 1f);
-                }
-            }
-        }
-
-        private void SyncLaserViews()
-        {
-            foreach (LaserTrap laser in _roomLevel.Lasers)
-            {
-                if (_laserViews.TryGetValue(laser.Id, out LaserView view))
-                {
-                    view.SetBeamActive(laser.IsBeamActive);
-                }
-            }
-        }
-
-        private void NotifyInitialHudState()
-        {
-            bool hasNext = !string.IsNullOrEmpty(GetNextLevelId(_roomLevel.LevelId));
-            _hudView.SetLevelHeader(_roomLevel.LevelId, _roomLevel.LevelName, hasNext);
-            _hudView.OnTimerChanged(_remainingTime);
-            _hudView.OnScoreChanged(_score);
-            _hudView.OnInventoryChanged(_roomLevel.Inventory.GetOwnedKeycardIds());
-        }
-
-        private string BuildAtmPromptText(string atmId)
-        {
-            IAtmDevice atm = _roomLevel.GetAtmById(atmId);
-            if (atm == null)
-            {
-                return string.Empty;
-            }
-
-            if (atm.State == AtmStateType.Solved)
-            {
-                return "Da giai xong!";
-            }
-
-            string interactKey = _inputAdapter.GetBoundKeyName(InputActionType.Interact);
-            if (atm.IsLocked)
-            {
-                return _roomLevel.Inventory.HasKeycard(atm.RequiredKeycardId)
-                    ? $"[{interactKey}] Mo khoa ({atm.RequiredKeycardId})"
-                    : $"BI KHOA!\nCan the {atm.RequiredKeycardId}";
-            }
-
-            return $"[{interactKey}] Xoay hinh\nATM {atm.Color}";
-        }
-
-        private void InitializeDroneStatesFromDto(LevelDataDto dto)
-        {
-            _droneRuntimeStates.Clear();
-            if (dto.Drones == null)
-            {
-                return;
-            }
-
-            foreach (DroneConfigDto droneCfg in dto.Drones)
-            {
-                Vec3Dto startPos = droneCfg.Waypoints != null && droneCfg.Waypoints.Count > 0
-                    ? new Vec3Dto(droneCfg.Waypoints[0].X, droneCfg.Waypoints[0].Y, droneCfg.Waypoints[0].Z)
-                    : new Vec3Dto();
-
-                _droneRuntimeStates.Add(new DroneSaveStateDto
-                {
-                    Id = droneCfg.Id,
-                    Position = startPos,
-                    State = DroneStateType.Patrol,
-                    CurrentWaypointIndex = 0,
-                    StateTimer = 0f
-                });
-            }
-        }
-
-        private void RestoreDroneStates(List<DroneSaveStateDto> savedDrones)
-        {
-            InitializeDroneStatesFromDto(_currentLevelDto);
-            if (savedDrones == null)
-            {
-                return;
-            }
-
-            for (int i = 0; i < _droneRuntimeStates.Count; i++)
-            {
-                foreach (DroneSaveStateDto saved in savedDrones)
-                {
-                    if (string.Equals(_droneRuntimeStates[i].Id, saved.Id, StringComparison.Ordinal))
+                    if (drone != null && drone.Difficulty == DroneDifficulty.Hard)
                     {
-                        _droneRuntimeStates[i] = saved;
-                        break;
+                        return DroneDifficulty.Hard;
                     }
                 }
             }
+
+            return DroneDifficulty.Easy;
         }
 
         private string GetNextLevelId(string currentLevelId)
@@ -779,13 +643,23 @@ namespace EscapeRoom.App.Bridge
             _levelLoader = new JsonLevelLoader(GameLaunchContext.LevelsDirectory, GameLaunchContext.ConfigFilePath);
             _saveManager = new JsonSaveManager(GameLaunchContext.SavesDirectory);
             _highScoreBoard = new HighScoreBoard(GameLaunchContext.HighScoreFilePath);
-            _deviceFactory = new PuzzleDeviceFactory();
-            _collisionDetector = new CollisionDetector();
-            _hintSolver = new PuzzleHintSolver();
-
-            _gameConfig = _levelLoader.LoadGameConfig();
             _availableLevelIds = _levelLoader.GetAvailableLevelIds();
-            _hudView.BindServices(_audioManager, _inputAdapter);
+
+            // Truyền highScoreStorage = null để chỉ ghi HighScore khi người chơi nhập tên tại VictoryOverlay.
+            _session = new GameSession(_inputAdapter, _levelLoader, _saveManager, highScoreStorage: null);
+            _session.SubscribeHudObserver(this);
+
+            if (_hudView != null)
+            {
+                _session.SubscribeHudObserver(_hudView);
+            }
+
+            if (_audioManager != null)
+            {
+                _session.SubscribeAudioObserver(_audioManager);
+            }
+
+            _hudView?.BindServices(_audioManager, _inputAdapter);
         }
 
         private void SubscribeHudEvents()
@@ -802,6 +676,8 @@ namespace EscapeRoom.App.Bridge
             _hudView.OnNextLevelClicked += LoadNextLevel;
             _hudView.OnMainMenuClicked += ReturnToMainMenu;
             _hudView.OnSaveHighScoreClicked += SaveHighScoreEntry;
+            _hudView.OnToggleDroneAiClicked += HandleToggleDroneAiClicked;
+            _hudView.OnToggleScoringClicked += HandleToggleScoringClicked;
         }
 
         private void UnsubscribeHudEvents()
@@ -818,15 +694,8 @@ namespace EscapeRoom.App.Bridge
             _hudView.OnNextLevelClicked -= LoadNextLevel;
             _hudView.OnMainMenuClicked -= ReturnToMainMenu;
             _hudView.OnSaveHighScoreClicked -= SaveHighScoreEntry;
-        }
-
-        private void HandleResumeClicked() => SetGameState(GameStateType.Playing);
-        private void HandleLoadDefaultSlot() => LoadFromSaveSlot(GameLaunchContext.DefaultSaveSlotName);
-
-        private void HandleRestartCurrentLevel()
-        {
-            string levelId = _currentLevelDto != null ? _currentLevelDto.LevelId : GameLaunchContext.SelectedLevelId;
-            StartLevel(levelId);
+            _hudView.OnToggleDroneAiClicked -= HandleToggleDroneAiClicked;
+            _hudView.OnToggleScoringClicked -= HandleToggleScoringClicked;
         }
     }
 }

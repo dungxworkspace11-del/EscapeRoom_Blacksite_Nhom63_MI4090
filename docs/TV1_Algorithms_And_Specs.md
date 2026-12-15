@@ -1,6 +1,6 @@
-# Đặc tả Kỹ thuật, Luật chơi & Thuật toán Phần TV1 (`EscapeRoom.Core` + `UI`)
+# Đặc tả Kỹ thuật, Luật chơi & Thuật toán Phần TV1 (`EscapeRoom.Core` & Tích hợp Pha 5)
 
-Tài liệu này mô tả chi tiết phần việc của **Thành viên 1 (TV1)** trong dự án `EscapeRoom_NhomXX_v2026` (MI4090), đối chiếu trực tiếp với mã nguồn thực tế trên tầng `src/EscapeRoom.Core` và cầu nối mỏng `src/EscapeRoom.App/Assets/_Project/Scripts/UI/`.
+Tài liệu này mô tả chi tiết phần việc của **Thành viên 1 (TV1)** trong dự án `EscapeRoom_NhomXX_v2026` (MI4090), đối chiếu trực tiếp với mã nguồn thực tế trên tầng `src/EscapeRoom.Core` và tích hợp Pha 5 qua `src/EscapeRoom.App/Assets/_Project/Scripts/Bridge/GameplayController.cs`.
 
 ---
 
@@ -11,10 +11,10 @@ Tài liệu này mô tả chi tiết phần việc của **Thành viên 1 (TV1)*
   - `src/EscapeRoom.Core/Commands/`: `InteractCommand`, `HintCommand`, `PauseCommand` (`ICommand`).
   - `src/EscapeRoom.Core/Rules/`: `RuleEngine`, `IScoringStrategy`, `StandardScoringStrategy`, `TimeBonusScoringStrategy`, `ScoreCalculator`, `GameSession`.
   - `src/EscapeRoom.Core/AI/`: `AStarPathfinder`, `DroneFsm`, `DroneAIStrategyBase`, `EasyPatrolStrategy`, `HardChaseStrategy`, `SecurityDrone`.
-  - `src/EscapeRoom.App/Assets/_Project/Scripts/UI/`: `EscapeRoomGameController`, `EscapeRoomHudPresenter`.
+  - `src/EscapeRoom.App/Assets/_Project/Scripts/Bridge/GameplayController.cs` (Pha 5: hoàn thiện Composition Root ủy quyền toàn bộ vòng lặp/luật/Drone AI sang `GameSession`).
 - **Hợp đồng giao tiếp với TV2 (`CoreInterfaces.cs`)**:
   - `IInputProvider` (`UnityInputAdapter` phía TV2 / `MockInputProvider` trong test).
-  - `IHudObserver` (`EscapeRoomGameController`, `EscapeRoomHudPresenter` / `SpyHudObserver`).
+  - `IHudObserver` (`GameplayController` & `HudView` phía Unity / `SpyHudObserver` trong test).
   - `IAudioObserver` (`AudioManager` phía TV2 / `SpyAudioObserver`).
   - `ILevelRepository`, `ISaveStorage`, `IHighScoreStorage` (`EscapeRoom.Data` phía TV2 / các Mock cô lập trong `Tv1TestDoubles.cs`).
   - `IRoomGrid` (`RoomGrid` phía TV2 / `MockRoomGrid` trong test).
@@ -65,11 +65,11 @@ Tài liệu này mô tả chi tiết phần việc của **Thành viên 1 (TV1)*
 ## 3. Đặc tả 4 Use Case cốt lõi (Phần TV1)
 
 ### UC-01: Chọn màn chơi & Khởi tạo phiên chơi (`MainMenu -> Playing`)
-- **Actor**: Người chơi (thông qua `EscapeRoomHudPresenter` & `EscapeRoomGameController`).
+- **Actor**: Người chơi (chọn màn tại `MainMenuController`, chuyển cảnh sang `GameplayController`).
 - **Tiền điều kiện**: `GameSession` ở trạng thái `MainMenu`; danh sách `LV01`..`LV10` nạp thành công từ `ILevelRepository`.
 - **Luồng chính**:
-  1. Người chơi chọn `LVxx` trên `MainMenu_Panel`.
-  2. `GameSession.StartLevel(levelId)` nạp `LevelDataDto` và `GameConfigDto`, khởi tạo `RoomLevel`, `RuleEngine`, tính `OptimalStepCount` bằng `PuzzleHintSolver` và sinh danh sách `SecurityDrone` từ `DroneConfigDto`.
+  1. Người chơi chọn `LVxx` trên `Scene_MainMenu`, `GameLaunchContext.PrepareNewLevel(levelId)` lưu cấu hình rồi tải `Scene_Gameplay`.
+  2. `GameplayController.StartLevel(levelId)` dựng không gian 3D bằng `LevelSceneBuilder` và gọi `GameSession.StartLevel(levelId)` để nạp `LevelDataDto` / `GameConfigDto`, khởi tạo `RoomLevel`, `RuleEngine`, tính `OptimalStepCount` bằng `PuzzleHintSolver` và sinh danh sách `SecurityDrone` từ `DroneConfigDto`.
   3. `GameStateMachine.TryTransitionTo(GameStateType.Playing)` chuyển trạng thái và phát `OnGameStateChanged(Playing)` tới các `IHudObserver`.
   4. `SyncFullHudSnapshot()` đồng bộ đồng hồ, điểm, hình các cột và kho thẻ từ lên HUD.
 - **Luồng ngoại lệ**: Nếu `ILevelRepository == null` ném `InvalidOperationException`; nếu `levelId` rỗng ném `ArgumentException`; nếu `levelData == null` ném `ArgumentNullException`.
@@ -93,10 +93,10 @@ Tài liệu này mô tả chi tiết phần việc của **Thành viên 1 (TV1)*
 - **Luồng chính**:
   1. Nhấn `Pause` (`Esc`): `PauseCommand` gọi `GameSession.TogglePause()`.
   2. Ở trạng thái `Paused`, `PausedState.Update` không làm gì nên thời gian, Drone và Laser đóng băng hoàn toàn.
-  3. Trên `Pause_Panel`, người chơi có thể:
+  3. Trên `PauseOverlay` / `SettingsOverlay` của `HudView`, người chơi có thể:
      - Đổi `IDroneAIStrategy` (`EasyPatrolStrategy` ↔ `HardChaseStrategy`) qua `GameSession.SetAllDronesStrategy`.
      - Đổi `IScoringStrategy` (`StandardScoringStrategy` ↔ `TimeBonusScoringStrategy`) qua `GameSession.SetScoringStrategy`.
-     - Chỉnh âm lượng BGM/SFX/Mute (`AudioManager`) và đổi phím `Interact (E/F)` / `Hint (H/G)` (`UnityInputAdapter.RebindKey`).
+     - Chỉnh âm lượng BGM/SFX/Mute (`AudioManager`) và đổi phím `Interact` / `Hint` / `Pause` (`UnityInputAdapter.RebindKey`).
      - Lưu (`GameSession.SaveGame("save_slot_1")`) hoặc Tải (`GameSession.LoadGame("save_slot_1")`).
 - **Luồng ngoại lệ**: Gọi `SaveGame` khi `_saveStorage == null` hoặc chưa bắt đầu màn chơi sẽ ném `InvalidOperationException`.
 
@@ -205,7 +205,7 @@ FUNCTION FindPath(grid: IRoomGrid, start: GridCoord, goal: GridCoord) -> List<Gr
 2. **Thay đổi hệ số cân bằng game ngoài code**:
    - Sửa `src/EscapeRoom.Data/Config/config.json` (ví dụ tăng `DroneCatchPenaltySeconds` hoặc `HintPenaltyScore`), chạy lại `sync-to-unity.ps1` mà không cần biên dịch lại `EscapeRoom.Core.dll`.
 3. **Thay đổi chiến lược tính điểm tại runtime**:
-   - Đổi `Standard` ↔ `TimeBonus` qua `GameSession.SetScoringStrategy(...)` hoặc nút trên `Pause_Panel` -> ảnh hưởng trực tiếp phép tính ở `TriggerVictory()`.
+   - Đổi `Standard` ↔ `TimeBonus` qua `GameSession.SetScoringStrategy(...)` hoặc nút trên `PauseOverlay` (`HudView`) -> ảnh hưởng trực tiếp phép tính ở `TriggerVictory()`.
 
 ### 6.2. Kịch bản $W$ (Đánh đổi Design Pattern & Kiến trúc)
 | Pattern / Quyết định | Phương án thay thế đơn giản | Lý do chọn kiến trúc hiện tại (Trade-off) |

@@ -7,31 +7,69 @@
   "GridWidth": 9,
   "GridHeight": 6,
   "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 1.5, "Y": 0.2, "Z": 1.2 },
-  "DoorPosition": { "X": 4.5, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
+  "GridOrigin": {
+    "X": -6.0,
+    "Y": 0.0,
+    "Z": -24.24
+  },
+  "PlayerSpawn": {
+    "X": -0.04,
+    "Y": 0.2,
+    "Z": -19.92
+  },
+  "DoorPosition": {
+    "X": 1.46,
+    "Y": 1.25,
+    "Z": -24.69
+  },
+  "DoorTriggerSize": {
+    "X": 2.0,
+    "Y": 2.5,
+    "Z": 1.5
+  },
   "ClueText": "Chu y: ATM Xanh xoay ca cot Xanh & Do! Dich: Sphere - Cylinder - Sphere (Bam H de goi y)",
-  "TargetShapes": ["Sphere", "Cylinder", "Sphere"],
+  "TargetShapes": [
+    "Sphere",
+    "Cylinder",
+    "Sphere"
+  ],
   "BlockedCells": [],
   "Atms": [
     {
       "Id": "ATM_GREEN",
       "Color": "Green",
-      "Position": { "X": 1.5, "Y": 0.0, "Z": 3.5 },
+      "Position": {
+        "X": -5.22,
+        "Y": 0.0,
+        "Z": -19.09
+      },
       "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 0,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",
-      "LinkedSlotIndices": [1]
+      "LinkedSlotIndices": [
+        1
+      ]
     },
     {
       "Id": "ATM_RED",
       "Color": "Red",
-      "Position": { "X": 4.5, "Y": 0.0, "Z": 2.0 },
-      "RotationY": 0.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": 2.28,
+        "Y": 0.0,
+        "Z": -21.33
+      },
+      "RotationY": -90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 1,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",
@@ -40,9 +78,17 @@
     {
       "Id": "ATM_PURPLE",
       "Color": "Purple",
-      "Position": { "X": 7.5, "Y": 0.0, "Z": 3.5 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": -1.46,
+        "Y": 0.0,
+        "Z": -23.23
+      },
+      "RotationY": 0.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 2,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",

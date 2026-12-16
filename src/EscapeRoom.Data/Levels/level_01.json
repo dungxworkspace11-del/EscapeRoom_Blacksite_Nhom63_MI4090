@@ -7,20 +7,48 @@
   "GridWidth": 6,
   "GridHeight": 6,
   "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 3.0, "Y": 0.2, "Z": 1.2 },
-  "DoorPosition": { "X": 3.0, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
+  "GridOrigin": {
+    "X": -3.0,
+    "Y": 0.0,
+    "Z": 0.0
+  },
+  "PlayerSpawn": {
+    "X": 0.06,
+    "Y": 0.2,
+    "Z": 2.96
+  },
+  "DoorPosition": {
+    "X": -1.54,
+    "Y": 1.25,
+    "Z": -0.68
+  },
+  "DoorTriggerSize": {
+    "X": 2.0,
+    "Y": 2.5,
+    "Z": 1.5
+  },
   "ClueText": "Dap an mo cua: Xanh la = Cube | Do = Sphere | Tim = Cylinder",
-  "TargetShapes": ["Cube", "Sphere", "Cylinder"],
+  "TargetShapes": [
+    "Cube",
+    "Sphere",
+    "Cylinder"
+  ],
   "BlockedCells": [],
   "Atms": [
     {
       "Id": "ATM_GREEN",
       "Color": "Green",
-      "Position": { "X": 1.2, "Y": 0.0, "Z": 3.0 },
+      "Position": {
+        "X": -2.37,
+        "Y": 0.0,
+        "Z": 5.15
+      },
       "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 0,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",
@@ -29,9 +57,17 @@
     {
       "Id": "ATM_RED",
       "Color": "Red",
-      "Position": { "X": 3.0, "Y": 0.0, "Z": 3.2 },
-      "RotationY": 180.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": 2.27,
+        "Y": 0.0,
+        "Z": 5.15
+      },
+      "RotationY": -90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 1,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",
@@ -40,9 +76,17 @@
     {
       "Id": "ATM_PURPLE",
       "Color": "Purple",
-      "Position": { "X": 4.8, "Y": 0.0, "Z": 3.0 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": -2.37,
+        "Y": 0.0,
+        "Z": 2.23
+      },
+      "RotationY": 90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 2,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",

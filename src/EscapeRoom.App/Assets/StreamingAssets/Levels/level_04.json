@@ -7,20 +7,48 @@
   "GridWidth": 9,
   "GridHeight": 6,
   "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 1.5, "Y": 0.2, "Z": 1.2 },
-  "DoorPosition": { "X": 4.5, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
+  "GridOrigin": {
+    "X": -6.0,
+    "Y": 0.0,
+    "Z": -18.18
+  },
+  "PlayerSpawn": {
+    "X": -1.88,
+    "Y": 0.2,
+    "Z": -14.24
+  },
+  "DoorPosition": {
+    "X": 1.46,
+    "Y": 1.25,
+    "Z": -18.68
+  },
+  "DoorTriggerSize": {
+    "X": 2.0,
+    "Y": 2.5,
+    "Z": 1.5
+  },
   "ClueText": "Tim the KEY_01 mo khoa ATM Do. Mat ma: Xanh = Cylinder | Do = Sphere | Tim = Cube",
-  "TargetShapes": ["Cylinder", "Sphere", "Cube"],
+  "TargetShapes": [
+    "Cylinder",
+    "Sphere",
+    "Cube"
+  ],
   "BlockedCells": [],
   "Atms": [
     {
       "Id": "ATM_GREEN",
       "Color": "Green",
-      "Position": { "X": 1.4, "Y": 0.0, "Z": 4.2 },
+      "Position": {
+        "X": -5.22,
+        "Y": 0.0,
+        "Z": -13.03
+      },
       "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 0,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",
@@ -29,9 +57,17 @@
     {
       "Id": "ATM_RED",
       "Color": "Red",
-      "Position": { "X": 4.5, "Y": 0.0, "Z": 2.0 },
-      "RotationY": 0.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": 2.27,
+        "Y": 0.0,
+        "Z": -13.03
+      },
+      "RotationY": -90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 1,
       "InitialShape": "Cube",
       "RequiredKeycardId": "KEY_01",
@@ -40,9 +76,17 @@
     {
       "Id": "ATM_PURPLE",
       "Color": "Purple",
-      "Position": { "X": 7.6, "Y": 0.0, "Z": 4.2 },
+      "Position": {
+        "X": 1.92,
+        "Y": 0.0,
+        "Z": -15.95
+      },
       "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 2,
       "InitialShape": "Sphere",
       "RequiredKeycardId": "",
@@ -53,8 +97,16 @@
     {
       "Id": "KEY_01",
       "DisplayName": "The Bao Mat 01",
-      "Position": { "X": 7.8, "Y": 0.8, "Z": 1.4 },
-      "PickupSize": { "X": 1.2, "Y": 1.5, "Z": 1.2 }
+      "Position": {
+        "X": -1.43,
+        "Y": 1.55,
+        "Z": -17.43
+      },
+      "PickupSize": {
+        "X": 1.2,
+        "Y": 1.5,
+        "Z": 1.2
+      }
     }
   ],
   "Lasers": [],

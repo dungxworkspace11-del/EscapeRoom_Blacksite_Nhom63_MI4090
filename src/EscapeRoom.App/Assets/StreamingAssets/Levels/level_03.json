@@ -7,20 +7,49 @@
   "GridWidth": 6,
   "GridHeight": 6,
   "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 3.0, "Y": 0.2, "Z": 3.0 },
-  "DoorPosition": { "X": 3.0, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
+  "GridOrigin": {
+    "X": -2.99,
+    "Y": 0.0,
+    "Z": -12.07
+  },
+  "PlayerSpawn": {
+    "X": 0.01,
+    "Y": 0.2,
+    "Z": -9.11
+  },
+  "DoorPosition": {
+    "X": -1.53,
+    "Y": 1.25,
+    "Z": -12.73
+  },
+  "DoorTriggerSize": {
+    "X": 2.0,
+    "Y": 2.5,
+    "Z": 1.5
+  },
   "ClueText": "4 goc tin hieu: Xanh = Sphere | Do = Cylinder | Tim = Cube | Vang = Cylinder",
-  "TargetShapes": ["Sphere", "Cylinder", "Cube", "Cylinder"],
+  "TargetShapes": [
+    "Sphere",
+    "Cylinder",
+    "Cube",
+    "Cylinder"
+  ],
   "BlockedCells": [],
   "Atms": [
     {
       "Id": "ATM_GREEN",
       "Color": "Green",
-      "Position": { "X": 1.1, "Y": 0.0, "Z": 1.2 },
-      "RotationY": 45.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": -2.36,
+        "Y": 0.0,
+        "Z": -8.41
+      },
+      "RotationY": 90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 0,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",
@@ -29,9 +58,17 @@
     {
       "Id": "ATM_RED",
       "Color": "Red",
-      "Position": { "X": 4.9, "Y": 0.0, "Z": 1.2 },
-      "RotationY": -45.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": 2.28,
+        "Y": 0.0,
+        "Z": -9.02
+      },
+      "RotationY": -90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 1,
       "InitialShape": "Sphere",
       "RequiredKeycardId": "",
@@ -40,9 +77,17 @@
     {
       "Id": "ATM_PURPLE",
       "Color": "Purple",
-      "Position": { "X": 1.1, "Y": 0.0, "Z": 4.6 },
-      "RotationY": 135.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": -2.36,
+        "Y": 0.0,
+        "Z": -10.5
+      },
+      "RotationY": 90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 2,
       "InitialShape": "Cylinder",
       "RequiredKeycardId": "",
@@ -51,9 +96,17 @@
     {
       "Id": "ATM_YELLOW",
       "Color": "Yellow",
-      "Position": { "X": 4.9, "Y": 0.0, "Z": 4.6 },
-      "RotationY": -135.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": 1.77,
+        "Y": 0.0,
+        "Z": -7.27
+      },
+      "RotationY": 180.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 3,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",

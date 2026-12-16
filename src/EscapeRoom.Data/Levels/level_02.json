@@ -7,20 +7,48 @@
   "GridWidth": 6,
   "GridHeight": 6,
   "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 3.0, "Y": 0.2, "Z": 1.2 },
-  "DoorPosition": { "X": 3.0, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
+  "GridOrigin": {
+    "X": -3.0,
+    "Y": 0.0,
+    "Z": -6.0
+  },
+  "PlayerSpawn": {
+    "X": 0.0,
+    "Y": 0.2,
+    "Z": -3.04
+  },
+  "DoorPosition": {
+    "X": -1.5,
+    "Y": 1.25,
+    "Z": -6.73
+  },
+  "DoorTriggerSize": {
+    "X": 2.0,
+    "Y": 2.5,
+    "Z": 1.5
+  },
   "ClueText": "Goi y hinh hoc: Xanh la = 2 day tron | Do = 6 mat vuong | Tim = Khong co canh",
-  "TargetShapes": ["Cylinder", "Cube", "Sphere"],
+  "TargetShapes": [
+    "Cylinder",
+    "Cube",
+    "Sphere"
+  ],
   "BlockedCells": [],
   "Atms": [
     {
       "Id": "ATM_PURPLE",
       "Color": "Purple",
-      "Position": { "X": 1.2, "Y": 0.0, "Z": 2.4 },
+      "Position": {
+        "X": -2.37,
+        "Y": 0.0,
+        "Z": -3.77
+      },
       "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 2,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",
@@ -29,9 +57,17 @@
     {
       "Id": "ATM_GREEN",
       "Color": "Green",
-      "Position": { "X": 4.8, "Y": 0.0, "Z": 2.4 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": -2.37,
+        "Y": 0.0,
+        "Z": -0.85
+      },
+      "RotationY": 90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 0,
       "InitialShape": "Sphere",
       "RequiredKeycardId": "",
@@ -40,9 +76,17 @@
     {
       "Id": "ATM_RED",
       "Color": "Red",
-      "Position": { "X": 1.2, "Y": 0.0, "Z": 4.4 },
-      "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": 2.27,
+        "Y": 0.0,
+        "Z": -0.85
+      },
+      "RotationY": -90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 1,
       "InitialShape": "Cylinder",
       "RequiredKeycardId": "",

@@ -691,7 +691,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1885867839110987885, guid: 70ec7cc5da133944d88af2671ec0b7e3, type: 3}
       propertyPath: m_Name
-      value: ClueBoard     (1)
+      value: ClueBoard
       objectReference: {fileID: 0}
     - target: {fileID: 5041270169711133723, guid: 70ec7cc5da133944d88af2671ec0b7e3, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1046,7 +1046,7 @@ GameObject:
   m_Component:
   - component: {fileID: 443884548}
   m_Layer: 0
-  m_Name: 'Markers '
+  m_Name: Markers
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2116,7 +2116,7 @@ GameObject:
   m_Component:
   - component: {fileID: 852765694}
   m_Layer: 0
-  m_Name: 'Markers   '
+  m_Name: Markers
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2368,6 +2368,68 @@ Transform:
   m_Children: []
   m_Father: {fileID: 852765694}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &976415638
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2138866368}
+    m_Modifications:
+    - target: {fileID: 6026993579183620142, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_Name
+      value: LASER_01
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+--- !u!4 &976415639 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+  m_PrefabInstance: {fileID: 976415638}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &991123360
 GameObject:
   m_ObjectHideFlags: 0
@@ -3821,7 +3883,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1301196554}
   m_Layer: 0
-  m_Name: 'Markers '
+  m_Name: Markers
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4037,7 +4099,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1335518935}
   m_Layer: 0
-  m_Name: 'Markers  '
+  m_Name: Markers
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4548,7 +4610,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1515716674}
   m_Layer: 0
-  m_Name: 'Markers '
+  m_Name: Markers
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4933,7 +4995,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1573187067}
   m_Layer: 0
-  m_Name: 'Markers  '
+  m_Name: Markers
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6648,6 +6710,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5041270169711133723, guid: 70ec7cc5da133944d88af2671ec0b7e3, type: 3}
   m_PrefabInstance: {fileID: 1931737800}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1936057202
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2138866368}
+    m_Modifications:
+    - target: {fileID: 6026993579183620142, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_Name
+      value: LASER_02
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4.34
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.99
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+--- !u!4 &1936057203 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8771552227952950745, guid: 18de7ec09c99ded4f8a6dc72fc290945, type: 3}
+  m_PrefabInstance: {fileID: 1936057202}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1937260145
 GameObject:
   m_ObjectHideFlags: 0
@@ -7225,7 +7349,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2138866368}
   m_Layer: 0
-  m_Name: Markers    (1)
+  m_Name: Markers
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7256,6 +7380,8 @@ Transform:
   - {fileID: 544633197}
   - {fileID: 1855585496}
   - {fileID: 1094106769}
+  - {fileID: 1936057203}
+  - {fileID: 976415639}
   m_Father: {fileID: 473116064}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1497407903426954

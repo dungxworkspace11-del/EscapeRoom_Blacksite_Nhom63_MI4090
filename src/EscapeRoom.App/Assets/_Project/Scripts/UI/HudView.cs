@@ -119,6 +119,16 @@ namespace EscapeRoom.App.UI
         }
 
         /// <summary>
+        /// Hiển thị thông báo trạng thái nhanh trên thanh dưới HUD (ví dụ hoàn thành phòng và chuyển sang phòng tiếp theo).
+        /// </summary>
+        public void ShowStatusMessage(string message)
+        {
+            if (_hintText != null)
+            {
+                _hintText.text = message ?? string.Empty;
+            }
+        }
+        /// <summary>
         /// Hiển thị thống kê cuối màn khi chiến thắng.
         /// </summary>
         public void SetVictorySummary(int finalScore, float remainingSeconds, int stepsTaken)

@@ -27,7 +27,7 @@
     "Y": 2.5,
     "Z": 1.5
   },
-  "ClueText": "Tim the KEY_01 mo khoa ATM Do. Mat ma: Xanh = Cylinder | Do = Sphere | Tim = Cube",
+  "ClueText": "Tim KEY_01 mo khoa ATM Do.\nDap an mo cua: Xanh la = Cylinder | Do = Sphere | Tim = Cube",
   "TargetShapes": [
     "Cylinder",
     "Sphere",

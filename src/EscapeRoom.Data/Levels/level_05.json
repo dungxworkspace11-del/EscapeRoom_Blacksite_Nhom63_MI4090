@@ -27,7 +27,7 @@
     "Y": 2.5,
     "Z": 1.5
   },
-  "ClueText": "Chu y: ATM Xanh xoay ca cot Xanh & Do! Dich: Sphere - Cylinder - Sphere (Bam H de goi y)",
+  "ClueText": "ATM Xanh la xoay cung Do.\nDap an mo cua: Xanh la = Sphere | Do = Cylinder | Tim = Sphere",
   "TargetShapes": [
     "Sphere",
     "Cylinder",

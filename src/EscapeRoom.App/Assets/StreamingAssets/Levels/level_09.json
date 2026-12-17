@@ -27,7 +27,7 @@
     "Y": 2.5,
     "Z": 1.5
   },
-  "ClueText": "Drone truy duoi A*! Xanh khoa the KEY_01 & noi Do. Dich: Cylinder - Capsule - Sphere - Cube",
+  "ClueText": "Tim KEY_01 mo khoa ATM Xanh la.\nATM Xanh la xoay cung Do.\nTranh Drone tuan tra.\nDap an mo cua:\nXanh la = Cylinder | Do = Capsule\nTim = Sphere | Vang = Cube",
   "TargetShapes": [
     "Cylinder",
     "Capsule",
@@ -121,7 +121,7 @@
       "DisplayName": "The Truy Duoi 01",
       "Position": {
         "X": -5.03,
-        "Y": 1.8,
+        "Y": 1.55,
         "Z": -55.22
       },
       "PickupSize": {

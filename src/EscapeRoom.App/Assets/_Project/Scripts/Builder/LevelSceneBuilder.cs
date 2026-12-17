@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EscapeRoom.App.Bridge;
+using EscapeRoom.App.Views;
 using EscapeRoom.Core.DTOs;
 using EscapeRoom.Core.Enums;
 using UnityEngine;
@@ -8,12 +9,12 @@ using UnityEngine;
 namespace EscapeRoom.App.Builder
 {
     /// <summary>
-    /// Tập hợp toàn bộ GameObject đã được sinh ra trên Scene_Gameplay cho màn chơi hiện tại.
+    /// Tập hợp các đối tượng động (ATM, ShapeHolder, Keycard, Laser, Drone, ClueBoard) của 1 phòng đang hiển thị.
     /// </summary>
     public class BuiltLevelContainer
     {
+        public string LevelId { get; set; }
         public GameObject LevelRoot { get; set; }
-        public GameObject RoomInstance { get; set; }
         public GameObject DoorInstance { get; set; }
         public GameObject ClueBoardInstance { get; set; }
         public List<GameObject> ShapeHolderInstances { get; } = new List<GameObject>();
@@ -24,21 +25,18 @@ namespace EscapeRoom.App.Builder
     }
 
     /// <summary>
-    /// Tự động dựng toàn bộ 10 màn chơi Data-Driven từ LevelDataDto ngay trên Scene_Gameplay.
-    /// Tái sử dụng 3 khung phòng mẫu và 7 Prefab vật thể đã dựng ở Pha 1.
+    /// Dựng thiết bị động từ 10 file JSON trực tiếp lên khu nhà liên thông World_10Rooms_Map trên Scene_Gameplay.
+    /// Quản lý chung 10 cánh cửa (khóa sẵn khi vào game) và hỗ trợ sinh sẵn phòng kế tiếp (preload) khi cửa vừa mở.
     /// </summary>
     public class LevelSceneBuilder : MonoBehaviour
     {
-        private const float ShapeHolderSpacing = 0.65f;
-        private const float ShapeHolderHeightOffset = 1.45f;
-        private const float ShapeHolderFrontOffset = -0.35f;
-        private const float ClueBoardHeight = 1.65f;
-        private const float ClueBoardSouthWallZ = 0.2f;
+        private const string DefaultWorldMapName = "World_10Rooms_Map";
+        private const float DefaultDoorCenterYOffset = 1.25f;
+        private const float DefaultKeycardCenterYOffset = 0.8f;
+        private const float DefaultLaserCenterYOffset = 1.2f;
 
-        [Header("3 Khung phong Prefab")]
-        [SerializeField] private GameObject _roomSmallPrefab;
-        [SerializeField] private GameObject _roomMediumPrefab;
-        [SerializeField] private GameObject _roomPartitionedPrefab;
+        [Header("Ban do 10 phong lien thong (de trong se tu tim World_10Rooms_Map)")]
+        [SerializeField] private Transform _worldMapRoot;
 
         [Header("7 Prefab vat the")]
         [SerializeField] private GameObject _atmPrefab;
@@ -56,55 +54,165 @@ namespace EscapeRoom.App.Builder
         [SerializeField] private Material _matYellow;
         [SerializeField] private Material _matCyan;
 
-        private BuiltLevelContainer _currentContainer;
+        [Header("Can chinh ShapeHolder phia tren khung cua")]
+        [SerializeField] private float _shapeHolderSpacing = 0.65f;
+        [SerializeField] private float _shapeHolderHeight = 2.55f;
+        [SerializeField] private float _shapeHolderInwardOffset = 0.45f;
 
-        public BuiltLevelContainer CurrentContainer => _currentContainer;
+        private readonly Dictionary<string, GameObject> _allDoorInstances = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, BuiltLevelContainer> _roomContainers = new Dictionary<string, BuiltLevelContainer>(StringComparer.OrdinalIgnoreCase);
+
+        private Transform _doorsRoot;
+        private Transform _dynamicRoomsRoot;
+        private bool _isWorldInitialized;
 
         /// <summary>
-        /// Xóa màn chơi cũ (nếu có) và dựng toàn bộ không gian 3D của màn chơi mới theo JSON.
+        /// Khởi tạo World_10Rooms_Map: ẩn toàn bộ nhóm Markers và sinh sẵn 10 cánh cửa ở trạng thái đóng.
         /// </summary>
-        public BuiltLevelContainer BuildLevel(LevelDataDto levelData, Transform playerCapsuleTransform)
+        public void InitializeWorldMap(IReadOnlyList<LevelDataDto> allLevels)
+        {
+            ResolveWorldMapRoot();
+            HideAllEditorMarkers();
+
+            if (_isWorldInitialized)
+            {
+                ResetAllDoorsToLocked();
+                return;
+            }
+
+            GameObject doorsRootObj = new GameObject("Runtime_AllDoors");
+            _doorsRoot = doorsRootObj.transform;
+
+            GameObject dynamicRootObj = new GameObject("Runtime_RoomDevices");
+            _dynamicRoomsRoot = dynamicRootObj.transform;
+
+            if (allLevels != null)
+            {
+                foreach (LevelDataDto levelData in allLevels)
+                {
+                    SpawnPersistentDoor(levelData);
+                }
+            }
+
+            _isWorldInitialized = true;
+        }
+
+        /// <summary>
+        /// Sinh (hoặc lấy lại nếu đã preload trước đó) toàn bộ thiết bị động của 1 phòng từ JSON.
+        /// Không xóa khung phòng cố định trong World_10Rooms_Map.
+        /// </summary>
+        public BuiltLevelContainer BuildOrGetRoomDevices(LevelDataDto levelData)
         {
             if (levelData == null)
             {
                 throw new ArgumentNullException(nameof(levelData));
             }
 
-            ClearCurrentLevel();
+            if (_roomContainers.TryGetValue(levelData.LevelId, out BuiltLevelContainer existing) && existing.LevelRoot != null)
+            {
+                return existing;
+            }
 
-            GameObject root = new GameObject($"LevelRoot_{levelData.LevelId}");
+            ResolveWorldMapRoot();
+            if (_dynamicRoomsRoot == null)
+            {
+                _dynamicRoomsRoot = new GameObject("Runtime_RoomDevices").transform;
+            }
+
+            GameObject roomDevicesRoot = new GameObject($"Devices_{levelData.LevelId}");
+            roomDevicesRoot.transform.SetParent(_dynamicRoomsRoot, false);
+
+            GameObject doorInstance = GetOrSpawnDoor(levelData);
+            GameObject clueBoardInstance = FindFixedClueBoard(levelData.LevelId);
+
             BuiltLevelContainer container = new BuiltLevelContainer
             {
-                LevelRoot = root
+                LevelId = levelData.LevelId,
+                LevelRoot = roomDevicesRoot,
+                DoorInstance = doorInstance,
+                ClueBoardInstance = clueBoardInstance
             };
 
-            container.RoomInstance = SpawnRoom(levelData.RoomPrefabName, root.transform);
-            container.DoorInstance = SpawnDoor(levelData, root.transform);
-            container.ClueBoardInstance = SpawnClueBoard(levelData, root.transform);
+            SpawnShapeHolders(levelData, doorInstance, roomDevicesRoot.transform, container);
+            SpawnAtms(levelData, roomDevicesRoot.transform, container);
+            SpawnKeycards(levelData, roomDevicesRoot.transform, container);
+            SpawnLasers(levelData, roomDevicesRoot.transform, container);
+            SpawnDrones(levelData, roomDevicesRoot.transform, container);
 
-            SpawnShapeHolders(levelData, root.transform, container);
-            SpawnAtms(levelData, root.transform, container);
-            SpawnKeycards(levelData, root.transform, container);
-            SpawnLasers(levelData, root.transform, container);
-            SpawnDrones(levelData, root.transform, container);
-
-            TeleportPlayerSafely(playerCapsuleTransform, levelData.PlayerSpawn.ToVec3().ToUnityVector3());
-
-            _currentContainer = container;
+            _roomContainers[levelData.LevelId] = container;
             return container;
         }
 
         /// <summary>
-        /// Dọn sạch toàn bộ đối tượng 3D của màn chơi hiện tại.
+        /// Dọn thiết bị động của đúng 1 phòng đã đi qua (không xóa cánh cửa và không xóa khung phòng).
         /// </summary>
-        public void ClearCurrentLevel()
+        public void ClearRoomDevices(string levelId)
         {
-            if (_currentContainer != null && _currentContainer.LevelRoot != null)
+            if (string.IsNullOrWhiteSpace(levelId))
             {
-                Destroy(_currentContainer.LevelRoot);
+                return;
             }
 
-            _currentContainer = null;
+            if (_roomContainers.TryGetValue(levelId, out BuiltLevelContainer container))
+            {
+                if (container.LevelRoot != null)
+                {
+                    Destroy(container.LevelRoot);
+                }
+
+                _roomContainers.Remove(levelId);
+            }
+        }
+
+        /// <summary>
+        /// Dọn sạch thiết bị động của tất cả phòng (dùng khi chơi lại hoặc Load Save).
+        /// </summary>
+        public void ClearAllRoomDevices()
+        {
+            foreach (KeyValuePair<string, BuiltLevelContainer> pair in _roomContainers)
+            {
+                if (pair.Value != null && pair.Value.LevelRoot != null)
+                {
+                    Destroy(pair.Value.LevelRoot);
+                }
+            }
+
+            _roomContainers.Clear();
+        }
+
+        /// <summary>
+        /// Đóng ngay lập tức toàn bộ 10 cánh cửa về vị trí khóa ban đầu.
+        /// </summary>
+        public void ResetAllDoorsToLocked()
+        {
+            foreach (KeyValuePair<string, GameObject> pair in _allDoorInstances)
+            {
+                if (pair.Value == null)
+                {
+                    continue;
+                }
+
+                DoorView doorView = pair.Value.GetComponent<DoorView>();
+                doorView?.SetUnlocked(false, immediate: true);
+            }
+        }
+
+        /// <summary>
+        /// Lấy đối tượng DoorView của một phòng cụ thể theo LevelId.
+        /// </summary>
+        public DoorView GetDoorView(string levelId)
+        {
+            if (string.IsNullOrWhiteSpace(levelId))
+            {
+                return null;
+            }
+
+            if (_allDoorInstances.TryGetValue(levelId, out GameObject doorObj) && doorObj != null)
+            {
+                return doorObj.GetComponent<DoorView>();
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -153,85 +261,151 @@ namespace EscapeRoom.App.Builder
             }
         }
 
-        private GameObject SpawnRoom(string roomPrefabName, Transform parent)
+        private void ResolveWorldMapRoot()
         {
-            GameObject prefab = ResolveRoomPrefab(roomPrefabName);
-            if (prefab == null)
+            if (_worldMapRoot != null)
             {
-                Debug.LogWarning($"[LevelSceneBuilder] Chưa gán Prefab cho phòng '{roomPrefabName}'.");
+                return;
+            }
+
+            GameObject found = GameObject.Find(DefaultWorldMapName);
+            if (found != null)
+            {
+                _worldMapRoot = found.transform;
+            }
+        }
+
+        private void HideAllEditorMarkers()
+        {
+            if (_worldMapRoot == null)
+            {
+                return;
+            }
+
+            foreach (Transform roomChild in _worldMapRoot)
+            {
+                Transform markers = roomChild.Find("Markers");
+                if (markers != null)
+                {
+                    markers.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private GameObject GetOrSpawnDoor(LevelDataDto levelData)
+        {
+            if (_allDoorInstances.TryGetValue(levelData.LevelId, out GameObject existing) && existing != null)
+            {
+                return existing;
+            }
+
+            return SpawnPersistentDoor(levelData);
+        }
+
+        private GameObject SpawnPersistentDoor(LevelDataDto levelData)
+        {
+            if (_doorPrefab == null || levelData == null)
+            {
                 return null;
             }
 
-            GameObject room = Instantiate(prefab, Vector3.zero, Quaternion.identity, parent);
-            room.name = roomPrefabName;
-            return room;
-        }
+            Transform doorMarker = FindMarkerTransform(levelData.LevelId, "Door");
+            Vector3 jsonCenter = levelData.DoorPosition.ToVec3().ToUnityVector3();
 
-        private GameObject ResolveRoomPrefab(string roomPrefabName)
-        {
-            if (string.Equals(roomPrefabName, "Room_Medium", StringComparison.OrdinalIgnoreCase))
-            {
-                return _roomMediumPrefab;
-            }
+            float baseY = doorMarker != null
+                ? doorMarker.position.y
+                : Mathf.Max(0f, jsonCenter.y - DefaultDoorCenterYOffset);
+            Vector3 spawnPos = new Vector3(jsonCenter.x, baseY, jsonCenter.z);
 
-            if (string.Equals(roomPrefabName, "Room_Partitioned", StringComparison.OrdinalIgnoreCase))
-            {
-                return _roomPartitionedPrefab;
-            }
+            Quaternion spawnRot = doorMarker != null
+                ? doorMarker.rotation
+                : InferDoorRotationFromTriggerSize(levelData.DoorTriggerSize);
 
-            return _roomSmallPrefab;
-        }
-
-        private GameObject SpawnDoor(LevelDataDto levelData, Transform parent)
-        {
-            if (_doorPrefab == null)
-            {
-                return null;
-            }
-
-            Vector3 pos = levelData.DoorPosition.ToVec3().ToUnityVector3();
-            pos.y = 0f;
-
-            GameObject door = Instantiate(_doorPrefab, pos, Quaternion.identity, parent);
+            GameObject door = Instantiate(_doorPrefab, spawnPos, spawnRot, _doorsRoot);
             door.name = $"DOOR_{levelData.LevelId}";
+
+            if (doorMarker != null)
+            {
+                door.transform.localScale = doorMarker.localScale;
+            }
+
+            _allDoorInstances[levelData.LevelId] = door;
             return door;
         }
 
-        private GameObject SpawnClueBoard(LevelDataDto levelData, Transform parent)
+       private GameObject FindFixedClueBoard(string levelId)
         {
-            if (_clueBoardPrefab == null)
+            Transform roomTransform = FindRoomTransform(levelId);
+            if (roomTransform == null)
             {
                 return null;
             }
 
-            Vector3 spawn = levelData.PlayerSpawn.ToVec3().ToUnityVector3();
-            Vector3 boardPos = new Vector3(spawn.x, ClueBoardHeight, ClueBoardSouthWallZ);
+            Transform directBoard = roomTransform.Find("ClueBoard");
+            if (directBoard != null)
+            {
+                return directBoard.gameObject;
+            }
 
-            GameObject board = Instantiate(_clueBoardPrefab, boardPos, Quaternion.Euler(0f, 180f, 0f), parent);
-            board.name = $"ClueBoard_{levelData.LevelId}";
-            return board;
+            Transform markersRoot = roomTransform.Find("Markers");
+            ClueBoardView[] views = roomTransform.GetComponentsInChildren<ClueBoardView>(includeInactive: true);
+            foreach (ClueBoardView view in views)
+            {
+                if (markersRoot != null && view.transform.IsChildOf(markersRoot))
+                {
+                    continue;
+                }
+
+                return view.gameObject;
+            }
+
+            foreach (Transform child in roomTransform.GetComponentsInChildren<Transform>(includeInactive: true))
+            {
+                if (markersRoot != null && child.IsChildOf(markersRoot))
+                {
+                    continue;
+                }
+
+                if (child.name.IndexOf("ClueBoard", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return child.gameObject;
+                }
+            }
+
+            Debug.LogWarning($"[LevelSceneBuilder] Khong tim thay ClueBoard trong 'Room_{levelId}'.");
+            return null;
         }
-
-        private void SpawnShapeHolders(LevelDataDto levelData, Transform parent, BuiltLevelContainer container)
+        private void SpawnShapeHolders(
+            LevelDataDto levelData,
+            GameObject doorInstance,
+            Transform parent,
+            BuiltLevelContainer container)
         {
-            if (_shapeHolderPrefab == null || levelData.TargetShapes == null)
+            if (_shapeHolderPrefab == null || levelData.TargetShapes == null || levelData.TargetShapes.Count == 0)
             {
                 return;
             }
 
             int slotCount = levelData.TargetShapes.Count;
             Vector3 doorCenter = levelData.DoorPosition.ToVec3().ToUnityVector3();
-            float startX = doorCenter.x - (slotCount - 1) * ShapeHolderSpacing * 0.5f;
+            Vector3 spawnPos = levelData.PlayerSpawn.ToVec3().ToUnityVector3();
+
+            Vector3 inwardDir = ComputeDoorInwardDirection(doorInstance, doorCenter, spawnPos);
+            Vector3 spreadAxis = Vector3.Cross(Vector3.up, inwardDir).normalized;
+
+            float doorBaseY = doorInstance != null
+                ? doorInstance.transform.position.y
+                : Mathf.Max(0f, doorCenter.y - DefaultDoorCenterYOffset);
 
             for (int i = 0; i < slotCount; i++)
             {
-                Vector3 slotPos = new Vector3(
-                    startX + i * ShapeHolderSpacing,
-                    doorCenter.y + ShapeHolderHeightOffset,
-                    doorCenter.z + ShapeHolderFrontOffset);
+                float offsetAlongWall = (i - (slotCount - 1) * 0.5f) * _shapeHolderSpacing;
+                Vector3 slotPos = new Vector3(doorCenter.x, doorBaseY + _shapeHolderHeight, doorCenter.z)
+                    + spreadAxis * offsetAlongWall
+                    + inwardDir * _shapeHolderInwardOffset;
 
                 GameObject holder = Instantiate(_shapeHolderPrefab, slotPos, Quaternion.identity, parent);
-                holder.name = $"ShapeHolder_{i}";
+                holder.name = $"ShapeHolder_{levelData.LevelId}_{i}";
 
                 AtmColor color = FindSlotColor(levelData.Atms, i);
                 ApplyMaterialToAllRenderers(holder, GetMaterialForColor(color));
@@ -266,10 +440,14 @@ namespace EscapeRoom.App.Builder
 
             foreach (KeycardConfigDto keyCfg in levelData.Keycards)
             {
-                Vector3 pos = keyCfg.Position.ToVec3().ToUnityVector3();
-                pos.y = 0f;
+                Transform keyMarker = FindMarkerTransform(levelData.LevelId, keyCfg.Id);
+                Vector3 jsonPos = keyCfg.Position.ToVec3().ToUnityVector3();
+                float baseY = keyMarker != null
+                    ? keyMarker.position.y
+                    : Mathf.Max(0f, jsonPos.y - DefaultKeycardCenterYOffset);
 
-                GameObject cardObj = Instantiate(_keycardPrefab, pos, Quaternion.identity, parent);
+                Vector3 spawnPos = new Vector3(jsonPos.x, baseY, jsonPos.z);
+                GameObject cardObj = Instantiate(_keycardPrefab, spawnPos, Quaternion.identity, parent);
                 cardObj.name = keyCfg.Id;
                 container.KeycardInstances[keyCfg.Id] = cardObj;
             }
@@ -284,15 +462,25 @@ namespace EscapeRoom.App.Builder
 
             foreach (LaserConfigDto laserCfg in levelData.Lasers)
             {
-                Vector3 pos = laserCfg.Position.ToVec3().ToUnityVector3();
-                pos.y = 0f;
+                Transform laserMarker = FindMarkerTransform(levelData.LevelId, laserCfg.Id);
+                Vector3 jsonPos = laserCfg.Position.ToVec3().ToUnityVector3();
+                float baseY = laserMarker != null
+                    ? laserMarker.position.y
+                    : Mathf.Max(0f, jsonPos.y - DefaultLaserCenterYOffset);
 
-                Quaternion rot = laserCfg.Size != null && laserCfg.Size.Z > laserCfg.Size.X
-                    ? Quaternion.Euler(0f, 90f, 0f)
-                    : Quaternion.identity;
+                Vector3 spawnPos = new Vector3(jsonPos.x, baseY, jsonPos.z);
+                Quaternion spawnRot = laserMarker != null
+                    ? laserMarker.rotation
+                    : InferLaserRotationFromSize(laserCfg.Size);
 
-                GameObject laserObj = Instantiate(_laserBeamPrefab, pos, rot, parent);
+                GameObject laserObj = Instantiate(_laserBeamPrefab, spawnPos, spawnRot, parent);
                 laserObj.name = laserCfg.Id;
+
+                if (laserMarker != null)
+                {
+                    laserObj.transform.localScale = laserMarker.localScale;
+                }
+
                 container.LaserInstances[laserCfg.Id] = laserObj;
             }
         }
@@ -315,6 +503,64 @@ namespace EscapeRoom.App.Builder
                 droneObj.name = droneCfg.Id;
                 container.DroneInstances[droneCfg.Id] = droneObj;
             }
+        }
+
+        private Transform FindRoomTransform(string levelId)
+        {
+            if (_worldMapRoot == null || string.IsNullOrWhiteSpace(levelId))
+            {
+                return null;
+            }
+
+            return _worldMapRoot.Find($"Room_{levelId}");
+        }
+
+        private Transform FindMarkerTransform(string levelId, string markerName)
+        {
+            Transform room = FindRoomTransform(levelId);
+            if (room == null)
+            {
+                return null;
+            }
+
+            Transform markers = room.Find("Markers");
+            return markers != null ? markers.Find(markerName) : null;
+        }
+
+        private static Vector3 ComputeDoorInwardDirection(GameObject doorInstance, Vector3 doorCenter, Vector3 playerSpawn)
+        {
+            Vector3 toSpawn = new Vector3(playerSpawn.x - doorCenter.x, 0f, playerSpawn.z - doorCenter.z);
+            if (doorInstance != null)
+            {
+                Vector3 doorForward = new Vector3(doorInstance.transform.forward.x, 0f, doorInstance.transform.forward.z);
+                if (doorForward.sqrMagnitude > 0.01f)
+                {
+                    doorForward.Normalize();
+                    return Vector3.Dot(doorForward, toSpawn) >= 0f ? doorForward : -doorForward;
+                }
+            }
+
+            return toSpawn.sqrMagnitude > 0.01f ? toSpawn.normalized : Vector3.back;
+        }
+
+        private static Quaternion InferDoorRotationFromTriggerSize(Vec3Dto triggerSize)
+        {
+            if (triggerSize != null && triggerSize.Z > triggerSize.X)
+            {
+                return Quaternion.Euler(0f, 90f, 0f);
+            }
+
+            return Quaternion.identity;
+        }
+
+        private static Quaternion InferLaserRotationFromSize(Vec3Dto size)
+        {
+            if (size != null && size.Z > size.X)
+            {
+                return Quaternion.Euler(0f, 90f, 0f);
+            }
+
+            return Quaternion.identity;
         }
 
         private static AtmColor FindSlotColor(List<AtmConfigDto> atms, int slotIndex)

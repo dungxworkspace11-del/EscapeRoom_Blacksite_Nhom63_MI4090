@@ -27,7 +27,7 @@
     "Y": 2.5,
     "Z": 1.5
   },
-  "ClueText": "4 goc tin hieu: Xanh = Sphere | Do = Cylinder | Tim = Cube | Vang = Cylinder",
+  "ClueText": "Dap an mo cua:\nXanh la = Sphere | Do = Cylinder\nTim = Cube | Vang = Cylinder",
   "TargetShapes": [
     "Sphere",
     "Cylinder",

@@ -27,7 +27,7 @@
     "Y": 2.5,
     "Z": 1.5
   },
-  "ClueText": "Man cuoi: 2 The (KEY_01->Xanh, KEY_02->Cyan), Xanh noi Do, Tim noi Vang. Dich: Sphere - Capsule - Cylinder - Cube - Sphere",
+  "ClueText": "Tim KEY_01 mo khoa ATM Xanh la, KEY_02 mo khoa ATM Xanh duong.\nATM Xanh la xoay cung Do; ATM Tim xoay cung Vang.\nTranh tia Laser & Drone.\nDap an mo cua:\nXanh la = Sphere | Do = Capsule | Tim = Cylinder\nVang = Cube | Xanh duong = Sphere",
   "TargetShapes": [
     "Sphere",
     "Capsule",
@@ -143,7 +143,7 @@
       "DisplayName": "The Bao Mat 01",
       "Position": {
         "X": -5.03,
-        "Y": 1.8,
+        "Y": 1.55,
         "Z": -64.37
       },
       "PickupSize": {
@@ -157,7 +157,7 @@
       "DisplayName": "The Bao Mat 02",
       "Position": {
         "X": 2.42,
-        "Y": 1.8,
+        "Y": 1.55,
         "Z": -58.28
       },
       "PickupSize": {

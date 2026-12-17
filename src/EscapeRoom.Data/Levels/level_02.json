@@ -27,7 +27,7 @@
     "Y": 2.5,
     "Z": 1.5
   },
-  "ClueText": "Goi y hinh hoc: Xanh la = 2 day tron | Do = 6 mat vuong | Tim = Khong co canh",
+  "ClueText": "Dap an mo cua: Xanh la = Cylinder | Do = Cube | Tim = Sphere",
   "TargetShapes": [
     "Cylinder",
     "Cube",

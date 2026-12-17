@@ -1338,7 +1338,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 774462604115882037, guid: 23a3e195835db584c80522662308351a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 774462604115882037, guid: 23a3e195835db584c80522662308351a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1400,7 +1400,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 774462604115882037, guid: 23a3e195835db584c80522662308351a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 774462604115882037, guid: 23a3e195835db584c80522662308351a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2856,9 +2856,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 594de0eab39981f46bbf81ee349b6727, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Builder.LevelSceneBuilder
-  _roomSmallPrefab: {fileID: 6168323905879821562, guid: 317c3fd3e7b3f5145b31292c7a36a0b4, type: 3}
-  _roomMediumPrefab: {fileID: 513291300579025709, guid: 2e1870bf91d420343a0499cf7779d60d, type: 3}
-  _roomPartitionedPrefab: {fileID: 7277549671272402531, guid: ce5d57b85417b7a4fb98b17b25fcbf5a, type: 3}
+  _worldMapRoot: {fileID: 2097038186}
   _atmPrefab: {fileID: 7381017360545036370, guid: 246c6a3088525e947b2210f37230aee5, type: 3}
   _shapeHolderPrefab: {fileID: 541794973316059664, guid: 623d8ff504cbe5f4cbac77955a0be995, type: 3}
   _doorPrefab: {fileID: 557822373012099682, guid: e1d6aeb9737831b42bd43cc5ab4a9817, type: 3}
@@ -2871,6 +2869,9 @@ MonoBehaviour:
   _matPurple: {fileID: 2100000, guid: 506939a5507918f419a899e7ed43a5ea, type: 2}
   _matYellow: {fileID: 2100000, guid: 7fcb3374c2276de498ff9fce792523f2, type: 2}
   _matCyan: {fileID: 2100000, guid: c33338f862ba55448879dcf7888e5589, type: 2}
+  _shapeHolderSpacing: 0.65
+  _shapeHolderHeight: 2.55
+  _shapeHolderInwardOffset: 0.45
 --- !u!114 &1091731977
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5692,15 +5693,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 774462604115882037, guid: 23a3e195835db584c80522662308351a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.29
+      value: -2.2
       objectReference: {fileID: 0}
     - target: {fileID: 774462604115882037, guid: 23a3e195835db584c80522662308351a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 774462604115882037, guid: 23a3e195835db584c80522662308351a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.445
+      value: 2.05
       objectReference: {fileID: 0}
     - target: {fileID: 774462604115882037, guid: 23a3e195835db584c80522662308351a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -6373,7 +6374,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 774462604115882037, guid: 23a3e195835db584c80522662308351a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 774462604115882037, guid: 23a3e195835db584c80522662308351a, type: 3}
       propertyPath: m_LocalPosition.z

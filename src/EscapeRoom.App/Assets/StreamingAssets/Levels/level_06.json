@@ -27,7 +27,7 @@
     "Y": 2.5,
     "Z": 1.5
   },
-  "ClueText": "4 hinh (+Capsule). Xanh khoa the KEY_01 & noi Do; Tim noi Vang. Dich: Sphere - Capsule - Cylinder - Capsule",
+  "ClueText": "Tim KEY_01 mo khoa ATM Xanh la.\nATM Xanh la xoay cung Do; ATM Tim xoay cung Vang.\nDap an mo cua:\nXanh la = Sphere | Do = Capsule\nTim = Cylinder | Vang = Capsule",
   "TargetShapes": [
     "Sphere",
     "Capsule",
@@ -122,9 +122,9 @@
       "Id": "KEY_01",
       "DisplayName": "The Ma Tran 01",
       "Position": {
-        "X": -4.29,
-        "Y": 1.8,
-        "Z": -29.65
+        "X": -2.2,
+        "Y": 1.55,
+        "Z": -28.05
       },
       "PickupSize": {
         "X": 1.2,

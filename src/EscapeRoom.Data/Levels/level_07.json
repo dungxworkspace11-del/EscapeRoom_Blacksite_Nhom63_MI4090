@@ -27,7 +27,7 @@
     "Y": 2.5,
     "Z": 1.5
   },
-  "ClueText": "Canh giac 2 cum tia Laser (-10s/lan cham). Dich: Capsule - Cylinder - Sphere - Cube",
+  "ClueText": "Tranh tia Laser (-10s/lan).\nDap an mo cua:\nXanh la = Capsule | Do = Cylinder\nTim = Sphere | Vang = Cube",
   "TargetShapes": [
     "Capsule",
     "Cylinder",

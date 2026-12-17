@@ -2,7 +2,7 @@
   "LevelId": "LV10",
   "LevelName": "Man 10 - Thoat hiem cuoi cung",
   "RoomPrefabName": "Room_Partitioned",
-  "TimeLimitSeconds": 150.0,
+  "TimeLimitSeconds": 60.0,
   "ShapeCount": 4,
   "GridWidth": 9,
   "GridHeight": 9,
@@ -13,9 +13,9 @@
     "Z": -66.08
   },
   "PlayerSpawn": {
-    "X": -4.79,
+    "X": -3.79,
     "Y": 1.0,
-    "Z": -58.56
+    "Z": -58.57
   },
   "DoorPosition": {
     "X": -4.55,

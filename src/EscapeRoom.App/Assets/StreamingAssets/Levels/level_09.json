@@ -2,7 +2,7 @@
   "LevelId": "LV09",
   "LevelName": "Man 9 - Truy duoi",
   "RoomPrefabName": "Room_Partitioned",
-  "TimeLimitSeconds": 125.0,
+  "TimeLimitSeconds": 60.0,
   "ShapeCount": 4,
   "GridWidth": 9,
   "GridHeight": 9,
@@ -13,9 +13,9 @@
     "Z": -57.02
   },
   "PlayerSpawn": {
-    "X": -4.79,
+    "X": -3.72,
     "Y": 1.0,
-    "Z": -49.41
+    "Z": -50.03
   },
   "DoorPosition": {
     "X": -4.55,

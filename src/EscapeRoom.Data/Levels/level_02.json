@@ -2,7 +2,7 @@
   "LevelId": "LV02",
   "LevelName": "Man 2 - Dao vi tri",
   "RoomPrefabName": "Room_Small",
-  "TimeLimitSeconds": 80.0,
+  "TimeLimitSeconds": 45.0,
   "ShapeCount": 3,
   "GridWidth": 6,
   "GridHeight": 6,
@@ -13,9 +13,9 @@
     "Z": -6.0
   },
   "PlayerSpawn": {
-    "X": 0.0,
+    "X": -1.66,
     "Y": 0.2,
-    "Z": -3.04
+    "Z": -1.41
   },
   "DoorPosition": {
     "X": -1.5,
@@ -39,11 +39,11 @@
       "Id": "ATM_PURPLE",
       "Color": "Purple",
       "Position": {
-        "X": -2.37,
+        "X": 2.07,
         "Y": 0.0,
-        "Z": -3.77
+        "Z": -4.41
       },
-      "RotationY": 90.0,
+      "RotationY": -90.0,
       "TriggerSize": {
         "X": 1.8,
         "Y": 2.2,
@@ -60,7 +60,7 @@
       "Position": {
         "X": -2.37,
         "Y": 0.0,
-        "Z": -0.85
+        "Z": -3.73
       },
       "RotationY": 90.0,
       "TriggerSize": {
@@ -79,7 +79,7 @@
       "Position": {
         "X": 2.27,
         "Y": 0.0,
-        "Z": -0.85
+        "Z": -1.62
       },
       "RotationY": -90.0,
       "TriggerSize": {
@@ -95,5 +95,30 @@
   ],
   "Keycards": [],
   "Lasers": [],
-  "Drones": []
+  "Drones": [
+    {
+      "Id": "DRONE_01",
+      "Difficulty": "Easy",
+      "Speed": 1.5,
+      "AlertRadius": 4.5,
+      "CatchRadius": 1.2,
+      "Waypoints": [
+        {
+          "X": -0.11,
+          "Y": 1.0,
+          "Z": -2.94
+        },
+        {
+          "X": 0.84,
+          "Y": 1.0,
+          "Z": -1.71
+        },
+        {
+          "X": 1.0,
+          "Y": 1.0,
+          "Z": -4.35
+        }
+      ]
+    }
+  ]
 }

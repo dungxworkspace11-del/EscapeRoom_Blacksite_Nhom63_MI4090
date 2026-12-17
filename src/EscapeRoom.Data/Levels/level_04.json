@@ -2,7 +2,7 @@
   "LevelId": "LV04",
   "LevelName": "Man 4 - Niem phong the tu",
   "RoomPrefabName": "Room_Medium",
-  "TimeLimitSeconds": 90.0,
+  "TimeLimitSeconds": 50.0,
   "ShapeCount": 3,
   "GridWidth": 9,
   "GridHeight": 6,
@@ -110,5 +110,44 @@
     }
   ],
   "Lasers": [],
-  "Drones": []
+  "Drones": [
+    {
+      "Id": "DRONE_01",
+      "Difficulty": "Easy",
+      "Speed": 1.7,
+      "AlertRadius": 4.5,
+      "CatchRadius": 1.2,
+      "Waypoints": [
+        {
+          "X": 0.0,
+          "Y": 1.0,
+          "Z": -16.46
+        },
+        {
+          "X": 0.0,
+          "Y": 1.0,
+          "Z": -13.89
+        }
+      ]
+    },
+    {
+      "Id": "DRONE_02",
+      "Difficulty": "Easy",
+      "Speed": 1.7,
+      "AlertRadius": 4.5,
+      "CatchRadius": 1.2,
+      "Waypoints": [
+        {
+          "X": -3.73,
+          "Y": 1.0,
+          "Z": -16.55
+        },
+        {
+          "X": -3.66,
+          "Y": 1.0,
+          "Z": -13.49
+        }
+      ]
+    }
+  ]
 }

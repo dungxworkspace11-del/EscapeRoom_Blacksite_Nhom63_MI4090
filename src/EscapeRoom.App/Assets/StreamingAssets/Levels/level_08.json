@@ -2,7 +2,7 @@
   "LevelId": "LV08",
   "LevelName": "Man 8 - Mat than tuan tra",
   "RoomPrefabName": "Room_Partitioned",
-  "TimeLimitSeconds": 115.0,
+  "TimeLimitSeconds": 50.0,
   "ShapeCount": 4,
   "GridWidth": 9,
   "GridHeight": 9,

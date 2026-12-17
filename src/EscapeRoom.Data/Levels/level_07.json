@@ -2,7 +2,7 @@
   "LevelId": "LV07",
   "LevelName": "Man 7 - Hanh lang Laser",
   "RoomPrefabName": "Room_Partitioned",
-  "TimeLimitSeconds": 105.0,
+  "TimeLimitSeconds": 50.0,
   "ShapeCount": 4,
   "GridWidth": 9,
   "GridHeight": 9,
@@ -13,9 +13,9 @@
     "Z": -39.01
   },
   "PlayerSpawn": {
-    "X": 1.1,
+    "X": 1.65,
     "Y": 0.2,
-    "Z": -31.71
+    "Z": -31.3
   },
   "DoorPosition": {
     "X": -4.55,

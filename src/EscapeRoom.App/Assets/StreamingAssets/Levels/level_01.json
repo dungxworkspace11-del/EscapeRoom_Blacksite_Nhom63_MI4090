@@ -2,7 +2,7 @@
   "LevelId": "LV01",
   "LevelName": "Man 1 - Khoi dong",
   "RoomPrefabName": "Room_Small",
-  "TimeLimitSeconds": 90.0,
+  "TimeLimitSeconds": 45.0,
   "ShapeCount": 3,
   "GridWidth": 6,
   "GridHeight": 6,
@@ -95,5 +95,25 @@
   ],
   "Keycards": [],
   "Lasers": [],
-  "Drones": []
+  "Drones": [
+    {
+      "Id": "DRONE_01",
+      "Difficulty": "Easy",
+      "Speed": 1.5,
+      "AlertRadius": 4.5,
+      "CatchRadius": 1.2,
+      "Waypoints": [
+        {
+          "X": -1.14,
+          "Y": 1.0,
+          "Z": 5.29
+        },
+        {
+          "X": -1.23,
+          "Y": 1.0,
+          "Z": 0.89
+        }
+      ]
+    }
+  ]
 }

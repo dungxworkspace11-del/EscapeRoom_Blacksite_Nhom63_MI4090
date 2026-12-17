@@ -2,7 +2,7 @@
   "LevelId": "LV03",
   "LevelName": "Man 3 - Bon tru tin hieu",
   "RoomPrefabName": "Room_Small",
-  "TimeLimitSeconds": 75.0,
+  "TimeLimitSeconds": 45.0,
   "ShapeCount": 3,
   "GridWidth": 6,
   "GridHeight": 6,
@@ -13,9 +13,9 @@
     "Z": -12.07
   },
   "PlayerSpawn": {
-    "X": 0.01,
+    "X": -1.26,
     "Y": 0.2,
-    "Z": -9.11
+    "Z": -7.17
   },
   "DoorPosition": {
     "X": -1.53,
@@ -115,5 +115,35 @@
   ],
   "Keycards": [],
   "Lasers": [],
-  "Drones": []
+  "Drones": [
+    {
+      "Id": "DRONE_01",
+      "Difficulty": "Easy",
+      "Speed": 1.5,
+      "AlertRadius": 4.5,
+      "CatchRadius": 1.2,
+      "Waypoints": [
+        {
+          "X": 1.01,
+          "Y": 1.0,
+          "Z": -10.58
+        },
+        {
+          "X": 1.03,
+          "Y": 1.0,
+          "Z": -8.48
+        },
+        {
+          "X": -1.17,
+          "Y": 1.0,
+          "Z": -8.44
+        },
+        {
+          "X": -1.17,
+          "Y": 1.0,
+          "Z": -10.64
+        }
+      ]
+    }
+  ]
 }

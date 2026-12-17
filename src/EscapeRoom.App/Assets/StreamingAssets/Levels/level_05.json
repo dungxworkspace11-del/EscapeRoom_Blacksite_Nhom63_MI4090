@@ -2,7 +2,7 @@
   "LevelId": "LV05",
   "LevelName": "Man 5 - Mach lien ket",
   "RoomPrefabName": "Room_Medium",
-  "TimeLimitSeconds": 95.0,
+  "TimeLimitSeconds": 50.0,
   "ShapeCount": 3,
   "GridWidth": 9,
   "GridHeight": 6,
@@ -13,9 +13,9 @@
     "Z": -24.24
   },
   "PlayerSpawn": {
-    "X": -0.04,
+    "X": 2.02,
     "Y": 0.2,
-    "Z": -19.92
+    "Z": -19.6
   },
   "DoorPosition": {
     "X": 1.46,
@@ -97,5 +97,49 @@
   ],
   "Keycards": [],
   "Lasers": [],
-  "Drones": []
+  "Drones": [
+    {
+      "Id": "DRONE_01",
+      "Difficulty": "Easy",
+      "Speed": 1.7,
+      "AlertRadius": 4.5,
+      "CatchRadius": 1.2,
+      "Waypoints": [
+        {
+          "X": -1.24,
+          "Y": 1.0,
+          "Z": -20.99
+        },
+        {
+          "X": -3.91,
+          "Y": 1.0,
+          "Z": -19.43
+        },
+        {
+          "X": -3.84,
+          "Y": 1.0,
+          "Z": -22.51
+        }
+      ]
+    },
+    {
+      "Id": "DRONE_02",
+      "Difficulty": "Easy",
+      "Speed": 1.7,
+      "AlertRadius": 4.5,
+      "CatchRadius": 1.2,
+      "Waypoints": [
+        {
+          "X": 0.6,
+          "Y": 1.0,
+          "Z": -19.82
+        },
+        {
+          "X": 0.65,
+          "Y": 1.0,
+          "Z": -22.73
+        }
+      ]
+    }
+  ]
 }

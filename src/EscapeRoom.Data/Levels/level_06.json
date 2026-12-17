@@ -7,31 +7,70 @@
   "GridWidth": 9,
   "GridHeight": 6,
   "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 1.5, "Y": 0.2, "Z": 1.2 },
-  "DoorPosition": { "X": 4.5, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
-  "ClueText": "4 hinh (+Capsule). Xanh khoa the KEY_01 & noi Do; Tim noi Vang. Dich: Sphere - Capsule - Cylinder - Capsule",
-  "TargetShapes": ["Sphere", "Capsule", "Cylinder", "Capsule"],
+  "GridOrigin": {
+    "X": -6.0,
+    "Y": 0.0,
+    "Z": -30.1
+  },
+  "PlayerSpawn": {
+    "X": 0.81,
+    "Y": 0.2,
+    "Z": -25.65
+  },
+  "DoorPosition": {
+    "X": 1.46,
+    "Y": 1.25,
+    "Z": -30.6
+  },
+  "DoorTriggerSize": {
+    "X": 2.0,
+    "Y": 2.5,
+    "Z": 1.5
+  },
+  "ClueText": "Tim KEY_01 mo khoa ATM Xanh la.\nATM Xanh la xoay cung Do; ATM Tim xoay cung Vang.\nDap an mo cua:\nXanh la = Sphere | Do = Capsule\nTim = Cylinder | Vang = Capsule",
+  "TargetShapes": [
+    "Sphere",
+    "Capsule",
+    "Cylinder",
+    "Capsule"
+  ],
   "BlockedCells": [],
   "Atms": [
     {
       "Id": "ATM_GREEN",
       "Color": "Green",
-      "Position": { "X": 1.4, "Y": 0.0, "Z": 4.2 },
+      "Position": {
+        "X": -5.22,
+        "Y": 0.0,
+        "Z": -24.95
+      },
       "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 0,
       "InitialShape": "Cube",
       "RequiredKeycardId": "KEY_01",
-      "LinkedSlotIndices": [1]
+      "LinkedSlotIndices": [
+        1
+      ]
     },
     {
       "Id": "ATM_RED",
       "Color": "Red",
-      "Position": { "X": 3.5, "Y": 0.0, "Z": 1.8 },
-      "RotationY": 0.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": 2.27,
+        "Y": 0.0,
+        "Z": -26.87
+      },
+      "RotationY": -90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 1,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",
@@ -40,20 +79,38 @@
     {
       "Id": "ATM_PURPLE",
       "Color": "Purple",
-      "Position": { "X": 5.8, "Y": 0.0, "Z": 1.8 },
-      "RotationY": 0.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": -5.2,
+        "Y": 0.0,
+        "Z": -27.87
+      },
+      "RotationY": 90.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 2,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",
-      "LinkedSlotIndices": [3]
+      "LinkedSlotIndices": [
+        3
+      ]
     },
     {
       "Id": "ATM_YELLOW",
       "Color": "Yellow",
-      "Position": { "X": 7.6, "Y": 0.0, "Z": 4.2 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
+      "Position": {
+        "X": -1.4,
+        "Y": 0.0,
+        "Z": -25.08
+      },
+      "RotationY": 180.0,
+      "TriggerSize": {
+        "X": 1.8,
+        "Y": 2.2,
+        "Z": 1.8
+      },
       "TargetSlotIndex": 3,
       "InitialShape": "Cube",
       "RequiredKeycardId": "",
@@ -64,8 +121,16 @@
     {
       "Id": "KEY_01",
       "DisplayName": "The Ma Tran 01",
-      "Position": { "X": 7.8, "Y": 0.8, "Z": 1.2 },
-      "PickupSize": { "X": 1.2, "Y": 1.5, "Z": 1.2 }
+      "Position": {
+        "X": -2.2,
+        "Y": 1.55,
+        "Z": -28.05
+      },
+      "PickupSize": {
+        "X": 1.2,
+        "Y": 1.5,
+        "Z": 1.2
+      }
     }
   ],
   "Lasers": [],

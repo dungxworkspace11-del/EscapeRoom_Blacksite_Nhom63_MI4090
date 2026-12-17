@@ -15,8 +15,7 @@ namespace EscapeRoom.Core.Collision
     public class CollisionDetector
     {
         private const float DirectionEpsilon = 1e-6f;
-        private static readonly Vec3 DefaultPlayerSize = new Vec3(0.8f, 1.8f, 0.8f);
-
+       private static readonly Vec3 DefaultPlayerSize = new Vec3(0.56f, 1.65f, 0.56f);
         private readonly Vec3 _playerBoundsSize;
 
         public Vec3 PlayerBoundsSize => _playerBoundsSize;

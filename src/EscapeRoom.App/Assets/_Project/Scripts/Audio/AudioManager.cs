@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using EscapeRoom.Core.Enums;
 using EscapeRoom.Core.Interfaces;
@@ -6,23 +8,36 @@ using UnityEngine;
 namespace EscapeRoom.App.Audio
 {
     /// <summary>
-    /// Observer âm thanh tách riêng nhạc nền (BGM) và hiệu ứng (SFX), thực thi IAudioObserver.
-    /// Lưu và khôi phục cài đặt âm lượng, trạng thái tắt tiếng cho màn hình Settings.
+    /// AudioManager 5-Bus (DontDestroyOnLoad singleton) thực thi IAudioObserver:
+    /// Dual BGM crossfade (1.2s), Ambience + pipe hiss ngẫu nhiên (25-45s),
+    /// SFX 9 sự kiện Core + UI/Radio/View/Flashlight helpers, và Heartbeat khẩn cấp (< 15s).
     /// </summary>
     public class AudioManager : MonoBehaviour, IAudioObserver
     {
+        public static AudioManager Instance { get; private set; }
+
         private const string BgmVolumePrefKey = "EscapeRoom_BgmVolume";
         private const string SfxVolumePrefKey = "EscapeRoom_SfxVolume";
         private const string MutePrefKey = "EscapeRoom_IsMuted";
 
-        [Header("Audio Sources")]
-        [SerializeField] private AudioSource _bgmSource;
+        [Header("5-Bus Audio Sources")]
+        [SerializeField] private AudioSource _bgmSourceA;
+        [SerializeField] private AudioSource _bgmSourceB;
+        [SerializeField] private AudioSource _ambienceSource;
         [SerializeField] private AudioSource _sfxSource;
+        [SerializeField] private AudioSource _heartbeatSource;
 
-        [Header("Nhac nen (BGM)")]
+        [Header("Nhac nen (BGM & Tension)")]
         [SerializeField] private AudioClip _bgmClip;
+        [SerializeField] private AudioClip _bgmTensionClip;
+        [SerializeField] private float _crossfadeDuration = 1.2f;
 
-        [Header("Hieu ung am thanh (SFX)")]
+        [Header("Moi truong (Ambience & Pipe Hiss)")]
+        [SerializeField] private AudioClip _ambienceClip;
+        [SerializeField] private AudioClip[] _pipeHissClips;
+        [SerializeField] private float _ambienceVolumeScale = 0.55f;
+
+        [Header("Hieu ung am thanh Core (9 AudioEventType)")]
         [SerializeField] private AudioClip _atmInteractClip;
         [SerializeField] private AudioClip _atmLockedClip;
         [SerializeField] private AudioClip _atmUnlockedClip;
@@ -33,17 +48,47 @@ namespace EscapeRoom.App.Audio
         [SerializeField] private AudioClip _victoryClip;
         [SerializeField] private AudioClip _gameOverClip;
 
+        [Header("Hieu ung UI / Radio / Rig / Heartbeat")]
+        [SerializeField] private AudioClip _uiClickClip;
+        [SerializeField] private AudioClip _toastClip;
+        [SerializeField] private AudioClip _radioOpenClip;
+        [SerializeField] private AudioClip _radioCloseClip;
+        [SerializeField] private AudioClip _typewriterBlipClip;
+        [SerializeField] private AudioClip _viewToggleClip;
+        [SerializeField] private AudioClip _flashlightToggleClip;
+        [SerializeField] private AudioClip _heartbeatClip;
+
+        public event Action OnVolumeChanged;
+
         private readonly Dictionary<AudioEventType, AudioClip> _sfxMap = new Dictionary<AudioEventType, AudioClip>();
         private float _bgmVolume = 0.5f;
         private float _sfxVolume = 0.8f;
         private bool _isMuted;
 
+        private bool _usingBgmA = true;
+        private float _bgmWeightA = 1f;
+        private float _bgmWeightB;
+        private bool _isTensionMode;
+        private Coroutine _crossfadeCoroutine;
+        private Coroutine _pipeHissCoroutine;
+
         public float BgmVolume => _bgmVolume;
         public float SfxVolume => _sfxVolume;
         public bool IsMuted => _isMuted;
+        public bool IsTensionMode => _isTensionMode;
 
         private void Awake()
         {
+            if (Instance != null && Instance != this)
+            {
+                Instance.AdoptMissingClipsFrom(this);
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+
             EnsureAudioSources();
             BuildSfxLookup();
             LoadAudioSettings();
@@ -53,11 +98,17 @@ namespace EscapeRoom.App.Audio
         private void Start()
         {
             PlayBackgroundMusic();
+            StartAmbienceLoop();
         }
 
-        /// <summary>
-        /// Nhận sự kiện âm thanh phát ra từ Core Logic (Observer Pattern).
-        /// </summary>
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
         public void OnPlayAudio(AudioEventType audioEvent)
         {
             if (_isMuted || _sfxSource == null)
@@ -71,31 +122,127 @@ namespace EscapeRoom.App.Audio
             }
         }
 
-        /// <summary>
-        /// Bắt đầu phát nhạc nền lặp vòng nếu đã gán BGM clip.
-        /// </summary>
         public void PlayBackgroundMusic()
         {
-            if (_bgmSource == null || _bgmClip == null)
+            AudioClip target = _isTensionMode && _bgmTensionClip != null ? _bgmTensionClip : _bgmClip;
+            if (target == null)
             {
                 return;
             }
 
-            if (_bgmSource.clip != _bgmClip)
+            AudioSource active = _usingBgmA ? _bgmSourceA : _bgmSourceB;
+            if (active == null)
             {
-                _bgmSource.clip = _bgmClip;
+                return;
             }
 
-            _bgmSource.loop = true;
-            if (!_bgmSource.isPlaying)
+            if (active.clip != target)
             {
-                _bgmSource.Play();
+                active.clip = target;
+            }
+
+            active.loop = true;
+            if (!active.isPlaying)
+            {
+                active.Play();
+            }
+
+            ApplyAudioSettings();
+        }
+
+        public void SetTensionMode(bool isTension)
+        {
+            if (_isTensionMode == isTension)
+            {
+                return;
+            }
+
+            _isTensionMode = isTension;
+            AudioClip nextClip = isTension && _bgmTensionClip != null ? _bgmTensionClip : _bgmClip;
+            if (nextClip != null)
+            {
+                CrossfadeBgm(nextClip, _crossfadeDuration);
             }
         }
 
-        /// <summary>
-        /// Chỉnh âm lượng nhạc nền (0..1) và lưu cài đặt.
-        /// </summary>
+        public void CrossfadeBgm(AudioClip nextClip, float duration = 1.2f)
+        {
+            if (nextClip == null)
+            {
+                return;
+            }
+
+            AudioSource current = _usingBgmA ? _bgmSourceA : _bgmSourceB;
+            if (current != null && current.clip == nextClip && current.isPlaying)
+            {
+                return;
+            }
+
+            if (_crossfadeCoroutine != null)
+            {
+                StopCoroutine(_crossfadeCoroutine);
+            }
+
+            _crossfadeCoroutine = StartCoroutine(CrossfadeBgmCoroutine(nextClip, Mathf.Max(0.1f, duration)));
+        }
+
+        public void UpdateHeartbeat(float remainingSeconds, bool isPlaying)
+        {
+            if (_heartbeatSource == null || _heartbeatClip == null)
+            {
+                return;
+            }
+
+            if (!isPlaying || Time.timeScale <= 0f || _isMuted || remainingSeconds > 15f || remainingSeconds <= 0f)
+            {
+                if (_heartbeatSource.isPlaying)
+                {
+                    _heartbeatSource.Pause();
+                }
+
+                return;
+            }
+
+            if (_heartbeatSource.clip != _heartbeatClip)
+            {
+                _heartbeatSource.clip = _heartbeatClip;
+            }
+
+            _heartbeatSource.loop = true;
+            float urgency = 1f - Mathf.Clamp01(remainingSeconds / 15f);
+            _heartbeatSource.volume = Mathf.Lerp(0.18f, 0.85f, urgency) * _sfxVolume;
+            _heartbeatSource.pitch = Mathf.Lerp(0.95f, 1.45f, urgency);
+
+            if (!_heartbeatSource.isPlaying)
+            {
+                _heartbeatSource.Play();
+            }
+        }
+
+        public void PlayUiClick() => PlayClip(_uiClickClip != null ? _uiClickClip : _atmInteractClip, 0.65f);
+        public void PlayToast() => PlayClip(_toastClip != null ? _toastClip : _keycardPickupClip, 0.6f);
+        public void PlayRadioChirp(bool isOpening = true)
+        {
+            AudioClip clip = isOpening
+                ? (_radioOpenClip != null ? _radioOpenClip : _uiClickClip)
+                : (_radioCloseClip != null ? _radioCloseClip : _uiClickClip);
+            PlayClip(clip, 0.7f);
+        }
+
+        public void PlayTypewriterBlip() => PlayClip(_typewriterBlipClip != null ? _typewriterBlipClip : _uiClickClip, 0.35f);
+        public void PlayViewToggle() => PlayClip(_viewToggleClip != null ? _viewToggleClip : _uiClickClip, 0.75f);
+        public void PlayFlashlightToggle() => PlayClip(_flashlightToggleClip != null ? _flashlightToggleClip : _viewToggleClip, 0.8f);
+
+        public void PlayClip(AudioClip clip, float volumeScale = 1f)
+        {
+            if (_isMuted || _sfxSource == null || clip == null)
+            {
+                return;
+            }
+
+            _sfxSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
+        }
+
         public void SetBgmVolume(float volume)
         {
             _bgmVolume = Mathf.Clamp01(volume);
@@ -104,9 +251,6 @@ namespace EscapeRoom.App.Audio
             ApplyAudioSettings();
         }
 
-        /// <summary>
-        /// Chỉnh âm lượng hiệu ứng SFX (0..1) và lưu cài đặt.
-        /// </summary>
         public void SetSfxVolume(float volume)
         {
             _sfxVolume = Mathf.Clamp01(volume);
@@ -115,9 +259,6 @@ namespace EscapeRoom.App.Audio
             ApplyAudioSettings();
         }
 
-        /// <summary>
-        /// Bật hoặc tắt toàn bộ âm thanh (Mute) và lưu cài đặt.
-        /// </summary>
         public void SetMuted(bool isMuted)
         {
             _isMuted = isMuted;
@@ -126,21 +267,127 @@ namespace EscapeRoom.App.Audio
             ApplyAudioSettings();
         }
 
-        private void EnsureAudioSources()
+        private void StartAmbienceLoop()
         {
-            if (_bgmSource == null)
+            if (_ambienceSource != null && _ambienceClip != null)
             {
-                _bgmSource = gameObject.AddComponent<AudioSource>();
-                _bgmSource.playOnAwake = false;
-                _bgmSource.loop = true;
+                _ambienceSource.clip = _ambienceClip;
+                _ambienceSource.loop = true;
+                if (!_ambienceSource.isPlaying)
+                {
+                    _ambienceSource.Play();
+                }
             }
 
-            if (_sfxSource == null)
+            if (_pipeHissCoroutine == null && _pipeHissClips != null && _pipeHissClips.Length > 0)
             {
-                _sfxSource = gameObject.AddComponent<AudioSource>();
-                _sfxSource.playOnAwake = false;
-                _sfxSource.loop = false;
+                _pipeHissCoroutine = StartCoroutine(PipeHissLoopCoroutine());
             }
+        }
+
+        private IEnumerator CrossfadeBgmCoroutine(AudioClip nextClip, float duration)
+        {
+            AudioSource incoming = _usingBgmA ? _bgmSourceB : _bgmSourceA;
+            AudioSource outgoing = _usingBgmA ? _bgmSourceA : _bgmSourceB;
+            _usingBgmA = !_usingBgmA;
+
+            if (incoming != null)
+            {
+                incoming.clip = nextClip;
+                incoming.loop = true;
+                if (!incoming.isPlaying)
+                {
+                    incoming.Play();
+                }
+            }
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                _bgmWeightA = _usingBgmA ? t : 1f - t;
+                _bgmWeightB = _usingBgmA ? 1f - t : t;
+                ApplyBgmVolumes();
+                yield return null;
+            }
+
+            _bgmWeightA = _usingBgmA ? 1f : 0f;
+            _bgmWeightB = _usingBgmA ? 0f : 1f;
+            ApplyBgmVolumes();
+
+            if (outgoing != null && outgoing.isPlaying)
+            {
+                outgoing.Stop();
+            }
+
+            _crossfadeCoroutine = null;
+        }
+
+        private IEnumerator PipeHissLoopCoroutine()
+        {
+            while (true)
+            {
+                float wait = UnityEngine.Random.Range(25f, 45f);
+                yield return new WaitForSecondsRealtime(wait);
+
+                if (_isMuted || _sfxSource == null || _pipeHissClips == null || _pipeHissClips.Length == 0)
+                {
+                    continue;
+                }
+
+                if (Time.timeScale <= 0f)
+                {
+                    continue;
+                }
+
+                AudioClip clip = _pipeHissClips[UnityEngine.Random.Range(0, _pipeHissClips.Length)];
+                if (clip != null)
+                {
+                    _sfxSource.PlayOneShot(clip, 0.45f);
+                }
+            }
+        }
+
+        private void EnsureAudioSources()
+        {
+            _bgmSourceA = EnsureChildAudioSource(_bgmSourceA, "Bus_BGM_A", loop: true);
+            _bgmSourceB = EnsureChildAudioSource(_bgmSourceB, "Bus_BGM_B", loop: true);
+            _ambienceSource = EnsureChildAudioSource(_ambienceSource, "Bus_Ambience", loop: true);
+            _sfxSource = EnsureChildAudioSource(_sfxSource, "Bus_SFX", loop: false);
+            _heartbeatSource = EnsureChildAudioSource(_heartbeatSource, "Bus_Heartbeat", loop: true);
+        }
+
+        private AudioSource EnsureChildAudioSource(AudioSource existing, string childName, bool loop)
+        {
+            if (existing != null)
+            {
+                existing.playOnAwake = false;
+                existing.loop = loop;
+                return existing;
+            }
+
+            Transform existingChild = transform.Find(childName);
+            GameObject targetObj;
+            if (existingChild != null)
+            {
+                targetObj = existingChild.gameObject;
+            }
+            else
+            {
+                targetObj = new GameObject(childName);
+                targetObj.transform.SetParent(transform, false);
+            }
+
+            AudioSource src = targetObj.GetComponent<AudioSource>();
+            if (src == null)
+            {
+                src = targetObj.AddComponent<AudioSource>();
+            }
+
+            src.playOnAwake = false;
+            src.loop = loop;
+            return src;
         }
 
         private void BuildSfxLookup()
@@ -165,10 +412,12 @@ namespace EscapeRoom.App.Audio
 
         private void ApplyAudioSettings()
         {
-            if (_bgmSource != null)
+            ApplyBgmVolumes();
+
+            if (_ambienceSource != null)
             {
-                _bgmSource.volume = _isMuted ? 0f : _bgmVolume;
-                _bgmSource.mute = _isMuted;
+                _ambienceSource.volume = _isMuted ? 0f : _bgmVolume * _ambienceVolumeScale;
+                _ambienceSource.mute = _isMuted;
             }
 
             if (_sfxSource != null)
@@ -176,6 +425,72 @@ namespace EscapeRoom.App.Audio
                 _sfxSource.volume = _isMuted ? 0f : _sfxVolume;
                 _sfxSource.mute = _isMuted;
             }
+
+            if (_heartbeatSource != null)
+            {
+                _heartbeatSource.mute = _isMuted;
+                if (_isMuted && _heartbeatSource.isPlaying)
+                {
+                    _heartbeatSource.Pause();
+                }
+            }
+
+            OnVolumeChanged?.Invoke();
+        }
+
+        private void ApplyBgmVolumes()
+        {
+            float baseVol = _isMuted ? 0f : _bgmVolume;
+            if (_bgmSourceA != null)
+            {
+                _bgmSourceA.volume = baseVol * _bgmWeightA;
+                _bgmSourceA.mute = _isMuted;
+            }
+
+            if (_bgmSourceB != null)
+            {
+                _bgmSourceB.volume = baseVol * _bgmWeightB;
+                _bgmSourceB.mute = _isMuted;
+            }
+        }
+
+        private void AdoptMissingClipsFrom(AudioManager source)
+        {
+            if (source == null)
+            {
+                return;
+            }
+
+            if (_bgmClip == null) _bgmClip = source._bgmClip;
+            if (_bgmTensionClip == null) _bgmTensionClip = source._bgmTensionClip;
+            if (_ambienceClip == null) _ambienceClip = source._ambienceClip;
+            if ((_pipeHissClips == null || _pipeHissClips.Length == 0) && source._pipeHissClips != null)
+            {
+                _pipeHissClips = source._pipeHissClips;
+            }
+
+            if (_atmInteractClip == null) _atmInteractClip = source._atmInteractClip;
+            if (_atmLockedClip == null) _atmLockedClip = source._atmLockedClip;
+            if (_atmUnlockedClip == null) _atmUnlockedClip = source._atmUnlockedClip;
+            if (_keycardPickupClip == null) _keycardPickupClip = source._keycardPickupClip;
+            if (_laserHitClip == null) _laserHitClip = source._laserHitClip;
+            if (_droneAlertClip == null) _droneAlertClip = source._droneAlertClip;
+            if (_doorUnlockedClip == null) _doorUnlockedClip = source._doorUnlockedClip;
+            if (_victoryClip == null) _victoryClip = source._victoryClip;
+            if (_gameOverClip == null) _gameOverClip = source._gameOverClip;
+
+            if (_uiClickClip == null) _uiClickClip = source._uiClickClip;
+            if (_toastClip == null) _toastClip = source._toastClip;
+            if (_radioOpenClip == null) _radioOpenClip = source._radioOpenClip;
+            if (_radioCloseClip == null) _radioCloseClip = source._radioCloseClip;
+            if (_typewriterBlipClip == null) _typewriterBlipClip = source._typewriterBlipClip;
+            if (_viewToggleClip == null) _viewToggleClip = source._viewToggleClip;
+            if (_flashlightToggleClip == null) _flashlightToggleClip = source._flashlightToggleClip;
+            if (_heartbeatClip == null) _heartbeatClip = source._heartbeatClip;
+
+            BuildSfxLookup();
+            PlayBackgroundMusic();
+            StartAmbienceLoop();
         }
     }
 }

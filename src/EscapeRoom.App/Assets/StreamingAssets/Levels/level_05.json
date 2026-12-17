@@ -1,55 +1,116 @@
 {
-  "LevelId": "LV05",
-  "LevelName": "Man 5 - Mach lien ket",
-  "RoomPrefabName": "Room_Medium",
-  "TimeLimitSeconds": 95.0,
-  "ShapeCount": 3,
-  "GridWidth": 9,
-  "GridHeight": 6,
-  "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 1.5, "Y": 0.2, "Z": 1.2 },
-  "DoorPosition": { "X": 4.5, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
-  "ClueText": "Chu y: ATM Xanh xoay ca cot Xanh & Do! Dich: Sphere - Cylinder - Sphere (Bam H de goi y)",
-  "TargetShapes": ["Sphere", "Cylinder", "Sphere"],
-  "BlockedCells": [],
-  "Atms": [
-    {
-      "Id": "ATM_GREEN",
-      "Color": "Green",
-      "Position": { "X": 1.5, "Y": 0.0, "Z": 3.5 },
-      "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 0,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": [1]
-    },
-    {
-      "Id": "ATM_RED",
-      "Color": "Red",
-      "Position": { "X": 4.5, "Y": 0.0, "Z": 2.0 },
-      "RotationY": 0.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 1,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_PURPLE",
-      "Color": "Purple",
-      "Position": { "X": 7.5, "Y": 0.0, "Z": 3.5 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 2,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    }
-  ],
-  "Keycards": [],
-  "Lasers": [],
-  "Drones": []
+    "LevelId":  "LV05",
+    "LevelName":  "Chương 5 - Phòng Mạch Điện",
+    "RoomPrefabName":  "Room_05",
+    "TimeLimitSeconds":  95.0,
+    "ShapeCount":  3,
+    "GridWidth":  9,
+    "GridHeight":  6,
+    "CellSize":  1.0,
+    "GridOrigin":  {
+                       "X":  0.0,
+                       "Y":  0.0,
+                       "Z":  0.0
+                   },
+    "PlayerSpawn":  {
+                        "X":  1.5,
+                        "Y":  0.2,
+                        "Z":  1.2
+                    },
+    "DoorPosition":  {
+                         "X":  4.5,
+                         "Y":  1.25,
+                         "Z":  5.6
+                     },
+    "DoorTriggerSize":  {
+                            "X":  2.0,
+                            "Y":  2.5,
+                            "Z":  1.5
+                        },
+    "ClueText":  "Có một trụ xoay cùng lúc hai cột, hãy chỉnh nó trước rồi mới chỉnh trụ đơn. Mã cửa từ trái sang: con mắt tròn, ống trụ, con mắt tròn.",
+    "TargetShapes":  [
+                         "Sphere",
+                         "Cylinder",
+                         "Sphere"
+                     ],
+    "BlockedCells":  [
+
+                     ],
+    "Atms":  [
+                 {
+                     "Id":  "ATM_GREEN",
+                     "Color":  "Green",
+                     "Position":  {
+                                      "X":  1.5,
+                                      "Y":  0.0,
+                                      "Z":  3.5
+                                  },
+                     "RotationY":  90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  0,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+                                               1
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_RED",
+                     "Color":  "Red",
+                     "Position":  {
+                                      "X":  4.5,
+                                      "Y":  0.0,
+                                      "Z":  2.0
+                                  },
+                     "RotationY":  0.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  1,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_PURPLE",
+                     "Color":  "Purple",
+                     "Position":  {
+                                      "X":  7.5,
+                                      "Y":  0.0,
+                                      "Z":  3.5
+                                  },
+                     "RotationY":  -90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  2,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 }
+             ],
+    "Keycards":  [
+
+                 ],
+    "Lasers":  [
+
+               ],
+    "Drones":  [
+
+               ],
+    "LoreTitle":  "Ký ức móc vào nhau",
+    "LoreText":  "Dây điện bò kín trần nhà như rễ cây.\n“Xóa một ký ức thì ký ức bên cạnh cũng lung lay. Tôi nối các trụ theo đúng cách đó.” — K.",
+    "RadioIntro":  "Mạch điện ở đây nối chéo kỳ lắm — có trạm xoay một phát nhảy liền hai cột. Nhớ thử chỉnh trạm nối dây trước rồi hẵng chỉnh trạm đơn nhé."
 }

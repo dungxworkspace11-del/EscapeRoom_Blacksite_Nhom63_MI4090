@@ -135,6 +135,83 @@ namespace EscapeRoom.Core.Tests
             Assert.True(afterUnlock.EnteredUnlockedDoor);
         }
 
+        [Fact]
+        public void CheckSweptAabb_StartingInsideBox_ReturnsTrue()
+        {
+            CollisionDetector detector = new CollisionDetector();
+            AabbBounds box = new AabbBounds(new Vec3(5f, 1f, 5f), new Vec3(2f, 2f, 2f));
+
+            bool hit = detector.CheckSweptAabb(
+                startCenter: new Vec3(5f, 1f, 5f),
+                endCenter: new Vec3(12f, 1f, 5f),
+                movingSize: detector.PlayerBoundsSize,
+                staticBounds: box);
+
+            Assert.True(hit);
+        }
+
+        [Fact]
+        public void CheckSweptAabb_EndingInsideBox_ReturnsTrue()
+        {
+            CollisionDetector detector = new CollisionDetector();
+            AabbBounds box = new AabbBounds(new Vec3(5f, 1f, 5f), new Vec3(2f, 2f, 2f));
+
+            bool hit = detector.CheckSweptAabb(
+                startCenter: new Vec3(-2f, 1f, 5f),
+                endCenter: new Vec3(5f, 1f, 5f),
+                movingSize: detector.PlayerBoundsSize,
+                staticBounds: box);
+
+            Assert.True(hit);
+        }
+
+        [Fact]
+        public void CheckSweptAabb_TunnelingCompletelyThroughBox_ReturnsTrue()
+        {
+            CollisionDetector detector = new CollisionDetector();
+            AabbBounds box = new AabbBounds(new Vec3(5f, 1f, 5f), new Vec3(0.2f, 2f, 2f));
+
+            bool hit = detector.CheckSweptAabb(
+                startCenter: new Vec3(0f, 1f, 5f),
+                endCenter: new Vec3(10f, 1f, 5f),
+                movingSize: detector.PlayerBoundsSize,
+                staticBounds: box);
+
+            Assert.True(hit);
+        }
+
+        [Fact]
+        public void CheckSweptAabb_MissingOrStoppingBeforeBox_ReturnsFalse()
+        {
+            CollisionDetector detector = new CollisionDetector();
+            AabbBounds box = new AabbBounds(new Vec3(5f, 1f, 5f), new Vec3(1f, 2f, 1f));
+
+            // Dừng hẳn trước hộp (t_enter > 1)
+            bool stoppedBefore = detector.CheckSweptAabb(
+                startCenter: new Vec3(0f, 1f, 5f),
+                endCenter: new Vec3(3f, 1f, 5f),
+                movingSize: detector.PlayerBoundsSize,
+                staticBounds: box);
+
+            // Di chuyển song song lệch hẳn ngoài trục Z
+            bool parallelMiss = detector.CheckSweptAabb(
+                startCenter: new Vec3(0f, 1f, 9f),
+                endCenter: new Vec3(10f, 1f, 9f),
+                movingSize: detector.PlayerBoundsSize,
+                staticBounds: box);
+
+            // Bắt đầu sau hộp và đi xa thêm (t_exit < 0)
+            bool movingAwayAfter = detector.CheckSweptAabb(
+                startCenter: new Vec3(8f, 1f, 5f),
+                endCenter: new Vec3(12f, 1f, 5f),
+                movingSize: detector.PlayerBoundsSize,
+                staticBounds: box);
+
+            Assert.False(stoppedBefore);
+            Assert.False(parallelMiss);
+            Assert.False(movingAwayAfter);
+        }
+
         private static LevelDataDto CreateBaseLevelDto()
         {
             return new LevelDataDto

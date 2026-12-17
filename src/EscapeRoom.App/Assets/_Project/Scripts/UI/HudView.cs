@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using EscapeRoom.App.Audio;
+using EscapeRoom.App.Bridge;
 using EscapeRoom.App.Input;
+using EscapeRoom.App.Player;
 using EscapeRoom.Core.Enums;
 using EscapeRoom.Core.Interfaces;
 using TMPro;
@@ -14,8 +17,11 @@ using InputActionType = EscapeRoom.Core.Enums.InputActionType;
 namespace EscapeRoom.App.UI
 {
     /// <summary>
-    /// Lớp UI/HUD mỏng trong Scene_Gameplay, thực thi IHudObserver (Observer Pattern).
-    /// Hiển thị đồng hồ làm tròn giây, điểm, màn chơi, kho thẻ, gợi ý BFS và 4 bảng Pause/Settings/Victory/GameOver.
+    /// HUD BLACKSITE-09 phong cách Retro CRT (Ảnh 8) + Sổ Tay 2 Cột RPG Codex (Ảnh 9):
+    /// - Bỏ dải Actionbar dài dưới đáy, bỏ hoàn toàn UI điểm số & nền đặc UI.Outline.
+    /// - Giữ Mission Ledger Top-Left, CRT Clock Top-Center, 2 keycap gọn góc dưới phải.
+    /// - Pause, Settings, Victory, GameOver, LaserDeath dùng khung CRT 9-slice + UiPanelAnimator.
+    /// - Sổ tay [J] chia 2 cột: Danh mục phân khu bên trái + Trang giấy hồ sơ cổ bên phải.
     /// </summary>
     public class HudView : MonoBehaviour, IHudObserver
     {
@@ -25,9 +31,19 @@ namespace EscapeRoom.App.UI
         public event Action OnRestartClicked;
         public event Action OnNextLevelClicked;
         public event Action OnMainMenuClicked;
-        public event Action<string> OnSaveHighScoreClicked;
         public event Action OnToggleDroneAiClicked;
         public event Action OnToggleScoringClicked;
+        public event Action OnCloseJournalClicked;
+
+        [Header("Fonts")]
+        [SerializeField] private TMP_FontAsset _titleFont;
+        [SerializeField] private TMP_FontAsset _bodyFont;
+        [SerializeField] private TMP_FontAsset _monoFont;
+
+        [Header("Optional Child Modules")]
+        [SerializeField] private RadioCommsView _radioCommsView;
+        [SerializeField] private ToastView _toastView;
+        [SerializeField] private ClueInspectOverlay _clueInspectOverlay;
 
         private AudioManager _audioManager;
         private UnityInputAdapter _inputAdapter;
@@ -38,28 +54,72 @@ namespace EscapeRoom.App.UI
         private GameObject _settingsOverlay;
         private GameObject _victoryOverlay;
         private GameObject _gameOverOverlay;
+        private GameObject _laserDeathOverlay;
+        private GameObject _journalOverlay;
+
+        private UiPanelAnimator _pauseAnim;
+        private UiPanelAnimator _settingsAnim;
+        private UiPanelAnimator _victoryAnim;
+        private UiPanelAnimator _gameOverAnim;
+        private UiPanelAnimator _laserDeathAnim;
+        private UiPanelAnimator _journalAnim;
 
         private TMP_Text _levelTitleText;
         private TMP_Text _timerText;
-        private TMP_Text _scoreText;
+        private RectTransform _timerCapsuleRect;
+        private Image _keycardChipBg;
         private TMP_Text _inventoryText;
-        private TMP_Text _hintText;
-        private TMP_Text _controlsHintText;
+        private TMP_Text _objectiveText;
+        private TMP_Text _crosshairPromptText;
+        private Image _crosshairImage;
+        private GameObject _keycapBarRoot;
         private TMP_Text _pauseStatusText;
+        private GameObject _victoryEpilogueBox;
         private TMP_Text _victorySummaryText;
+        private TMP_Text _victoryEpilogueText;
         private TMP_Text _gameOverSummaryText;
-        private TMP_InputField _playerNameInput;
+        private TMP_Text _laserDeathReasonText;
         private Button _nextLevelButton;
-        private Button _saveHighScoreButton;
+        private bool _hasRadio = true;
+
+        // 2-Column RPG Codex Journal State
+        private readonly List<LevelLoreEntry> _journalEntries = new List<LevelLoreEntry>();
+        private readonly Dictionary<string, MenuButtonHoverFx> _journalTabFx = new Dictionary<string, MenuButtonHoverFx>(StringComparer.OrdinalIgnoreCase);
+        private Transform _journalListContainer;
+        private TMP_Text _journalSelectedHeader;
+        private TMP_Text _journalLoreBodyText;
+        private TMP_Text _journalClueCalloutText;
+        private string _selectedJournalLevelId = string.Empty;
+
+        private Action _laserRetryCallback;
+        private Action _laserMenuCallback;
 
         private TMP_Text _rebindStatusText;
         private TMP_Text _droneAiButtonLabel;
         private TMP_Text _scoringButtonLabel;
+        private bool _suppressVictoryOverlay;
+        private bool _isLaserDeathVisible;
+        private float _lastTimerPulseSec = -1f;
         private readonly Dictionary<InputActionType, TMP_Text> _keyButtonLabels = new Dictionary<InputActionType, TMP_Text>();
         private InputActionType? _listeningAction;
         private int _lastRebindFrame = -1;
 
         public bool IsListeningForKeyRebind => _listeningAction.HasValue || _lastRebindFrame == Time.frameCount;
+        public bool IsDeathOrGameOverVisible =>
+            (_laserDeathOverlay != null && _laserDeathOverlay.activeSelf) ||
+            (_gameOverOverlay != null && _gameOverOverlay.activeSelf);
+
+        public ClueInspectOverlay ClueInspectOverlay
+        {
+            get
+            {
+                EnsureClueInspectOverlay();
+                return _clueInspectOverlay;
+            }
+        }
+
+        public RadioCommsView RadioCommsView => _radioCommsView;
+        public ToastView ToastView => _toastView;
 
         private void Awake()
         {
@@ -74,25 +134,51 @@ namespace EscapeRoom.App.UI
             }
         }
 
-        /// <summary>
-        /// Liên kết AudioManager và UnityInputAdapter cho bảng Settings trong game.
-        /// </summary>
         public void BindServices(AudioManager audioManager, UnityInputAdapter inputAdapter)
         {
-            _audioManager = audioManager;
+            _audioManager = audioManager != null ? audioManager : AudioManager.Instance;
             _inputAdapter = inputAdapter;
             RefreshSettingsControls();
             RefreshControlsHint();
         }
 
-        /// <summary>
-        /// Hiển thị tên màn chơi hiện tại lên thanh HUD trên cùng.
-        /// </summary>
+        public void BindFeedbackModules(RadioCommsView radioComms, ToastView toastView)
+        {
+            if (radioComms != null)
+            {
+                _radioCommsView = radioComms;
+                _radioCommsView.SetFonts(_titleFont, _bodyFont, _monoFont);
+                if (_hudRoot != null)
+                {
+                    _radioCommsView.BuildIntoParent(_hudRoot.transform);
+                }
+            }
+
+            if (toastView != null)
+            {
+                _toastView = toastView;
+                if (_hudRoot != null)
+                {
+                    _toastView.BuildIntoParent(_hudRoot.transform);
+                }
+            }
+        }
+
+        public void SetRadioAcquired(bool hasRadio)
+        {
+            _hasRadio = hasRadio;
+            RefreshControlsHint();
+        }
+
         public void SetLevelHeader(string levelId, string levelName, bool hasNextLevel)
         {
+            _isLaserDeathVisible = false;
+            SetActiveSafe(_laserDeathOverlay, false);
+
             if (_levelTitleText != null)
             {
-                _levelTitleText.text = $"{levelId}: {levelName}";
+                string cleanName = string.IsNullOrWhiteSpace(levelName) ? string.Empty : levelName.ToUpperInvariant();
+                _levelTitleText.text = $"{levelId} // {cleanName}";
             }
 
             if (_nextLevelButton != null)
@@ -100,72 +186,221 @@ namespace EscapeRoom.App.UI
                 _nextLevelButton.gameObject.SetActive(hasNextLevel);
             }
 
-            if (_saveHighScoreButton != null)
+            SetCrosshairTarget(false, false, string.Empty);
+        }
+
+        public void SetObjectiveSummary(
+            int matchedSlots,
+            int totalSlots,
+            bool doorUnlocked,
+            int collectedKeycards,
+            int totalKeycards,
+            PlayerViewMode viewMode,
+            bool flashlightOn)
+        {
+            if (_objectiveText == null)
             {
-                _saveHighScoreButton.interactable = true;
-                TMP_Text lbl = _saveHighScoreButton.GetComponentInChildren<TMP_Text>();
-                if (lbl != null)
+                return;
+            }
+
+            StringBuilder sb = new StringBuilder();
+            if (!_hasRadio)
+            {
+                sb.AppendLine("• <color=#F2B84B>Tìm bộ đàm phát tín hiệu trên bàn</color>");
+            }
+
+            if (totalKeycards > 0)
+            {
+                string keyState = collectedKeycards >= totalKeycards
+                    ? "<color=#3EDC94>ĐỦ THẺ</color>"
+                    : $"{collectedKeycards}/{totalKeycards}";
+                sb.AppendLine($"• Thẻ an ninh: {keyState}");
+            }
+
+            if (doorUnlocked)
+            {
+                sb.AppendLine("• Cổng thoát hiểm: <color=#3EDC94>ĐÃ MỞ — BƯỚC QUA</color>");
+            }
+            else
+            {
+                sb.AppendLine($"• Khớp khóa mật mã: {matchedSlots}/{totalSlots}");
+            }
+
+            string viewLabel = viewMode == PlayerViewMode.FirstPerson ? "FPS" : "TPS";
+            string lightLabel = flashlightOn ? "Bật" : "Tắt";
+            sb.Append($"• Góc nhìn: {viewLabel} [V]  |  Đèn: {lightLabel} [F]");
+            _objectiveText.text = sb.ToString();
+        }
+
+        public void SetCrosshairTarget(bool inRange, bool isLocked, string promptMessage)
+        {
+            if (_crosshairImage != null)
+            {
+                RectTransform rect = _crosshairImage.rectTransform;
+                if (!inRange)
                 {
-                    lbl.text = "Luu diem vao Bang Xep Hang";
+                    _crosshairImage.color = new Color(1f, 1f, 1f, 0.72f);
+                    rect.sizeDelta = new Vector2(5f, 5f);
+                }
+                else if (isLocked)
+                {
+                    _crosshairImage.color = UiElementFactory.AmberAccentColor;
+                    rect.sizeDelta = new Vector2(10f, 10f);
+                }
+                else
+                {
+                    _crosshairImage.color = UiElementFactory.PhosphorAmberColor;
+                    rect.sizeDelta = new Vector2(10f, 10f);
                 }
             }
 
-            if (_hintText != null)
+            if (_crosshairPromptText != null)
             {
-                _hintText.text = "Tim cac may ATM de xoay hinh mo cua.";
+                string localized = LockTextLocalizer.Localize(promptMessage);
+                bool show = inRange && !string.IsNullOrWhiteSpace(localized);
+                _crosshairPromptText.gameObject.SetActive(show);
+                _crosshairPromptText.text = show ? localized : string.Empty;
+                _crosshairPromptText.color = isLocked
+                    ? UiElementFactory.AmberAccentColor
+                    : UiElementFactory.PhosphorAmberColor;
             }
         }
 
-        /// <summary>
-        /// Cập nhật nhãn hiển thị 2 Strategy của TV1 trên màn hình Pause.
-        /// </summary>
+        public void SetCampaignScoreOffset(int offset)
+        {
+            // Giữ tương thích chữ ký công khai (UI không hiển thị điểm số).
+        }
+
+        public void SetSuppressVictoryOverlay(bool suppress)
+        {
+            _suppressVictoryOverlay = suppress;
+        }
+
+        public void ShowLaserDeathOverlay(string reason, Action onRetry, Action onMainMenu)
+        {
+            _isLaserDeathVisible = true;
+            _laserRetryCallback = onRetry;
+            _laserMenuCallback = onMainMenu;
+
+            if (_laserDeathReasonText != null)
+            {
+                _laserDeathReasonText.text = string.IsNullOrWhiteSpace(reason)
+                    ? "Bạn đã chạm phải hàng rào tia Laser đang kích hoạt!"
+                    : reason;
+            }
+
+            SetActiveSafe(_hudRoot, false);
+            SetActiveSafe(_pauseOverlay, false);
+            SetActiveSafe(_settingsOverlay, false);
+            SetActiveSafe(_journalOverlay, false);
+            SetActiveSafe(_victoryOverlay, false);
+            SetActiveSafe(_gameOverOverlay, false);
+            SetActiveSafe(_laserDeathOverlay, true);
+            if (_laserDeathAnim != null) _laserDeathAnim.PlayShow();
+        }
+
+        public void SetJournalEntries(IReadOnlyList<LevelLoreEntry> entries)
+        {
+            _journalEntries.Clear();
+            if (entries != null)
+            {
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    if (entries[i] != null)
+                    {
+                        _journalEntries.Add(entries[i]);
+                    }
+                }
+            }
+
+            RebuildJournalSidebar();
+            if (_journalEntries.Count > 0)
+            {
+                SelectJournalEntry(_journalEntries[_journalEntries.Count - 1].LevelId);
+            }
+            else
+            {
+                if (_journalSelectedHeader != null) _journalSelectedHeader.text = "CHƯA MỞ KHÓA HỒ SƠ";
+                if (_journalLoreBodyText != null) _journalLoreBodyText.text = "Hãy khám phá các bảng ghi chú trong phân khu để lưu lại nhật ký.";
+                if (_journalClueCalloutText != null) _journalClueCalloutText.text = "Chưa có manh mối giải mã.";
+            }
+        }
+
+        public void SetJournalOpen(bool isOpen)
+        {
+            SetActiveSafe(_journalOverlay, isOpen);
+            if (isOpen && _journalAnim != null)
+            {
+                _journalAnim.PlayShow();
+            }
+
+            if (_hudRoot != null)
+            {
+                bool inspectOpen = _clueInspectOverlay != null && _clueInspectOverlay.IsOpen;
+                SetActiveSafe(_hudRoot, !isOpen && !inspectOpen && !_isLaserDeathVisible);
+            }
+        }
+
+        public void SetInspectModalActive(bool isOpen)
+        {
+            if (_hudRoot != null)
+            {
+                bool journalOpen = _journalOverlay != null && _journalOverlay.activeSelf;
+                SetActiveSafe(_hudRoot, !isOpen && !journalOpen && !_isLaserDeathVisible);
+            }
+        }
+
         public void SetStrategyLabels(string droneMode, string scoringName)
         {
             if (_droneAiButtonLabel != null)
             {
-                _droneAiButtonLabel.text = $"Drone AI: {droneMode}";
+                _droneAiButtonLabel.text = $"DRONE AI: {droneMode}".ToUpperInvariant();
             }
 
             if (_scoringButtonLabel != null)
             {
                 string shortName = string.Equals(scoringName, "TimeBonusScoringStrategy", StringComparison.Ordinal)
-                    ? "TimeBonus (1.5x)"
-                    : "Standard (1.0x)";
-                _scoringButtonLabel.text = $"Tinh diem: {shortName}";
+                    ? "TimeBonus"
+                    : "Standard";
+                _scoringButtonLabel.text = $"CHẾ ĐỘ LUẬT: {shortName}".ToUpperInvariant();
             }
         }
 
-        /// <summary>
-        /// Hiển thị thông báo trạng thái ngắn gọn (ví dụ đã lưu/tải JSON thành công hoặc lỗi).
-        /// </summary>
         public void ShowPauseStatus(string message)
         {
             if (_pauseStatusText != null)
             {
-                _pauseStatusText.text = message ?? string.Empty;
+                _pauseStatusText.text = LockTextLocalizer.Localize(message ?? string.Empty);
             }
         }
 
-        /// <summary>
-        /// Hiển thị thống kê cuối màn khi chiến thắng.
-        /// </summary>
-        public void SetVictorySummary(int finalScore, float remainingSeconds, int stepsTaken)
+        public void SetVictorySummary(int finalScore, float remainingSeconds, int stepsTaken, string epilogue = "")
         {
             if (_victorySummaryText != null)
             {
                 int roundedSec = Mathf.Max(0, Mathf.CeilToInt(remainingSeconds));
-                _victorySummaryText.text = $"Diem tong: {finalScore}  |  Thoi gian du: {roundedSec}s  |  So buoc: {stepsTaken}";
+                _victorySummaryText.text = $"Thời gian còn lại: {roundedSec}s  |  Số bước giải mã: {stepsTaken}";
+            }
+
+            if (_victoryEpilogueText != null)
+            {
+                bool hasEpilogue = !string.IsNullOrWhiteSpace(epilogue);
+                if (_victoryEpilogueBox != null)
+                {
+                    _victoryEpilogueBox.SetActive(hasEpilogue);
+                }
+                _victoryEpilogueText.gameObject.SetActive(hasEpilogue);
+                _victoryEpilogueText.text = hasEpilogue ? epilogue : string.Empty;
             }
         }
 
-        /// <summary>
-        /// Hiển thị lý do thua cuộc trên bảng Game Over.
-        /// </summary>
         public void SetGameOverSummary(string reason, int currentScore)
         {
             if (_gameOverSummaryText != null)
             {
-                _gameOverSummaryText.text = $"{reason}\nDiem hien tai: {currentScore}";
+                _gameOverSummaryText.text = string.IsNullOrWhiteSpace(reason)
+                    ? "Hết thời gian! Giao thức phong tỏa đã đóng kín phân khu."
+                    : reason;
             }
         }
 
@@ -177,24 +412,39 @@ namespace EscapeRoom.App.UI
             }
 
             int rounded = Mathf.Max(0, Mathf.CeilToInt(remainingSeconds));
-            _timerText.text = $"{rounded}s";
-            _timerText.color = rounded <= 15 ? new Color(1f, 0.35f, 0.35f, 1f) : Color.white;
+            int mins = rounded / 60;
+            int secs = rounded % 60;
+            _timerText.text = mins > 0 ? $"{mins:00}:{secs:00}" : $"{secs:00}s";
+
+            if (rounded <= 15)
+            {
+                _timerText.color = new Color(1f, 0.34f, 0.32f, 1f);
+                if (_timerCapsuleRect != null && !Mathf.Approximately(_lastTimerPulseSec, rounded))
+                {
+                    _lastTimerPulseSec = rounded;
+                    LeanTween.cancel(_timerCapsuleRect);
+                    _timerCapsuleRect.localScale = Vector3.one * 1.09f;
+                    LeanTween.scale(_timerCapsuleRect, Vector3.one, 0.28f).setEaseOutCubic().setIgnoreTimeScale(true);
+                }
+            }
+            else if (rounded <= 30)
+            {
+                _timerText.color = UiElementFactory.AmberAccentColor;
+            }
+            else
+            {
+                _timerText.color = UiElementFactory.PhosphorAmberColor;
+            }
         }
 
         public void OnScoreChanged(int newScore)
         {
-            if (_scoreText != null)
-            {
-                _scoreText.text = $"DIEM: {newScore}";
-            }
+            // Bỏ hiển thị điểm số khỏi HUD theo thiết kế BLACKSITE-09.
         }
 
         public void OnShapeChanged(int slotIndex, ShapeType newShape)
         {
-            if (_hintText != null)
-            {
-                _hintText.text = $"Cot {slotIndex + 1} -> {newShape}";
-            }
+            // Phản hồi tự nhiên do CompanionDirector & Toast xử lý; không in dòng actionbar thô.
         }
 
         public void OnInventoryChanged(IReadOnlyList<string> keycardIds)
@@ -206,47 +456,73 @@ namespace EscapeRoom.App.UI
 
             if (keycardIds == null || keycardIds.Count == 0)
             {
-                _inventoryText.text = "THE TU: (Chua co)";
+                _inventoryText.text = "THẺ TỪ: CHƯA CÓ";
+                _inventoryText.color = UiElementFactory.MutedSlateColor;
+                if (_keycardChipBg != null) _keycardChipBg.color = Color.white;
                 return;
             }
 
-            _inventoryText.text = "THE TU: " + string.Join(", ", keycardIds);
+            _inventoryText.text = $"THẺ: {string.Join(", ", keycardIds)}";
+            _inventoryText.color = UiElementFactory.EmeraldPhosphorColor;
+            if (_keycardChipBg != null) _keycardChipBg.color = new Color(0.8f, 1.1f, 0.9f, 1f);
         }
 
         public void OnAtmProximityChanged(string atmId, bool isInRange, string promptMessage)
         {
-            if (_hintText != null && isInRange && !string.IsNullOrWhiteSpace(promptMessage))
-            {
-                _hintText.text = promptMessage;
-            }
+            // Crosshair ở tâm màn hình phụ trách nhắc phím [E]; không dùng actionbar dài.
         }
 
         public void OnHintProvided(string hintMessage)
         {
-            if (_hintText != null)
-            {
-                _hintText.text = $"[GOI Y BFS] {hintMessage}";
-            }
+            // CompanionDirector tiếp nhận gợi ý BFS và diễn đạt thành lời thoại tự nhiên trong Chatbot.
         }
 
         public void OnDoorUnlocked()
         {
-            if (_hintText != null)
-            {
-                _hintText.text = "CUA THOAT HIEM DA MO! Hay di ra ngoai de chien thang!";
-            }
+            // CompanionDirector & Toast thông báo mở cổng thoát hiểm.
         }
 
         public void OnGameStateChanged(GameStateType newState)
         {
             _listeningAction = null;
-            SetActiveSafe(_hudRoot, newState == GameStateType.Playing);
-            SetActiveSafe(_pauseOverlay, newState == GameStateType.Paused);
-            SetActiveSafe(_settingsOverlay, false);
-            SetActiveSafe(_victoryOverlay, newState == GameStateType.Victory);
-            SetActiveSafe(_gameOverOverlay, newState == GameStateType.GameOver);
+            GameStateType effectiveState = (newState == GameStateType.Victory && _suppressVictoryOverlay)
+                ? GameStateType.Playing
+                : newState;
 
-            if (newState == GameStateType.Paused)
+            if (effectiveState == GameStateType.Playing)
+            {
+                _isLaserDeathVisible = false;
+            }
+
+            if (_isLaserDeathVisible && effectiveState == GameStateType.Paused)
+            {
+                SetActiveSafe(_hudRoot, false);
+                SetActiveSafe(_pauseOverlay, false);
+                SetActiveSafe(_laserDeathOverlay, true);
+                return;
+            }
+
+            bool inspectOpen = _clueInspectOverlay != null && _clueInspectOverlay.IsOpen;
+            SetActiveSafe(_hudRoot, effectiveState == GameStateType.Playing && !inspectOpen && !_isLaserDeathVisible);
+
+            bool showPause = effectiveState == GameStateType.Paused && !_isLaserDeathVisible;
+            SetActiveSafe(_pauseOverlay, showPause);
+            if (showPause && _pauseAnim != null) _pauseAnim.PlayShow();
+
+            SetActiveSafe(_settingsOverlay, false);
+            SetActiveSafe(_journalOverlay, false);
+
+            bool showVictory = effectiveState == GameStateType.Victory;
+            SetActiveSafe(_victoryOverlay, showVictory);
+            if (showVictory && _victoryAnim != null) _victoryAnim.PlayShow();
+
+            bool showGameOver = effectiveState == GameStateType.GameOver;
+            SetActiveSafe(_gameOverOverlay, showGameOver);
+            if (showGameOver && _gameOverAnim != null) _gameOverAnim.PlayShow();
+
+            SetActiveSafe(_laserDeathOverlay, _isLaserDeathVisible);
+
+            if (showPause)
             {
                 ShowPauseStatus(string.Empty);
             }
@@ -254,16 +530,57 @@ namespace EscapeRoom.App.UI
 
         private void BuildUiHierarchy()
         {
+            if (_hudCanvas != null)
+            {
+                return;
+            }
+
             _hudCanvas = UiElementFactory.CreateOverlayCanvas("Gameplay_HUD_Canvas", sortingOrder: 20);
             _hudCanvas.transform.SetParent(transform, false);
 
             BuildActiveHud(_hudCanvas.transform);
             BuildPauseOverlay(_hudCanvas.transform);
             BuildSettingsOverlay(_hudCanvas.transform);
+            BuildJournalOverlay(_hudCanvas.transform);
             BuildVictoryOverlay(_hudCanvas.transform);
             BuildGameOverOverlay(_hudCanvas.transform);
+            BuildLaserDeathOverlay(_hudCanvas.transform);
+
+            EnsureClueInspectOverlay();
+
+            if (_radioCommsView != null)
+            {
+                _radioCommsView.SetFonts(_titleFont, _bodyFont, _monoFont);
+                _radioCommsView.BuildIntoParent(_hudRoot.transform);
+            }
+
+            if (_toastView != null)
+            {
+                _toastView.BuildIntoParent(_hudRoot.transform);
+            }
 
             OnGameStateChanged(GameStateType.Playing);
+        }
+
+        private void EnsureClueInspectOverlay()
+        {
+            if (_hudCanvas == null)
+            {
+                BuildUiHierarchy();
+                return;
+            }
+
+            if (_clueInspectOverlay == null)
+            {
+                _clueInspectOverlay = GetComponentInChildren<ClueInspectOverlay>(includeInactive: true);
+                if (_clueInspectOverlay == null)
+                {
+                    _clueInspectOverlay = gameObject.AddComponent<ClueInspectOverlay>();
+                }
+            }
+
+            _clueInspectOverlay.SetFonts(_titleFont, _bodyFont);
+            _clueInspectOverlay.BuildIntoParent(_hudCanvas.transform);
         }
 
         private void BuildActiveHud(Transform parent)
@@ -276,137 +593,516 @@ namespace EscapeRoom.App.UI
             rootRect.offsetMin = Vector2.zero;
             rootRect.offsetMax = Vector2.zero;
 
-            GameObject topBar = UiElementFactory.CreatePanel(
-                _hudRoot.transform,
-                "TopBar",
-                new Color(0.06f, 0.08f, 0.12f, 0.78f),
-                new Vector2(0f, 1f),
-                new Vector2(1f, 1f),
-                new Vector2(20f, -92f),
-                new Vector2(-20f, -16f));
+            // 1. Top-Left Mission Cyber Card
+            GameObject missionCard = UiElementFactory.CreateGlassCard(_hudRoot.transform, "MissionCrtCard", 410f, 166f, UiElementFactory.CyanAccentColor);
+            RectTransform missionRect = missionCard.GetComponent<RectTransform>();
+            missionRect.anchorMin = new Vector2(0f, 1f);
+            missionRect.anchorMax = new Vector2(0f, 1f);
+            missionRect.pivot = new Vector2(0f, 1f);
+            missionRect.anchoredPosition = new Vector2(20f, -18f);
+            UiElementFactory.AddVerticalLayout(missionCard, 6f, 14);
 
-            HorizontalLayoutGroup topLayout = topBar.AddComponent<HorizontalLayoutGroup>();
-            topLayout.padding = new RectOffset(24, 24, 10, 10);
-            topLayout.spacing = 24f;
-            topLayout.childAlignment = TextAnchor.MiddleCenter;
-            topLayout.childControlWidth = true;
-            topLayout.childForceExpandWidth = true;
+            _levelTitleText = UiElementFactory.CreateText(missionCard.transform, "LevelTitle", "LV01 // PHÂN KHU A1", 17f, TextAlignmentOptions.MidlineLeft, UiElementFactory.CyanAccentColor, 24f, _titleFont);
+            _levelTitleText.fontStyle = FontStyles.Bold;
+            _levelTitleText.textWrappingMode = TextWrappingModes.NoWrap;
+            _levelTitleText.overflowMode = TextOverflowModes.Ellipsis;
 
-            _levelTitleText = UiElementFactory.CreateText(topBar.transform, "LevelTitle", "LV01", 26f, TextAlignmentOptions.MidlineLeft, new Color(0.55f, 0.88f, 1f, 1f), 50f);
-            _timerText = UiElementFactory.CreateText(topBar.transform, "TimerText", "90s", 42f, TextAlignmentOptions.Center, Color.white, 56f);
-            _scoreText = UiElementFactory.CreateText(topBar.transform, "ScoreText", "DIEM: 0", 26f, TextAlignmentOptions.MidlineRight, new Color(1f, 0.88f, 0.4f, 1f), 50f);
+            GameObject chipObj = UiElementFactory.CreateCrtInsetBox(missionCard.transform, "KeycardChip", 28f);
+            _keycardChipBg = chipObj.GetComponent<Image>();
 
-            GameObject invBox = UiElementFactory.CreatePanel(
-                _hudRoot.transform,
-                "InventoryBox",
-                new Color(0.06f, 0.08f, 0.12f, 0.72f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(20f, -152f),
-                new Vector2(460f, -104f));
+            _inventoryText = UiElementFactory.CreateText(chipObj.transform, "InventoryText", "THẺ TỪ: CHƯA CÓ", 13f, TextAlignmentOptions.MidlineLeft, UiElementFactory.MutedSlateColor, 22f, _monoFont);
+            _inventoryText.fontStyle = FontStyles.Bold;
+            StretchWithPadding(_inventoryText.rectTransform, 10f, 2f);
 
-            _inventoryText = UiElementFactory.CreateText(invBox.transform, "InventoryText", "THE TU: (Chua co)", 21f, TextAlignmentOptions.MidlineLeft, new Color(1f, 0.86f, 0.42f, 1f), 40f);
-            StretchWithPadding(_inventoryText.rectTransform, 14f, 4f);
+            _objectiveText = UiElementFactory.CreateText(missionCard.transform, "ObjectiveText", "• Khớp khóa mật mã: 0/3", 15f, TextAlignmentOptions.TopLeft, UiElementFactory.BoneCreamColor, 78f, _bodyFont);
 
-            GameObject crosshair = UiElementFactory.CreateCenteredCard(_hudRoot.transform, "Crosshair", new Color(1f, 1f, 1f, 0.85f), 8f, 8f);
-            crosshair.name = "Crosshair";
+            // 2. Top-Center Retro CRT Timer
+            GameObject timerCapsule = UiElementFactory.CreateGlassCard(_hudRoot.transform, "TimerCrtCapsule", 168f, 58f, UiElementFactory.AmberAccentColor);
+            _timerCapsuleRect = timerCapsule.GetComponent<RectTransform>();
+            _timerCapsuleRect.anchorMin = new Vector2(0.5f, 1f);
+            _timerCapsuleRect.anchorMax = new Vector2(0.5f, 1f);
+            _timerCapsuleRect.pivot = new Vector2(0.5f, 1f);
+            _timerCapsuleRect.anchoredPosition = new Vector2(0f, -18f);
 
-            GameObject bottomBar = UiElementFactory.CreatePanel(
-                _hudRoot.transform,
-                "BottomHintBar",
-                new Color(0.06f, 0.08f, 0.12f, 0.78f),
-                new Vector2(0.15f, 0f),
-                new Vector2(0.85f, 0f),
-                new Vector2(0f, 18f),
-                new Vector2(0f, 114f));
+            _timerText = UiElementFactory.CreateText(timerCapsule.transform, "TimerText", "02:00", 30f, TextAlignmentOptions.Center, UiElementFactory.PhosphorAmberColor, 46f, _monoFont);
+            _timerText.fontStyle = FontStyles.Bold;
+            StretchWithPadding(_timerText.rectTransform, 8f, 4f);
 
-            UiElementFactory.AddVerticalLayout(bottomBar, 4f, 10);
-            _hintText = UiElementFactory.CreateText(bottomBar.transform, "HintText", "Tim cac may ATM de xoay hinh mo cua.", 22f, TextAlignmentOptions.Center, new Color(0.6f, 1f, 0.72f, 1f), 40f);
-            _controlsHintText = UiElementFactory.CreateText(bottomBar.transform, "ControlsHint", "[E] Tuong tac  |  [H] Goi y BFS  |  [Esc] Tam dung", 18f, TextAlignmentOptions.Center, new Color(0.82f, 0.86f, 0.92f, 1f), 28f);
+            // 3. Center Crosshair + Context Prompt
+            GameObject crosshair = UiElementFactory.CreateCenteredCard(_hudRoot.transform, "Crosshair", new Color(1f, 1f, 1f, 0.72f), 5f, 5f);
+            _crosshairImage = crosshair.GetComponent<Image>();
+            _crosshairImage.raycastTarget = false;
+
+            GameObject promptObj = new GameObject("CrosshairPrompt");
+            promptObj.transform.SetParent(_hudRoot.transform, false);
+            RectTransform promptRect = promptObj.AddComponent<RectTransform>();
+            promptRect.anchorMin = new Vector2(0.5f, 0.5f);
+            promptRect.anchorMax = new Vector2(0.5f, 0.5f);
+            promptRect.sizeDelta = new Vector2(560f, 34f);
+            promptRect.anchoredPosition = new Vector2(0f, -32f);
+
+            TextMeshProUGUI promptTmp = promptObj.AddComponent<TextMeshProUGUI>();
+            promptTmp.text = string.Empty;
+            promptTmp.fontSize = 18f;
+            promptTmp.fontStyle = FontStyles.Bold;
+            promptTmp.alignment = TextAlignmentOptions.Center;
+            promptTmp.color = UiElementFactory.PhosphorAmberColor;
+            promptTmp.raycastTarget = false;
+            if (_bodyFont != null) promptTmp.font = _bodyFont;
+            _crosshairPromptText = promptTmp;
+            promptObj.SetActive(false);
+
+            // 4. Compact Bottom-Right Shortcuts Only (No clumsy bottom actionbar!)
+            _keycapBarRoot = UiElementFactory.CreateCrtInsetBox(_hudRoot.transform, "CompactShortcutCorner");
+            RectTransform cornerRt = _keycapBarRoot.GetComponent<RectTransform>();
+            cornerRt.anchorMin = new Vector2(1f, 0f);
+            cornerRt.anchorMax = new Vector2(1f, 0f);
+            cornerRt.pivot = new Vector2(1f, 0f);
+            cornerRt.anchoredPosition = new Vector2(-20f, 18f);
+            cornerRt.sizeDelta = new Vector2(360f, 38f);
+
+            HorizontalLayoutGroup cornerH = _keycapBarRoot.AddComponent<HorizontalLayoutGroup>();
+            cornerH.spacing = 8f;
+            cornerH.padding = new RectOffset(10, 10, 4, 4);
+            cornerH.childAlignment = TextAnchor.MiddleCenter;
+            cornerH.childControlWidth = true;
+            cornerH.childControlHeight = true;
+            cornerH.childForceExpandWidth = false;
+
+            RebuildKeycapBar("E", "H", "Esc");
+        }
+
+        private void RebuildKeycapBar(string interactKey, string hintKey, string pauseKey)
+        {
+            if (_keycapBarRoot == null)
+            {
+                return;
+            }
+
+            for (int i = _keycapBarRoot.transform.childCount - 1; i >= 0; i--)
+            {
+                Destroy(_keycapBarRoot.transform.GetChild(i).gameObject);
+            }
+
+            if (_hasRadio)
+            {
+                UiElementFactory.CreateKeycapBadge(_keycapBarRoot.transform, hintKey, "Hỏi K.A.I", _monoFont, _bodyFont);
+            }
+            else
+            {
+                UiElementFactory.CreateKeycapBadge(_keycapBarRoot.transform, interactKey, "Nhặt bộ đàm", _monoFont, _bodyFont);
+            }
+            UiElementFactory.CreateKeycapBadge(_keycapBarRoot.transform, "J", "Sổ tay", _monoFont, _bodyFont);
+            UiElementFactory.CreateKeycapBadge(_keycapBarRoot.transform, pauseKey, "Menu", _monoFont, _bodyFont);
         }
 
         private void BuildPauseOverlay(Transform parent)
         {
             _pauseOverlay = CreateBackdrop(parent, "PauseOverlay");
-            GameObject card = UiElementFactory.CreateCenteredCard(_pauseOverlay.transform, "PauseCard", new Color(0.1f, 0.13f, 0.19f, 0.96f), 560f, 680f);
-            UiElementFactory.AddVerticalLayout(card, 11f, 24);
+            (GameObject card, Transform body, UiPanelAnimator anim) = UiElementFactory.CreateCrtWindow(
+                _pauseOverlay.transform,
+                "PauseCard",
+                "TẠM DỪNG // SYSTEM LEDGER",
+                560f,
+                630f,
+                () => { PlayClick(); OnResumeClicked?.Invoke(); },
+                _titleFont);
+            _pauseAnim = anim;
+            UiElementFactory.AddVerticalLayout(body.gameObject, 10f, 6);
 
-            UiElementFactory.CreateText(card.transform, "Title", "TAM DUNG & LUU GAME", 30f, TextAlignmentOptions.Center, Color.white, 44f);
-            UiElementFactory.CreateButton(card.transform, "BtnResume", "Tiep tuc choi (Resume)", new Color(0.18f, 0.62f, 0.36f, 1f), () => OnResumeClicked?.Invoke(), height: 48f, fontSize: 21f);
-            UiElementFactory.CreateButton(card.transform, "BtnSave", "Luu tien trinh (Save JSON)", new Color(0.18f, 0.48f, 0.76f, 1f), () => OnSaveClicked?.Invoke(), height: 48f, fontSize: 21f);
-            UiElementFactory.CreateButton(card.transform, "BtnLoad", "Tai tien trinh (Load JSON)", new Color(0.22f, 0.42f, 0.65f, 1f), () => OnLoadClicked?.Invoke(), height: 48f, fontSize: 21f);
+            UiElementFactory.CreateRpgButton(body, "BtnResume", "TIẾP TỤC CHƠI", () => { PlayClick(); OnResumeClicked?.Invoke(); }, _titleFont, height: 48f, fontSize: 19f);
+            UiElementFactory.CreateRpgButton(body, "BtnSave", "LƯU TIẾN TRÌNH (JSON)", () => { PlayClick(); OnSaveClicked?.Invoke(); }, _bodyFont, height: 46f, fontSize: 18f);
+            UiElementFactory.CreateRpgButton(body, "BtnLoad", "TẢI BẢN LƯU GẦN NHẤT", () => { PlayClick(); OnLoadClicked?.Invoke(); }, _bodyFont, height: 46f, fontSize: 18f);
 
-            Button droneBtn = UiElementFactory.CreateButton(card.transform, "BtnToggleDroneAi", "Drone AI: Easy", new Color(0.32f, 0.46f, 0.62f, 1f), () => OnToggleDroneAiClicked?.Invoke(), height: 46f, fontSize: 20f);
-            _droneAiButtonLabel = droneBtn.GetComponentInChildren<TMP_Text>();
+            Button droneBtn = UiElementFactory.CreateRpgButton(body, "BtnToggleDroneAi", "DRONE AI: EASY", () => { PlayClick(); OnToggleDroneAiClicked?.Invoke(); }, _monoFont, height: 44f, fontSize: 17f);
+            Transform droneLblTf = droneBtn.transform.Find("Label");
+            _droneAiButtonLabel = droneLblTf != null ? droneLblTf.GetComponent<TMP_Text>() : null;
 
-            Button scoreBtn = UiElementFactory.CreateButton(card.transform, "BtnToggleScoring", "Tinh diem: Standard (1.0x)", new Color(0.32f, 0.46f, 0.62f, 1f), () => OnToggleScoringClicked?.Invoke(), height: 46f, fontSize: 20f);
-            _scoringButtonLabel = scoreBtn.GetComponentInChildren<TMP_Text>();
+            Button scoreBtn = UiElementFactory.CreateRpgButton(body, "BtnToggleScoring", "CHẾ ĐỘ LUẬT: STANDARD", () => { PlayClick(); OnToggleScoringClicked?.Invoke(); }, _monoFont, height: 44f, fontSize: 17f);
+            Transform scoreLblTf = scoreBtn.transform.Find("Label");
+            _scoringButtonLabel = scoreLblTf != null ? scoreLblTf.GetComponent<TMP_Text>() : null;
 
-            UiElementFactory.CreateButton(card.transform, "BtnSettings", "Cai dat am thanh & phim", new Color(0.45f, 0.36f, 0.68f, 1f), OpenSettingsFromPause, height: 48f, fontSize: 21f);
-            UiElementFactory.CreateButton(card.transform, "BtnRestart", "Choi lai man nay", new Color(0.75f, 0.52f, 0.18f, 1f), () => OnRestartClicked?.Invoke(), height: 48f, fontSize: 21f);
-            UiElementFactory.CreateButton(card.transform, "BtnMainMenu", "Ve Main Menu", new Color(0.68f, 0.24f, 0.24f, 1f), () => OnMainMenuClicked?.Invoke(), height: 48f, fontSize: 21f);
-            _pauseStatusText = UiElementFactory.CreateText(card.transform, "StatusText", string.Empty, 19f, TextAlignmentOptions.Center, new Color(0.55f, 1f, 0.7f, 1f), 32f);
+            UiElementFactory.CreateRpgButton(body, "BtnSettings", "CẤU HÌNH ÂM THANH & PHÍM", OpenSettingsFromPause, _bodyFont, height: 46f, fontSize: 18f);
+            UiElementFactory.CreateRpgButton(body, "BtnRestart", "CHƠI LẠI PHÂN KHU NÀY", () => { PlayClick(); OnRestartClicked?.Invoke(); }, _bodyFont, height: 46f, fontSize: 18f);
+            UiElementFactory.CreateRpgButton(body, "BtnMainMenu", "VỀ MENU CHÍNH", () => { PlayClick(); OnMainMenuClicked?.Invoke(); }, _bodyFont, height: 46f, fontSize: 18f);
+            _pauseStatusText = UiElementFactory.CreateText(body, "StatusText", string.Empty, 16f, TextAlignmentOptions.Center, UiElementFactory.EmeraldPhosphorColor, 28f, _bodyFont);
         }
 
         private void BuildSettingsOverlay(Transform parent)
         {
             _settingsOverlay = CreateBackdrop(parent, "SettingsOverlay");
-            GameObject card = UiElementFactory.CreateCenteredCard(_settingsOverlay.transform, "SettingsCard", new Color(0.1f, 0.13f, 0.19f, 0.97f), 640f, 660f);
-            UiElementFactory.AddVerticalLayout(card, 14f, 28);
+            (GameObject card, Transform body, UiPanelAnimator anim) = UiElementFactory.CreateCrtWindow(
+                _settingsOverlay.transform,
+                "SettingsCard",
+                "CẤU HÌNH ÂM THANH & PHÍM",
+                680f,
+                600f,
+                CloseSettingsToPause,
+                _titleFont);
+            _settingsAnim = anim;
+            UiElementFactory.AddVerticalLayout(body.gameObject, 10f, 4);
 
-            UiElementFactory.CreateText(card.transform, "Title", "CAI DAT AM THANH & PHIM BAM", 30f, TextAlignmentOptions.Center, Color.white, 46f);
-            UiElementFactory.CreateLabeledSlider(card.transform, "BgmSlider", "Am luong Nhac nen", 0.5f, OnBgmSliderChanged);
-            UiElementFactory.CreateLabeledSlider(card.transform, "SfxSlider", "Am luong Hieu ung", 0.8f, OnSfxSliderChanged);
-            UiElementFactory.CreateLabeledToggle(card.transform, "MuteToggle", "Tat tieng (Mute)", false, OnMuteToggled);
+            GameObject audioBox = UiElementFactory.CreateCrtInsetBox(body, "PauseAudioInset", 178f);
+            UiElementFactory.AddVerticalLayout(audioBox, 8f, 14);
+            UiElementFactory.CreateLabeledSlider(audioBox.transform, "BgmSlider", "Âm lượng Nhạc nền", 0.5f, OnBgmSliderChanged, _bodyFont);
+            UiElementFactory.CreateLabeledSlider(audioBox.transform, "SfxSlider", "Âm lượng Hiệu ứng", 0.8f, OnSfxSliderChanged, _bodyFont);
+            UiElementFactory.CreateLabeledToggle(audioBox.transform, "MuteToggle", "Tắt tiếng (Mute)", false, OnMuteToggled, _bodyFont);
 
-            AddKeybindRow(card.transform, InputActionType.Interact, "Phim Tuong tac ATM");
-            AddKeybindRow(card.transform, InputActionType.Hint, "Phim Goi y BFS");
-            AddKeybindRow(card.transform, InputActionType.Pause, "Phim Tam dung");
+            GameObject keysBox = UiElementFactory.CreateCrtInsetBox(body, "PauseKeysInset", 220f);
+            UiElementFactory.AddVerticalLayout(keysBox, 8f, 14);
+            AddKeybindRow(keysBox.transform, InputActionType.Interact, "Tương tác Khóa / Hồ sơ");
+            AddKeybindRow(keysBox.transform, InputActionType.Hint, "Hỏi gợi ý Trợ lý K.A.I");
+            AddKeybindRow(keysBox.transform, InputActionType.Pause, "Mở bảng Tạm dừng");
+            _rebindStatusText = UiElementFactory.CreateText(keysBox.transform, "RebindStatus", "Bấm vào ô phím để đổi phím mới.", 15f, TextAlignmentOptions.Center, UiElementFactory.PhosphorAmberColor, 26f, _bodyFont);
 
-            _rebindStatusText = UiElementFactory.CreateText(card.transform, "RebindStatus", "Bam vao nut phim de doi phim moi.", 19f, TextAlignmentOptions.Center, new Color(0.75f, 0.88f, 1f, 1f), 32f);
-            UiElementFactory.CreateButton(card.transform, "BtnResetKeys", "Khoi phuc phim mac dinh (E / H / Esc)", new Color(0.55f, 0.42f, 0.2f, 1f), ResetKeyBindings, height: 48f, fontSize: 20f);
-            UiElementFactory.CreateButton(card.transform, "BtnBackPause", "Quay lai", new Color(0.24f, 0.54f, 0.36f, 1f), CloseSettingsToPause, height: 50f);
+            GameObject footer = new GameObject("SettingsFooter");
+            footer.transform.SetParent(body, false);
+            HorizontalLayoutGroup footerH = footer.AddComponent<HorizontalLayoutGroup>();
+            footerH.spacing = 12f;
+            footerH.childControlWidth = true;
+            footerH.childControlHeight = true;
+            footerH.childForceExpandWidth = true;
+            LayoutElement footerL = footer.AddComponent<LayoutElement>();
+            footerL.minHeight = 46f;
+            footerL.preferredHeight = 46f;
+
+            UiElementFactory.CreateButton(footer.transform, "BtnResetKeys", "Khôi phục (E/H/Esc)", Color.white, ResetKeyBindings, height: 46f, fontSize: 17f, font: _bodyFont);
+            UiElementFactory.CreateButton(footer.transform, "BtnBackPause", "Quay lại", Color.white, CloseSettingsToPause, height: 46f, fontSize: 18f, font: _bodyFont);
+        }
+
+        private void BuildJournalOverlay(Transform parent)
+        {
+            _journalOverlay = CreateBackdrop(parent, "JournalOverlay");
+            (GameObject card, Transform body, UiPanelAnimator anim) = UiElementFactory.CreateRpgParchmentWindow(
+                _journalOverlay.transform,
+                "JournalCard",
+                "SỔ TAY HỒ SƠ — BLACKSITE-09",
+                "Đồng hồ tạm dừng  |  [J] / [Esc] Cất sổ",
+                1040f,
+                670f,
+                () => { PlayClick(); OnCloseJournalClicked?.Invoke(); },
+                _titleFont,
+                _bodyFont);
+            _journalAnim = anim;
+
+            HorizontalLayoutGroup split = body.gameObject.AddComponent<HorizontalLayoutGroup>();
+            split.spacing = 16f;
+            split.childControlWidth = true;
+            split.childControlHeight = true;
+            split.childForceExpandWidth = false;
+            split.childForceExpandHeight = true;
+
+            // Left column (Journal Chapter List with RectMask2D so text never overflows)
+            GameObject leftList = UiElementFactory.CreateCrtInsetBox(body, "JournalChapterList");
+            leftList.AddComponent<RectMask2D>();
+            LayoutElement leftLayout = leftList.AddComponent<LayoutElement>();
+            leftLayout.minWidth = 280f;
+            leftLayout.preferredWidth = 290f;
+
+            VerticalLayoutGroup leftV = leftList.AddComponent<VerticalLayoutGroup>();
+            leftV.spacing = 6f;
+            leftV.padding = new RectOffset(10, 10, 12, 12);
+            leftV.childControlWidth = true;
+            leftV.childControlHeight = true;
+            leftV.childForceExpandWidth = true;
+            leftV.childForceExpandHeight = false;
+
+            UiElementFactory.CreateText(leftList.transform, "ListCap", "MỤC LỤC HỒ SƠ", 14f, TextAlignmentOptions.MidlineLeft, UiElementFactory.PhosphorAmberColor, 22f, _monoFont);
+            _journalListContainer = leftList.transform;
+
+            // Right column (Ảnh 9 bottom-right multi-pane parchment aesthetic)
+            GameObject rightCol = new GameObject("JournalPagesColumn");
+            rightCol.transform.SetParent(body, false);
+            LayoutElement rightLayout = rightCol.AddComponent<LayoutElement>();
+            rightLayout.flexibleWidth = 1f;
+
+            VerticalLayoutGroup rightV = rightCol.AddComponent<VerticalLayoutGroup>();
+            rightV.spacing = 10f;
+            rightV.childControlWidth = true;
+            rightV.childControlHeight = true;
+            rightV.childForceExpandWidth = true;
+            rightV.childForceExpandHeight = false;
+
+            // Top Banner
+            GameObject topBanner = UiElementFactory.CreateCrtInsetBox(rightCol.transform, "ChapterHeaderBanner", 54f);
+            UiElementFactory.AddVerticalLayout(topBanner, 2f, 12);
+            _journalSelectedHeader = UiElementFactory.CreateText(topBanner.transform, "SelectedChapter", "CHƯƠNG 01", 20f, TextAlignmentOptions.MidlineLeft, UiElementFactory.PhosphorAmberColor, 30f, _titleFont);
+            _journalSelectedHeader.fontStyle = FontStyles.Bold;
+
+            // Main Parchment Story Scroll
+            GameObject storyPage = UiElementFactory.CreateParchmentSurface(rightCol.transform, "LoreParchmentPage");
+            LayoutElement storyLayout = storyPage.AddComponent<LayoutElement>();
+            storyLayout.minHeight = 300f;
+            storyLayout.preferredHeight = 320f;
+            storyLayout.flexibleHeight = 1f;
+
+            ScrollRect scrollRect = storyPage.AddComponent<ScrollRect>();
+            scrollRect.horizontal = false;
+            scrollRect.vertical = true;
+            scrollRect.movementType = ScrollRect.MovementType.Clamped;
+            scrollRect.scrollSensitivity = 32f;
+
+            GameObject viewportObj = new GameObject("Viewport");
+            viewportObj.transform.SetParent(storyPage.transform, false);
+            RectTransform viewportRect = viewportObj.AddComponent<RectTransform>();
+            StretchWithPadding(viewportRect, 22f, 18f);
+            viewportObj.AddComponent<RectMask2D>();
+            scrollRect.viewport = viewportRect;
+
+            GameObject contentObj = new GameObject("Content");
+            contentObj.transform.SetParent(viewportObj.transform, false);
+            RectTransform contentRect = contentObj.AddComponent<RectTransform>();
+            contentRect.anchorMin = new Vector2(0f, 1f);
+            contentRect.anchorMax = new Vector2(1f, 1f);
+            contentRect.pivot = new Vector2(0.5f, 1f);
+            contentRect.anchoredPosition = Vector2.zero;
+            contentRect.sizeDelta = new Vector2(0f, 260f);
+
+            VerticalLayoutGroup contentLayout = contentObj.AddComponent<VerticalLayoutGroup>();
+            contentLayout.childControlWidth = true;
+            contentLayout.childControlHeight = true;
+            contentLayout.childForceExpandWidth = true;
+            contentLayout.childForceExpandHeight = false;
+
+            ContentSizeFitter fitter = contentObj.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            GameObject textObj = new GameObject("JournalBody");
+            textObj.transform.SetParent(contentObj.transform, false);
+            TextMeshProUGUI tmp = textObj.AddComponent<TextMeshProUGUI>();
+            tmp.text = "Chưa có ghi chép nào.";
+            tmp.fontSize = 19f;
+            tmp.alignment = TextAlignmentOptions.TopLeft;
+            tmp.color = UiElementFactory.ParchmentInkColor;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            if (_bodyFont != null) tmp.font = _bodyFont;
+            _journalLoreBodyText = tmp;
+            scrollRect.content = contentRect;
+
+            // Bottom Clue / Tactical Analysis Spiral Note (only inside Journal [J])
+            GameObject clueNote = UiElementFactory.CreateSpiralNoteSurface(rightCol.transform, "ClueAnalysisNote");
+            clueNote.AddComponent<RectMask2D>();
+            LayoutElement clueLayout = clueNote.AddComponent<LayoutElement>();
+            clueLayout.minHeight = 160f;
+            clueLayout.preferredHeight = 172f;
+
+            VerticalLayoutGroup clueV = clueNote.AddComponent<VerticalLayoutGroup>();
+            clueV.padding = new RectOffset(46, 22, 16, 16);
+            clueV.childControlWidth = true;
+            clueV.childControlHeight = true;
+            clueV.childForceExpandWidth = true;
+            clueV.childForceExpandHeight = false;
+
+            _journalClueCalloutText = UiElementFactory.CreateAutoHeightText(clueNote.transform, "ClueBody", string.Empty, 17f, TextAlignmentOptions.TopLeft, new Color(0.45f, 0.11f, 0.10f, 1f), _bodyFont);
+        }
+
+        private void RebuildJournalSidebar()
+        {
+            if (_journalListContainer == null)
+            {
+                return;
+            }
+
+            _journalTabFx.Clear();
+            for (int i = _journalListContainer.childCount - 1; i >= 1; i--)
+            {
+                Destroy(_journalListContainer.GetChild(i).gameObject);
+            }
+
+            for (int i = _journalEntries.Count - 1; i >= 0; i--)
+            {
+                LevelLoreEntry entry = _journalEntries[i];
+                string capturedId = entry.LevelId;
+                string shortTitle = string.IsNullOrWhiteSpace(entry.LevelName)
+                    ? capturedId
+                    : $"{capturedId} // {entry.LevelName}";
+
+                Button btn = UiElementFactory.CreateRpgButton(
+                    _journalListContainer,
+                    $"JournalTab_{capturedId}",
+                    shortTitle,
+                    () =>
+                    {
+                        PlayClick();
+                        SelectJournalEntry(capturedId);
+                    },
+                    _bodyFont,
+                    height: 44f,
+                    fontSize: 15f);
+
+                MenuButtonHoverFx fx = btn.GetComponent<MenuButtonHoverFx>();
+                if (fx != null)
+                {
+                    _journalTabFx[capturedId] = fx;
+                }
+            }
+        }
+
+        private void SelectJournalEntry(string levelId)
+        {
+            _selectedJournalLevelId = levelId;
+            foreach (KeyValuePair<string, MenuButtonHoverFx> pair in _journalTabFx)
+            {
+                if (pair.Value != null)
+                {
+                    pair.Value.SetSelected(string.Equals(pair.Key, levelId, StringComparison.OrdinalIgnoreCase));
+                }
+            }
+
+            LevelLoreEntry selected = null;
+            for (int i = 0; i < _journalEntries.Count; i++)
+            {
+                if (string.Equals(_journalEntries[i].LevelId, levelId, StringComparison.OrdinalIgnoreCase))
+                {
+                    selected = _journalEntries[i];
+                    break;
+                }
+            }
+
+            if (selected == null)
+            {
+                return;
+            }
+
+            if (_journalSelectedHeader != null)
+            {
+                _journalSelectedHeader.text = $"[{selected.LevelId}]  {selected.LoreTitle}";
+            }
+
+            if (_journalLoreBodyText != null)
+            {
+                _journalLoreBodyText.text = string.IsNullOrWhiteSpace(selected.LoreText)
+                    ? "Không có ghi chú thêm ở khu vực này."
+                    : selected.LoreText;
+            }
+
+            if (_journalClueCalloutText != null)
+            {
+                string clue = LockTextLocalizer.Localize(selected.ClueText);
+                _journalClueCalloutText.text = string.IsNullOrWhiteSpace(clue)
+                    ? "<b>[GHI CHÚ GIẢI MÃ]</b>\nKhu vực này chưa ghi nhận manh mối mật mã."
+                    : $"<b>[GHI CHÚ GIẢI MÃ & CHIẾN THUẬT]</b>\n{clue}";
+            }
         }
 
         private void BuildVictoryOverlay(Transform parent)
         {
             _victoryOverlay = CreateBackdrop(parent, "VictoryOverlay");
-            GameObject card = UiElementFactory.CreateCenteredCard(_victoryOverlay.transform, "VictoryCard", new Color(0.08f, 0.18f, 0.14f, 0.96f), 600f, 560f);
-            UiElementFactory.AddVerticalLayout(card, 14f, 28);
+            (GameObject card, Transform body, UiPanelAnimator anim) = UiElementFactory.CreateCrtWindow(
+                _victoryOverlay.transform,
+                "VictoryCard",
+                "THOÁT PHÂN KHU THÀNH CÔNG",
+                640f,
+                470f,
+                null,
+                _titleFont,
+                UiElementFactory.EmeraldPhosphorColor);
+            _victoryAnim = anim;
+            UiElementFactory.AddVerticalLayout(body.gameObject, 12f, 8);
 
-            UiElementFactory.CreateText(card.transform, "Title", "THOAT PHONG THANH CONG!", 34f, TextAlignmentOptions.Center, new Color(0.45f, 1f, 0.65f, 1f), 50f);
-            _victorySummaryText = UiElementFactory.CreateText(card.transform, "Summary", "Diem tong: 0", 22f, TextAlignmentOptions.Center, Color.white, 48f);
-            _playerNameInput = UiElementFactory.CreateInputField(card.transform, "PlayerNameInput", "Nhap ten luu Bang xep hang...", "Player");
+            GameObject statsBox = UiElementFactory.CreateCrtInsetBox(body, "VictoryStatsInset", 64f);
+            UiElementFactory.AddVerticalLayout(statsBox, 4f, 14);
+            _victorySummaryText = UiElementFactory.CreateText(statsBox.transform, "Summary", "Thời gian còn lại: 0s", 19f, TextAlignmentOptions.Center, UiElementFactory.CyanAccentColor, 36f, _monoFont);
 
-            _saveHighScoreButton = UiElementFactory.CreateButton(
-                card.transform,
-                "BtnSaveScore",
-                "Luu diem vao Bang Xep Hang",
-                new Color(0.18f, 0.52f, 0.78f, 1f),
-                HandleSaveHighScoreClicked);
+            _victoryEpilogueBox = UiElementFactory.CreateCrtInsetBox(body, "VictoryEpilogueInset");
+            VerticalLayoutGroup epV = _victoryEpilogueBox.AddComponent<VerticalLayoutGroup>();
+            epV.padding = new RectOffset(18, 18, 14, 14);
+            epV.childControlWidth = true;
+            epV.childControlHeight = true;
+            epV.childForceExpandWidth = true;
+            epV.childForceExpandHeight = false;
 
-            _nextLevelButton = UiElementFactory.CreateButton(
-                card.transform,
+            ContentSizeFitter epFitter = _victoryEpilogueBox.AddComponent<ContentSizeFitter>();
+            epFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            epFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            _victoryEpilogueText = UiElementFactory.CreateAutoHeightText(_victoryEpilogueBox.transform, "Epilogue", string.Empty, 17f, TextAlignmentOptions.TopLeft, UiElementFactory.BoneCreamColor, _bodyFont);
+            _victoryEpilogueBox.SetActive(false);
+
+            _nextLevelButton = UiElementFactory.CreateRpgButton(
+                body,
                 "BtnNextLevel",
-                "Sang man tiep theo",
-                new Color(0.18f, 0.65f, 0.38f, 1f),
-                () => OnNextLevelClicked?.Invoke());
+                "SANG PHÂN KHU TIẾP THEO",
+                () => { PlayClick(); OnNextLevelClicked?.Invoke(); },
+                _titleFont,
+                height: 50f,
+                fontSize: 19f);
 
-            UiElementFactory.CreateButton(card.transform, "BtnReplay", "Choi lai man nay", new Color(0.7f, 0.5f, 0.2f, 1f), () => OnRestartClicked?.Invoke());
-            UiElementFactory.CreateButton(card.transform, "BtnMainMenu", "Ve Main Menu", new Color(0.55f, 0.24f, 0.24f, 1f), () => OnMainMenuClicked?.Invoke());
+            UiElementFactory.CreateRpgButton(body, "BtnReplay", "CHƠI LẠI PHÂN KHU NÀY", () => { PlayClick(); OnRestartClicked?.Invoke(); }, _bodyFont, height: 46f, fontSize: 18f);
+            UiElementFactory.CreateRpgButton(body, "BtnMainMenu", "VỀ MENU CHÍNH", () => { PlayClick(); OnMainMenuClicked?.Invoke(); }, _bodyFont, height: 46f, fontSize: 18f);
         }
 
         private void BuildGameOverOverlay(Transform parent)
         {
             _gameOverOverlay = CreateBackdrop(parent, "GameOverOverlay");
-            GameObject card = UiElementFactory.CreateCenteredCard(_gameOverOverlay.transform, "GameOverCard", new Color(0.2f, 0.08f, 0.09f, 0.96f), 540f, 460f);
-            UiElementFactory.AddVerticalLayout(card, 16f, 28);
+            (GameObject card, Transform body, UiPanelAnimator anim) = UiElementFactory.CreateCrtWindow(
+                _gameOverOverlay.transform,
+                "GameOverCard",
+                "PHONG TỎA KHẨN CẤP // HẾT GIỜ",
+                560f,
+                400f,
+                null,
+                _titleFont,
+                UiElementFactory.HazardCrimsonColor);
+            _gameOverAnim = anim;
+            UiElementFactory.AddVerticalLayout(body.gameObject, 12f, 8);
 
-            UiElementFactory.CreateText(card.transform, "Title", "GAME OVER", 38f, TextAlignmentOptions.Center, new Color(1f, 0.4f, 0.4f, 1f), 52f);
-            _gameOverSummaryText = UiElementFactory.CreateText(card.transform, "Summary", "Het thoi gian!", 23f, TextAlignmentOptions.Center, Color.white, 64f);
-            UiElementFactory.CreateButton(card.transform, "BtnRetry", "Thu lai man nay", new Color(0.2f, 0.6f, 0.38f, 1f), () => OnRestartClicked?.Invoke());
-            UiElementFactory.CreateButton(card.transform, "BtnLoadSave", "Tai lai ban luu gan nhat", new Color(0.2f, 0.45f, 0.72f, 1f), () => OnLoadClicked?.Invoke());
-            UiElementFactory.CreateButton(card.transform, "BtnMainMenu", "Ve Main Menu", new Color(0.62f, 0.22f, 0.22f, 1f), () => OnMainMenuClicked?.Invoke());
+            GameObject msgBox = UiElementFactory.CreateCrtInsetBox(body, "MsgBox", 96f);
+            UiElementFactory.AddVerticalLayout(msgBox, 4f, 14);
+            _gameOverSummaryText = UiElementFactory.CreateText(msgBox.transform, "Summary", "Hết thời gian!", 18f, TextAlignmentOptions.Center, UiElementFactory.BoneCreamColor, 64f, _bodyFont);
+
+            UiElementFactory.CreateRpgButton(body, "BtnRetry", "THỬ LẠI PHÂN KHU NÀY", () => { PlayClick(); OnRestartClicked?.Invoke(); }, _titleFont, height: 48f, fontSize: 18f);
+            UiElementFactory.CreateRpgButton(body, "BtnLoadSave", "TẢI BẢN LƯU GẦN NHẤT", () => { PlayClick(); OnLoadClicked?.Invoke(); }, _bodyFont, height: 46f, fontSize: 18f);
+            UiElementFactory.CreateRpgButton(body, "BtnMainMenu", "VỀ MENU CHÍNH", () => { PlayClick(); OnMainMenuClicked?.Invoke(); }, _bodyFont, height: 46f, fontSize: 18f);
+        }
+
+        private void BuildLaserDeathOverlay(Transform parent)
+        {
+            _laserDeathOverlay = CreateBackdrop(parent, "LaserDeathOverlay");
+            (GameObject card, Transform body, UiPanelAnimator anim) = UiElementFactory.CreateCrtWindow(
+                _laserDeathOverlay.transform,
+                "LaserDeathCard",
+                "TÍN HIỆU MẤT // NHIỄM XẠ LASER",
+                580f,
+                380f,
+                null,
+                _titleFont,
+                UiElementFactory.HazardCrimsonColor);
+            _laserDeathAnim = anim;
+            UiElementFactory.AddVerticalLayout(body.gameObject, 14f, 8);
+
+            GameObject msgBox = UiElementFactory.CreateCrtInsetBox(body, "LaserMsgInset", 104f);
+            UiElementFactory.AddVerticalLayout(msgBox, 4f, 16);
+            _laserDeathReasonText = UiElementFactory.CreateText(msgBox.transform, "Reason", "Bạn đã chạm phải hàng rào tia Laser đang kích hoạt!", 18f, TextAlignmentOptions.Center, UiElementFactory.BoneCreamColor, 68f, _bodyFont);
+
+            UiElementFactory.CreateRpgButton(
+                body,
+                "BtnLaserRetry",
+                "CHƠI LẠI NGAY [R]",
+                () =>
+                {
+                    PlayClick();
+                    if (_laserRetryCallback != null) _laserRetryCallback.Invoke();
+                    else OnRestartClicked?.Invoke();
+                },
+                _titleFont,
+                height: 50f,
+                fontSize: 19f);
+
+            UiElementFactory.CreateRpgButton(
+                body,
+                "BtnLaserMenu",
+                "VỀ MENU CHÍNH",
+                () =>
+                {
+                    PlayClick();
+                    if (_laserMenuCallback != null) _laserMenuCallback.Invoke();
+                    else OnMainMenuClicked?.Invoke();
+                },
+                _bodyFont,
+                height: 46f,
+                fontSize: 18f);
         }
 
         private void AddKeybindRow(Transform parent, InputActionType action, string caption)
@@ -415,15 +1111,15 @@ namespace EscapeRoom.App.UI
             row.transform.SetParent(parent, false);
 
             HorizontalLayoutGroup hLayout = row.AddComponent<HorizontalLayoutGroup>();
-            hLayout.spacing = 16f;
+            hLayout.spacing = 12f;
             hLayout.childAlignment = TextAnchor.MiddleLeft;
             hLayout.childForceExpandWidth = false;
 
             LayoutElement rowLayout = row.AddComponent<LayoutElement>();
-            rowLayout.minHeight = 46f;
-            rowLayout.preferredHeight = 46f;
+            rowLayout.minHeight = 40f;
+            rowLayout.preferredHeight = 40f;
 
-            TMP_Text lbl = UiElementFactory.CreateText(row.transform, "Label", caption, 21f, TextAlignmentOptions.MidlineLeft, Color.white, 40f);
+            TMP_Text lbl = UiElementFactory.CreateText(row.transform, "Label", caption, 17f, TextAlignmentOptions.MidlineLeft, UiElementFactory.BoneCreamColor, 34f, _bodyFont);
             LayoutElement lblLayout = lbl.GetComponent<LayoutElement>();
             lblLayout.minWidth = 300f;
             lblLayout.preferredWidth = 300f;
@@ -432,24 +1128,26 @@ namespace EscapeRoom.App.UI
                 row.transform,
                 $"BtnBind_{action}",
                 action.ToString(),
-                new Color(0.22f, 0.34f, 0.52f, 1f),
+                Color.white,
                 () => BeginKeyRebind(action),
-                height: 44f,
-                fontSize: 20f);
+                height: 36f,
+                fontSize: 16f,
+                font: _monoFont);
 
             LayoutElement btnLayout = btn.GetComponent<LayoutElement>();
-            btnLayout.minWidth = 220f;
-            btnLayout.preferredWidth = 220f;
+            btnLayout.minWidth = 200f;
+            btnLayout.preferredWidth = 200f;
 
             _keyButtonLabels[action] = btn.GetComponentInChildren<TMP_Text>();
         }
 
         private void BeginKeyRebind(InputActionType action)
         {
+            PlayClick();
             _listeningAction = action;
             if (_rebindStatusText != null)
             {
-                _rebindStatusText.text = $"Hay bam 1 phim bat ky cho '{action}'...";
+                _rebindStatusText.text = $"Hãy bấm 1 phím bất kỳ cho '{action}'...";
             }
         }
 
@@ -478,7 +1176,7 @@ namespace EscapeRoom.App.UI
 
                     if (_rebindStatusText != null)
                     {
-                        _rebindStatusText.text = $"Da gan phim {keyControl.keyCode} cho '{targetAction}'.";
+                        _rebindStatusText.text = $"Đã gán phím {keyControl.keyCode} cho '{targetAction}'.";
                     }
 
                     return;
@@ -488,6 +1186,7 @@ namespace EscapeRoom.App.UI
 
         private void ResetKeyBindings()
         {
+            PlayClick();
             _listeningAction = null;
             if (_inputAdapter != null)
             {
@@ -499,39 +1198,44 @@ namespace EscapeRoom.App.UI
 
             if (_rebindStatusText != null)
             {
-                _rebindStatusText.text = "Da khoi phuc phim mac dinh.";
+                _rebindStatusText.text = "Đã khôi phục phím mặc định.";
             }
         }
 
         private void OpenSettingsFromPause()
         {
+            PlayClick();
             RefreshSettingsControls();
             SetActiveSafe(_pauseOverlay, false);
             SetActiveSafe(_settingsOverlay, true);
+            if (_settingsAnim != null) _settingsAnim.PlayShow();
         }
 
         private void CloseSettingsToPause()
         {
+            PlayClick();
             _listeningAction = null;
             SetActiveSafe(_settingsOverlay, false);
             SetActiveSafe(_pauseOverlay, true);
+            if (_pauseAnim != null) _pauseAnim.PlayShow();
         }
 
         private void RefreshSettingsControls()
         {
-            if (_audioManager != null && _settingsOverlay != null)
+            AudioManager activeAudio = _audioManager != null ? _audioManager : AudioManager.Instance;
+            if (activeAudio != null && _settingsOverlay != null)
             {
                 Slider[] sliders = _settingsOverlay.GetComponentsInChildren<Slider>(includeInactive: true);
                 if (sliders.Length >= 2)
                 {
-                    sliders[0].SetValueWithoutNotify(_audioManager.BgmVolume);
-                    sliders[1].SetValueWithoutNotify(_audioManager.SfxVolume);
+                    sliders[0].SetValueWithoutNotify(activeAudio.BgmVolume);
+                    sliders[1].SetValueWithoutNotify(activeAudio.SfxVolume);
                 }
 
                 Toggle muteToggle = _settingsOverlay.GetComponentInChildren<Toggle>(includeInactive: true);
                 if (muteToggle != null)
                 {
-                    muteToggle.SetIsOnWithoutNotify(_audioManager.IsMuted);
+                    muteToggle.SetIsOnWithoutNotify(activeAudio.IsMuted);
                 }
             }
 
@@ -549,7 +1253,7 @@ namespace EscapeRoom.App.UI
 
         private void RefreshControlsHint()
         {
-            if (_controlsHintText == null || _inputAdapter == null)
+            if (_inputAdapter == null)
             {
                 return;
             }
@@ -557,52 +1261,31 @@ namespace EscapeRoom.App.UI
             string interactKey = _inputAdapter.GetBoundKeyName(InputActionType.Interact);
             string hintKey = _inputAdapter.GetBoundKeyName(InputActionType.Hint);
             string pauseKey = _inputAdapter.GetBoundKeyName(InputActionType.Pause);
-            _controlsHintText.text = $"[{interactKey}] Tuong tac ATM  |  [{hintKey}] Goi y BFS  |  [{pauseKey}] Tam dung";
-        }
-
-        private void HandleSaveHighScoreClicked()
-        {
-            string playerName = _playerNameInput != null ? _playerNameInput.text.Trim() : "Player";
-            if (string.IsNullOrWhiteSpace(playerName))
-            {
-                playerName = "Player";
-            }
-
-            OnSaveHighScoreClicked?.Invoke(playerName);
-
-            if (_saveHighScoreButton != null)
-            {
-                _saveHighScoreButton.interactable = false;
-                TMP_Text lbl = _saveHighScoreButton.GetComponentInChildren<TMP_Text>();
-                if (lbl != null)
-                {
-                    lbl.text = "Da luu vao Bang Xep Hang!";
-                }
-            }
+            RebuildKeycapBar(interactKey, hintKey, pauseKey);
         }
 
         private void OnBgmSliderChanged(float value)
         {
-            if (_audioManager != null)
-            {
-                _audioManager.SetBgmVolume(value);
-            }
+            AudioManager audio = _audioManager != null ? _audioManager : AudioManager.Instance;
+            if (audio != null) audio.SetBgmVolume(value);
         }
 
         private void OnSfxSliderChanged(float value)
         {
-            if (_audioManager != null)
-            {
-                _audioManager.SetSfxVolume(value);
-            }
+            AudioManager audio = _audioManager != null ? _audioManager : AudioManager.Instance;
+            if (audio != null) audio.SetSfxVolume(value);
         }
 
         private void OnMuteToggled(bool isMuted)
         {
-            if (_audioManager != null)
-            {
-                _audioManager.SetMuted(isMuted);
-            }
+            AudioManager audio = _audioManager != null ? _audioManager : AudioManager.Instance;
+            if (audio != null) audio.SetMuted(isMuted);
+        }
+
+        private void PlayClick()
+        {
+            AudioManager audio = _audioManager != null ? _audioManager : AudioManager.Instance;
+            if (audio != null) audio.PlayUiClick();
         }
 
         private static GameObject CreateBackdrop(Transform parent, string name)
@@ -610,7 +1293,7 @@ namespace EscapeRoom.App.UI
             return UiElementFactory.CreatePanel(
                 parent,
                 name,
-                new Color(0f, 0f, 0f, 0.68f),
+                new Color(0.02f, 0.022f, 0.03f, 0.78f),
                 Vector2.zero,
                 Vector2.one,
                 Vector2.zero,

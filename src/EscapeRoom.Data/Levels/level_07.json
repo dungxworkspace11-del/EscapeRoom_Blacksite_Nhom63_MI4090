@@ -1,94 +1,264 @@
 {
-  "LevelId": "LV07",
-  "LevelName": "Man 7 - Hanh lang Laser",
-  "RoomPrefabName": "Room_Partitioned",
-  "TimeLimitSeconds": 105.0,
-  "ShapeCount": 4,
-  "GridWidth": 9,
-  "GridHeight": 9,
-  "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 1.5, "Y": 0.2, "Z": 1.5 },
-  "DoorPosition": { "X": 7.5, "Y": 1.25, "Z": 8.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
-  "ClueText": "Canh giac 2 cum tia Laser (-10s/lan cham). Dich: Capsule - Cylinder - Sphere - Cube",
-  "TargetShapes": ["Capsule", "Cylinder", "Sphere", "Cube"],
-  "BlockedCells": [
-    { "X": 3, "Z": 1 },
-    { "X": 3, "Z": 2 },
-    { "X": 3, "Z": 3 },
-    { "X": 3, "Z": 4 },
-    { "X": 3, "Z": 5 },
-    { "X": 6, "Z": 3 },
-    { "X": 6, "Z": 4 },
-    { "X": 6, "Z": 5 },
-    { "X": 6, "Z": 6 },
-    { "X": 6, "Z": 7 }
-  ],
-  "Atms": [
-    {
-      "Id": "ATM_GREEN",
-      "Color": "Green",
-      "Position": { "X": 1.2, "Y": 0.0, "Z": 7.5 },
-      "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 0,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_RED",
-      "Color": "Red",
-      "Position": { "X": 4.5, "Y": 0.0, "Z": 4.5 },
-      "RotationY": 180.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 1,
-      "InitialShape": "Sphere",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_PURPLE",
-      "Color": "Purple",
-      "Position": { "X": 4.5, "Y": 0.0, "Z": 1.2 },
-      "RotationY": 0.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 2,
-      "InitialShape": "Cylinder",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_YELLOW",
-      "Color": "Yellow",
-      "Position": { "X": 7.8, "Y": 0.0, "Z": 4.5 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 3,
-      "InitialShape": "Capsule",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    }
-  ],
-  "Keycards": [],
-  "Lasers": [
-    {
-      "Id": "LASER_01",
-      "Position": { "X": 1.5, "Y": 1.2, "Z": 4.5 },
-      "Size": { "X": 2.8, "Y": 2.4, "Z": 0.5 },
-      "ActiveDuration": 2.5,
-      "InactiveDuration": 2.0,
-      "InitialPhaseOffset": 0.0
-    },
-    {
-      "Id": "LASER_02",
-      "Position": { "X": 7.5, "Y": 1.2, "Z": 2.5 },
-      "Size": { "X": 2.8, "Y": 2.4, "Z": 0.5 },
-      "ActiveDuration": 2.2,
-      "InactiveDuration": 2.0,
-      "InitialPhaseOffset": 1.5
-    }
-  ],
-  "Drones": []
+    "LevelId":  "LV07",
+    "LevelName":  "Phân Khu D1 - Hành Lang Cách Ly Laser",
+    "RoomPrefabName":  "Room_07",
+    "TimeLimitSeconds":  180.0,
+    "ShapeCount":  4,
+    "GridWidth":  18,
+    "GridHeight":  18,
+    "CellSize":  1.0,
+    "GridOrigin":  {
+                       "X":  0.0,
+                       "Y":  0.0,
+                       "Z":  0.0
+                   },
+    "PlayerSpawn":  {
+                        "X":  3.0,
+                        "Y":  0.05,
+                        "Z":  2.5
+                    },
+    "DoorPosition":  {
+                         "X":  15.0,
+                         "Y":  1.25,
+                         "Z":  17.6
+                     },
+    "DoorTriggerSize":  {
+                            "X":  2.4,
+                            "Y":  2.8,
+                            "Z":  1.6
+                        },
+    "ClueText":  "Quan sát chu kỳ tắt của hai cổng laser rồi băng qua. Tổ hợp cổng (trái → phải): Viên nhộng (Capsule), Trụ (Cylinder), Cầu (Sphere), Vuông (Cube).",
+    "TargetShapes":  [
+                         "Capsule",
+                         "Cylinder",
+                         "Sphere",
+                         "Cube"
+                     ],
+    "BlockedCells":  [
+                         {
+                             "X":  6,
+                             "Z":  0
+                         },
+                         {
+                             "X":  6,
+                             "Z":  1
+                         },
+                         {
+                             "X":  6,
+                             "Z":  2
+                         },
+                         {
+                             "X":  6,
+                             "Z":  3
+                         },
+                         {
+                             "X":  6,
+                             "Z":  4
+                         },
+                         {
+                             "X":  6,
+                             "Z":  5
+                         },
+                         {
+                             "X":  6,
+                             "Z":  6
+                         },
+                         {
+                             "X":  6,
+                             "Z":  7
+                         },
+                         {
+                             "X":  6,
+                             "Z":  8
+                         },
+                         {
+                             "X":  6,
+                             "Z":  9
+                         },
+                         {
+                             "X":  6,
+                             "Z":  10
+                         },
+                         {
+                             "X":  6,
+                             "Z":  11
+                         },
+                         {
+                             "X":  12,
+                             "Z":  6
+                         },
+                         {
+                             "X":  12,
+                             "Z":  7
+                         },
+                         {
+                             "X":  12,
+                             "Z":  8
+                         },
+                         {
+                             "X":  12,
+                             "Z":  9
+                         },
+                         {
+                             "X":  12,
+                             "Z":  10
+                         },
+                         {
+                             "X":  12,
+                             "Z":  11
+                         },
+                         {
+                             "X":  12,
+                             "Z":  12
+                         },
+                         {
+                             "X":  12,
+                             "Z":  13
+                         },
+                         {
+                             "X":  12,
+                             "Z":  14
+                         },
+                         {
+                             "X":  12,
+                             "Z":  15
+                         },
+                         {
+                             "X":  12,
+                             "Z":  16
+                         },
+                         {
+                             "X":  12,
+                             "Z":  17
+                         }
+                     ],
+    "Atms":  [
+                 {
+                     "Id":  "ATM_GREEN",
+                     "Color":  "Green",
+                     "Position":  {
+                                      "X":  0.48,
+                                      "Y":  0.0,
+                                      "Z":  15.0
+                                  },
+                     "RotationY":  90.0,
+                     "TriggerSize":  {
+                                         "X":  2.2,
+                                         "Y":  2.2,
+                                         "Z":  2.2
+                                     },
+                     "TargetSlotIndex":  0,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_RED",
+                     "Color":  "Red",
+                     "Position":  {
+                                      "X":  6.55,
+                                      "Y":  0.0,
+                                      "Z":  9.0
+                                  },
+                     "RotationY":  90.0,
+                     "TriggerSize":  {
+                                         "X":  1.4,
+                                         "Y":  2.2,
+                                         "Z":  2.0
+                                     },
+                     "TargetSlotIndex":  1,
+                     "InitialShape":  "Sphere",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_PURPLE",
+                     "Color":  "Purple",
+                     "Position":  {
+                                      "X":  9.0,
+                                      "Y":  0.0,
+                                      "Z":  0.48
+                                  },
+                     "RotationY":  0.0,
+                     "TriggerSize":  {
+                                         "X":  2.2,
+                                         "Y":  2.2,
+                                         "Z":  2.2
+                                     },
+                     "TargetSlotIndex":  2,
+                     "InitialShape":  "Cylinder",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_YELLOW",
+                     "Color":  "Yellow",
+                     "Position":  {
+                                      "X":  17.52,
+                                      "Y":  0.0,
+                                      "Z":  12.5
+                                  },
+                     "RotationY":  -90.0,
+                     "TriggerSize":  {
+                                         "X":  2.2,
+                                         "Y":  2.2,
+                                         "Z":  2.2
+                                     },
+                     "TargetSlotIndex":  3,
+                     "InitialShape":  "Capsule",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 }
+             ],
+    "Keycards":  [
+
+                 ],
+    "Lasers":  [
+                   {
+                       "Id":  "LASER_01",
+                       "Position":  {
+                                        "X":  3.0,
+                                        "Y":  1.2,
+                                        "Z":  8.5
+                                    },
+                       "Size":  {
+                                    "X":  5.4,
+                                    "Y":  2.4,
+                                    "Z":  0.5
+                                },
+                       "ActiveDuration":  2.5,
+                       "InactiveDuration":  2.0,
+                       "InitialPhaseOffset":  0.0
+                   },
+                   {
+                       "Id":  "LASER_02",
+                       "Position":  {
+                                        "X":  15.0,
+                                        "Y":  1.2,
+                                        "Z":  8.5
+                                    },
+                       "Size":  {
+                                    "X":  5.4,
+                                    "Y":  2.4,
+                                    "Z":  0.5
+                                },
+                       "ActiveDuration":  2.2,
+                       "InactiveDuration":  2.0,
+                       "InitialPhaseOffset":  1.5
+                   }
+               ],
+    "Drones":  [
+
+               ],
+    "LoreTitle":  "Hàng rào tia cắt nhịp",
+    "LoreText":  "Hành lang cách ly kích hoạt hai cổng laser chu kỳ. Nguồn điện quá tải khiến các trụ phát tia phải tự ngắt theo nhịp vài giây một lần.",
+    "RadioIntro":  "Hành lang cách ly kích hoạt hai hàng rào tia Laser rồi! Nhịp điện quá tải khiến tia tự tắt chớp vài giây một lần — canh đúng lúc tia tắt hẵng bước qua."
 }

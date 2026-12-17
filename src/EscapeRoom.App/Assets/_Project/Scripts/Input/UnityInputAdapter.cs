@@ -21,6 +21,10 @@ namespace EscapeRoom.App.Input
         [SerializeField] private Transform _playerCapsuleTransform;
 
         private readonly Dictionary<InputActionType, Key> _keyBindings = new Dictionary<InputActionType, Key>();
+        private Vector3 _roomWorldOrigin = Vector3.zero;
+
+        public Vector3 RoomWorldOrigin => _roomWorldOrigin;
+        public bool AllowHintAction { get; set; } = true;
 
         private void Awake()
         {
@@ -46,6 +50,11 @@ namespace EscapeRoom.App.Input
                 return false;
             }
 
+            if (action == InputActionType.Hint && !AllowHintAction)
+            {
+                return false;
+            }
+
             if (!_keyBindings.TryGetValue(action, out Key boundKey))
             {
                 return false;
@@ -54,8 +63,35 @@ namespace EscapeRoom.App.Input
             return Keyboard.current[boundKey].wasPressedThisFrame;
         }
 
+        public bool WasRawHintPressedThisFrame()
+        {
+            if (Keyboard.current == null)
+            {
+                return false;
+            }
+
+            return _keyBindings.TryGetValue(InputActionType.Hint, out Key boundKey) &&
+                   Keyboard.current[boundKey].wasPressedThisFrame;
+        }
+
         /// <summary>
-        /// Trả về tọa độ hiện tại của người chơi theo chuẩn Vec3 thuần C# của Core.
+        /// Gán gốc tọa độ thế giới của phòng hiện tại để quy đổi tọa độ người chơi về cục bộ [0..W, 0..H] cho Core.
+        /// </summary>
+        public void SetRoomWorldOrigin(Vector3 origin)
+        {
+            _roomWorldOrigin = origin;
+        }
+
+        /// <summary>
+        /// Kiểm tra phím mở Sổ tay Lore [J] trong khung hình hiện tại.
+        /// </summary>
+        public bool WasJournalPressedThisFrame()
+        {
+            return Keyboard.current != null && Keyboard.current[Key.J].wasPressedThisFrame;
+        }
+
+        /// <summary>
+        /// Trả về tọa độ hiện tại của người chơi theo chuẩn Vec3 thuần C# của Core (cục bộ theo phòng).
         /// </summary>
         public Vec3 GetPlayerPosition()
         {
@@ -64,7 +100,7 @@ namespace EscapeRoom.App.Input
                 return Vec3.Zero;
             }
 
-            return _playerCapsuleTransform.position.ToCoreVec3();
+            return (_playerCapsuleTransform.position - _roomWorldOrigin).ToCoreVec3();
         }
 
         /// <summary>

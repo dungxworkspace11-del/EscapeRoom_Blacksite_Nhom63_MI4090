@@ -1,62 +1,129 @@
 {
-  "LevelId": "LV04",
-  "LevelName": "Man 4 - Niem phong the tu",
-  "RoomPrefabName": "Room_Medium",
-  "TimeLimitSeconds": 90.0,
-  "ShapeCount": 3,
-  "GridWidth": 9,
-  "GridHeight": 6,
-  "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 1.5, "Y": 0.2, "Z": 1.2 },
-  "DoorPosition": { "X": 4.5, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
-  "ClueText": "Tim the KEY_01 mo khoa ATM Do. Mat ma: Xanh = Cylinder | Do = Sphere | Tim = Cube",
-  "TargetShapes": ["Cylinder", "Sphere", "Cube"],
-  "BlockedCells": [],
-  "Atms": [
-    {
-      "Id": "ATM_GREEN",
-      "Color": "Green",
-      "Position": { "X": 1.4, "Y": 0.0, "Z": 4.2 },
-      "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 0,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_RED",
-      "Color": "Red",
-      "Position": { "X": 4.5, "Y": 0.0, "Z": 2.0 },
-      "RotationY": 0.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 1,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "KEY_01",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_PURPLE",
-      "Color": "Purple",
-      "Position": { "X": 7.6, "Y": 0.0, "Z": 4.2 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 2,
-      "InitialShape": "Sphere",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    }
-  ],
-  "Keycards": [
-    {
-      "Id": "KEY_01",
-      "DisplayName": "The Bao Mat 01",
-      "Position": { "X": 7.8, "Y": 0.8, "Z": 1.4 },
-      "PickupSize": { "X": 1.2, "Y": 1.5, "Z": 1.2 }
-    }
-  ],
-  "Lasers": [],
-  "Drones": []
+    "LevelId":  "LV04",
+    "LevelName":  "Chương 4 - Kho Mẫu Vật",
+    "RoomPrefabName":  "Room_04",
+    "TimeLimitSeconds":  90.0,
+    "ShapeCount":  3,
+    "GridWidth":  9,
+    "GridHeight":  6,
+    "CellSize":  1.0,
+    "GridOrigin":  {
+                       "X":  0.0,
+                       "Y":  0.0,
+                       "Z":  0.0
+                   },
+    "PlayerSpawn":  {
+                        "X":  1.5,
+                        "Y":  0.2,
+                        "Z":  1.2
+                    },
+    "DoorPosition":  {
+                         "X":  4.5,
+                         "Y":  1.25,
+                         "Z":  5.6
+                     },
+    "DoorTriggerSize":  {
+                            "X":  2.0,
+                            "Y":  2.5,
+                            "Z":  1.5
+                        },
+    "ClueText":  "Trụ bị niêm phong chỉ nghe lời KEY_01, hãy tìm thẻ trước. Mã cửa từ trái sang: ống trụ, con mắt tròn, chiếc hộp vuông.",
+    "TargetShapes":  [
+                         "Cylinder",
+                         "Sphere",
+                         "Cube"
+                     ],
+    "BlockedCells":  [
+
+                     ],
+    "Atms":  [
+                 {
+                     "Id":  "ATM_GREEN",
+                     "Color":  "Green",
+                     "Position":  {
+                                      "X":  1.4,
+                                      "Y":  0.0,
+                                      "Z":  4.2
+                                  },
+                     "RotationY":  90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  0,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_RED",
+                     "Color":  "Red",
+                     "Position":  {
+                                      "X":  4.5,
+                                      "Y":  0.0,
+                                      "Z":  2.0
+                                  },
+                     "RotationY":  0.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  1,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "KEY_01",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_PURPLE",
+                     "Color":  "Purple",
+                     "Position":  {
+                                      "X":  7.6,
+                                      "Y":  0.0,
+                                      "Z":  4.2
+                                  },
+                     "RotationY":  -90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  2,
+                     "InitialShape":  "Sphere",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 }
+             ],
+    "Keycards":  [
+                     {
+                         "Id":  "KEY_01",
+                         "DisplayName":  "The Bao Mat 01",
+                         "Position":  {
+                                          "X":  7.8,
+                                          "Y":  0.8,
+                                          "Z":  1.4
+                                      },
+                         "PickupSize":  {
+                                            "X":  1.2,
+                                            "Y":  1.5,
+                                            "Z":  1.2
+                                        }
+                     }
+                 ],
+    "Lasers":  [
+
+               ],
+    "Drones":  [
+
+               ],
+    "LoreTitle":  "Chiếc thẻ bị giấu",
+    "LoreText":  "Hàng trăm lọ mẫu được dán nhãn bằng ngày tháng thay vì tên.\n“Tôi đã niêm phong một trụ và giấu thẻ đi, để hệ thống không tự mở được.” — K.",
+    "RadioIntro":  "Tôi dò thấy một trụ khóa bị niêm phong bằng thẻ từ. Trước khi xoay mã, cậu liếc quanh các kệ đồ tìm chiếc thẻ vàng KEY_01 giúp tôi."
 }

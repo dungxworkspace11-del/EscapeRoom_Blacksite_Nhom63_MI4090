@@ -1,73 +1,151 @@
 {
-  "LevelId": "LV06",
-  "LevelName": "Man 6 - Ma tran bon hinh",
-  "RoomPrefabName": "Room_Medium",
-  "TimeLimitSeconds": 110.0,
-  "ShapeCount": 4,
-  "GridWidth": 9,
-  "GridHeight": 6,
-  "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 1.5, "Y": 0.2, "Z": 1.2 },
-  "DoorPosition": { "X": 4.5, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
-  "ClueText": "4 hinh (+Capsule). Xanh khoa the KEY_01 & noi Do; Tim noi Vang. Dich: Sphere - Capsule - Cylinder - Capsule",
-  "TargetShapes": ["Sphere", "Capsule", "Cylinder", "Capsule"],
-  "BlockedCells": [],
-  "Atms": [
-    {
-      "Id": "ATM_GREEN",
-      "Color": "Green",
-      "Position": { "X": 1.4, "Y": 0.0, "Z": 4.2 },
-      "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 0,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "KEY_01",
-      "LinkedSlotIndices": [1]
-    },
-    {
-      "Id": "ATM_RED",
-      "Color": "Red",
-      "Position": { "X": 3.5, "Y": 0.0, "Z": 1.8 },
-      "RotationY": 0.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 1,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_PURPLE",
-      "Color": "Purple",
-      "Position": { "X": 5.8, "Y": 0.0, "Z": 1.8 },
-      "RotationY": 0.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 2,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": [3]
-    },
-    {
-      "Id": "ATM_YELLOW",
-      "Color": "Yellow",
-      "Position": { "X": 7.6, "Y": 0.0, "Z": 4.2 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 3,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    }
-  ],
-  "Keycards": [
-    {
-      "Id": "KEY_01",
-      "DisplayName": "The Ma Tran 01",
-      "Position": { "X": 7.8, "Y": 0.8, "Z": 1.2 },
-      "PickupSize": { "X": 1.2, "Y": 1.5, "Z": 1.2 }
-    }
-  ],
-  "Lasers": [],
-  "Drones": []
+    "LevelId":  "LV06",
+    "LevelName":  "Chương 6 - Khoang Ngủ",
+    "RoomPrefabName":  "Room_06",
+    "TimeLimitSeconds":  110.0,
+    "ShapeCount":  4,
+    "GridWidth":  9,
+    "GridHeight":  6,
+    "CellSize":  1.0,
+    "GridOrigin":  {
+                       "X":  0.0,
+                       "Y":  0.0,
+                       "Z":  0.0
+                   },
+    "PlayerSpawn":  {
+                        "X":  1.5,
+                        "Y":  0.2,
+                        "Z":  1.2
+                    },
+    "DoorPosition":  {
+                         "X":  4.5,
+                         "Y":  1.25,
+                         "Z":  5.6
+                     },
+    "DoorTriggerSize":  {
+                            "X":  2.0,
+                            "Y":  2.5,
+                            "Z":  1.5
+                        },
+    "ClueText":  "Tìm thẻ cho trụ bị khóa, coi chừng hai mối dây liên kết, và một hình thứ tư đã thức dậy: viên nhộng (Capsule). Mã cửa từ trái sang: con mắt tròn, viên nhộng, ống trụ, viên nhộng.",
+    "TargetShapes":  [
+                         "Sphere",
+                         "Capsule",
+                         "Cylinder",
+                         "Capsule"
+                     ],
+    "BlockedCells":  [
+
+                     ],
+    "Atms":  [
+                 {
+                     "Id":  "ATM_GREEN",
+                     "Color":  "Green",
+                     "Position":  {
+                                      "X":  1.4,
+                                      "Y":  0.0,
+                                      "Z":  4.2
+                                  },
+                     "RotationY":  90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  0,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "KEY_01",
+                     "LinkedSlotIndices":  [
+                                               1
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_RED",
+                     "Color":  "Red",
+                     "Position":  {
+                                      "X":  3.5,
+                                      "Y":  0.0,
+                                      "Z":  1.8
+                                  },
+                     "RotationY":  0.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  1,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_PURPLE",
+                     "Color":  "Purple",
+                     "Position":  {
+                                      "X":  5.8,
+                                      "Y":  0.0,
+                                      "Z":  1.8
+                                  },
+                     "RotationY":  0.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  2,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+                                               3
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_YELLOW",
+                     "Color":  "Yellow",
+                     "Position":  {
+                                      "X":  7.6,
+                                      "Y":  0.0,
+                                      "Z":  4.2
+                                  },
+                     "RotationY":  -90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  3,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 }
+             ],
+    "Keycards":  [
+                     {
+                         "Id":  "KEY_01",
+                         "DisplayName":  "The Ma Tran 01",
+                         "Position":  {
+                                          "X":  7.8,
+                                          "Y":  0.8,
+                                          "Z":  1.2
+                                      },
+                         "PickupSize":  {
+                                            "X":  1.2,
+                                            "Y":  1.5,
+                                            "Z":  1.2
+                                        }
+                     }
+                 ],
+    "Lasers":  [
+
+               ],
+    "Drones":  [
+
+               ],
+    "LoreTitle":  "Hình dạng thứ tư",
+    "LoreText":  "Những khoang con nhộng xếp thành hàng, riêng khoang số 07 đã mở.\nHồ sơ ghi: “Đối tượng 07 tự nguyện.” Chữ ký bên dưới bị cào nát.",
+    "RadioIntro":  "Khoang số 07 mở sẵn từ lâu rồi... Đừng suy nghĩ nhiều vội, tìm thẻ từ và để ý hình thứ tư mới bật: viên nhộng."
 }

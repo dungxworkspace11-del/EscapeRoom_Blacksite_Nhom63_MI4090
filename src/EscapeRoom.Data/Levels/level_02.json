@@ -1,55 +1,116 @@
 {
-  "LevelId": "LV02",
-  "LevelName": "Man 2 - Dao vi tri",
-  "RoomPrefabName": "Room_Small",
-  "TimeLimitSeconds": 80.0,
-  "ShapeCount": 3,
-  "GridWidth": 6,
-  "GridHeight": 6,
-  "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 3.0, "Y": 0.2, "Z": 1.2 },
-  "DoorPosition": { "X": 3.0, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
-  "ClueText": "Goi y hinh hoc: Xanh la = 2 day tron | Do = 6 mat vuong | Tim = Khong co canh",
-  "TargetShapes": ["Cylinder", "Cube", "Sphere"],
-  "BlockedCells": [],
-  "Atms": [
-    {
-      "Id": "ATM_PURPLE",
-      "Color": "Purple",
-      "Position": { "X": 1.2, "Y": 0.0, "Z": 2.4 },
-      "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 2,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_GREEN",
-      "Color": "Green",
-      "Position": { "X": 4.8, "Y": 0.0, "Z": 2.4 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 0,
-      "InitialShape": "Sphere",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_RED",
-      "Color": "Red",
-      "Position": { "X": 1.2, "Y": 0.0, "Z": 4.4 },
-      "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 1,
-      "InitialShape": "Cylinder",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    }
-  ],
-  "Keycards": [],
-  "Lasers": [],
-  "Drones": []
+    "LevelId":  "LV02",
+    "LevelName":  "Chương 2 - Buồng Khử Trùng",
+    "RoomPrefabName":  "Room_02",
+    "TimeLimitSeconds":  80.0,
+    "ShapeCount":  3,
+    "GridWidth":  6,
+    "GridHeight":  6,
+    "CellSize":  1.0,
+    "GridOrigin":  {
+                       "X":  0.0,
+                       "Y":  0.0,
+                       "Z":  0.0
+                   },
+    "PlayerSpawn":  {
+                        "X":  3.0,
+                        "Y":  0.2,
+                        "Z":  1.2
+                    },
+    "DoorPosition":  {
+                         "X":  3.0,
+                         "Y":  1.25,
+                         "Z":  5.6
+                     },
+    "DoorTriggerSize":  {
+                            "X":  2.0,
+                            "Y":  2.5,
+                            "Z":  1.5
+                        },
+    "ClueText":  "Đừng nhìn trụ đứng ở đâu, hãy nhìn nó xoay cột nào. Từ trái sang, cửa muốn thấy: thứ vừa lăn được vừa đứng được trên đáy phẳng, thứ có tám góc, thứ lăn được về mọi phía.",
+    "TargetShapes":  [
+                         "Cylinder",
+                         "Cube",
+                         "Sphere"
+                     ],
+    "BlockedCells":  [
+
+                     ],
+    "Atms":  [
+                 {
+                     "Id":  "ATM_PURPLE",
+                     "Color":  "Purple",
+                     "Position":  {
+                                      "X":  1.2,
+                                      "Y":  0.0,
+                                      "Z":  2.4
+                                  },
+                     "RotationY":  90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  2,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_GREEN",
+                     "Color":  "Green",
+                     "Position":  {
+                                      "X":  4.8,
+                                      "Y":  0.0,
+                                      "Z":  2.4
+                                  },
+                     "RotationY":  -90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  0,
+                     "InitialShape":  "Sphere",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_RED",
+                     "Color":  "Red",
+                     "Position":  {
+                                      "X":  1.2,
+                                      "Y":  0.0,
+                                      "Z":  4.4
+                                  },
+                     "RotationY":  90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  1,
+                     "InitialShape":  "Cylinder",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 }
+             ],
+    "Keycards":  [
+
+                 ],
+    "Lasers":  [
+
+               ],
+    "Drones":  [
+
+               ],
+    "LoreTitle":  "Đừng tin vào vị trí",
+    "LoreText":  "Hơi thuốc sát trùng vẫn đọng trên kính.\n“Sau sự cố, họ lắp lại các trụ trong lúc hoảng loạn. Thứ đứng bên trái chưa chắc điều khiển bên trái.” — K.",
+    "RadioIntro":  "Cẩn thận mùi sát trùng nhé. Đám kỹ sư lắp ngược dây các trạm khóa rồi — đừng tin vị trí đứng, cứ nhìn thẳng vào hàng khối đèn trên cửa ấy."
 }

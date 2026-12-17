@@ -1,90 +1,200 @@
 {
-  "LevelId": "LV08",
-  "LevelName": "Man 8 - Mat than tuan tra",
-  "RoomPrefabName": "Room_Partitioned",
-  "TimeLimitSeconds": 115.0,
-  "ShapeCount": 4,
-  "GridWidth": 9,
-  "GridHeight": 9,
-  "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 1.5, "Y": 0.2, "Z": 1.5 },
-  "DoorPosition": { "X": 7.5, "Y": 1.25, "Z": 8.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
-  "ClueText": "Ne Drone tuan tra o hanh lang giua! Dich: Cylinder - Capsule - Cube - Sphere",
-  "TargetShapes": ["Cylinder", "Capsule", "Cube", "Sphere"],
-  "BlockedCells": [
-    { "X": 3, "Z": 1 },
-    { "X": 3, "Z": 2 },
-    { "X": 3, "Z": 3 },
-    { "X": 3, "Z": 4 },
-    { "X": 3, "Z": 5 },
-    { "X": 6, "Z": 3 },
-    { "X": 6, "Z": 4 },
-    { "X": 6, "Z": 5 },
-    { "X": 6, "Z": 6 },
-    { "X": 6, "Z": 7 }
-  ],
-  "Atms": [
-    {
-      "Id": "ATM_GREEN",
-      "Color": "Green",
-      "Position": { "X": 1.2, "Y": 0.0, "Z": 7.5 },
-      "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 0,
-      "InitialShape": "Sphere",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_RED",
-      "Color": "Red",
-      "Position": { "X": 4.5, "Y": 0.0, "Z": 7.8 },
-      "RotationY": 180.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 1,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_PURPLE",
-      "Color": "Purple",
-      "Position": { "X": 4.5, "Y": 0.0, "Z": 1.2 },
-      "RotationY": 0.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 2,
-      "InitialShape": "Capsule",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_YELLOW",
-      "Color": "Yellow",
-      "Position": { "X": 7.8, "Y": 0.0, "Z": 4.5 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 3,
-      "InitialShape": "Cylinder",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    }
-  ],
-  "Keycards": [],
-  "Lasers": [],
-  "Drones": [
-    {
-      "Id": "DRONE_01",
-      "Difficulty": "Easy",
-      "Speed": 2.2,
-      "AlertRadius": 4.5,
-      "CatchRadius": 1.2,
-      "Waypoints": [
-        { "X": 4.5, "Y": 1.6, "Z": 1.5 },
-        { "X": 4.5, "Y": 1.6, "Z": 7.5 },
-        { "X": 1.5, "Y": 1.6, "Z": 7.5 }
-      ]
-    }
-  ]
+    "LevelId":  "LV08",
+    "LevelName":  "Chương 8 - Trạm An Ninh",
+    "RoomPrefabName":  "Room_08",
+    "TimeLimitSeconds":  115.0,
+    "ShapeCount":  4,
+    "GridWidth":  9,
+    "GridHeight":  9,
+    "CellSize":  1.0,
+    "GridOrigin":  {
+                       "X":  0.0,
+                       "Y":  0.0,
+                       "Z":  0.0
+                   },
+    "PlayerSpawn":  {
+                        "X":  1.5,
+                        "Y":  0.2,
+                        "Z":  1.5
+                    },
+    "DoorPosition":  {
+                         "X":  7.5,
+                         "Y":  1.25,
+                         "Z":  8.6
+                     },
+    "DoorTriggerSize":  {
+                            "X":  2.0,
+                            "Y":  2.5,
+                            "Z":  1.5
+                        },
+    "ClueText":  "Một drone đang tuần tra và sẽ báo động nếu bạn đến quá gần, hãy học đường bay của nó. Mã cửa từ trái sang: ống trụ, viên nhộng, chiếc hộp vuông, con mắt tròn.",
+    "TargetShapes":  [
+                         "Cylinder",
+                         "Capsule",
+                         "Cube",
+                         "Sphere"
+                     ],
+    "BlockedCells":  [
+                         {
+                             "X":  3,
+                             "Z":  1
+                         },
+                         {
+                             "X":  3,
+                             "Z":  2
+                         },
+                         {
+                             "X":  3,
+                             "Z":  3
+                         },
+                         {
+                             "X":  3,
+                             "Z":  4
+                         },
+                         {
+                             "X":  3,
+                             "Z":  5
+                         },
+                         {
+                             "X":  6,
+                             "Z":  3
+                         },
+                         {
+                             "X":  6,
+                             "Z":  4
+                         },
+                         {
+                             "X":  6,
+                             "Z":  5
+                         },
+                         {
+                             "X":  6,
+                             "Z":  6
+                         },
+                         {
+                             "X":  6,
+                             "Z":  7
+                         }
+                     ],
+    "Atms":  [
+                 {
+                     "Id":  "ATM_GREEN",
+                     "Color":  "Green",
+                     "Position":  {
+                                      "X":  1.2,
+                                      "Y":  0.0,
+                                      "Z":  7.5
+                                  },
+                     "RotationY":  90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  0,
+                     "InitialShape":  "Sphere",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_RED",
+                     "Color":  "Red",
+                     "Position":  {
+                                      "X":  4.5,
+                                      "Y":  0.0,
+                                      "Z":  7.8
+                                  },
+                     "RotationY":  180.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  1,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_PURPLE",
+                     "Color":  "Purple",
+                     "Position":  {
+                                      "X":  4.5,
+                                      "Y":  0.0,
+                                      "Z":  1.2
+                                  },
+                     "RotationY":  0.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  2,
+                     "InitialShape":  "Capsule",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_YELLOW",
+                     "Color":  "Yellow",
+                     "Position":  {
+                                      "X":  7.8,
+                                      "Y":  0.0,
+                                      "Z":  4.5
+                                  },
+                     "RotationY":  -90.0,
+                     "TriggerSize":  {
+                                         "X":  1.8,
+                                         "Y":  2.2,
+                                         "Z":  1.8
+                                     },
+                     "TargetSlotIndex":  3,
+                     "InitialShape":  "Cylinder",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 }
+             ],
+    "Keycards":  [
+
+                 ],
+    "Lasers":  [
+
+               ],
+    "Drones":  [
+                   {
+                       "Id":  "DRONE_01",
+                       "Difficulty":  "Easy",
+                       "Speed":  2.2,
+                       "AlertRadius":  4.5,
+                       "CatchRadius":  1.2,
+                       "Waypoints":  [
+                                         {
+                                             "X":  4.5,
+                                             "Y":  1.6,
+                                             "Z":  1.5
+                                         },
+                                         {
+                                             "X":  4.5,
+                                             "Y":  1.6,
+                                             "Z":  7.5
+                                         },
+                                         {
+                                             "X":  1.5,
+                                             "Y":  1.6,
+                                             "Z":  7.5
+                                         }
+                                     ]
+                   }
+               ],
+    "LoreTitle":  "Kẻ đầu tiên thức dậy",
+    "LoreText":  "Màn hình giám sát vẫn sáng, chiếu lại cảnh bạn đi qua bảy căn phòng trước.\nCó người đã xem bạn từ đầu. Sau lưng, tiếng cánh quạt bắt đầu quay.",
+    "RadioIntro":  "Coi chừng sau lưng! Có con Drone tuần tra vừa khởi động. Học nhịp bay của nó rồi tránh vùng đèn quét đỏ ra nhé."
 }

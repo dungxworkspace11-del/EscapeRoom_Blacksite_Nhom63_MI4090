@@ -1,55 +1,116 @@
 {
-  "LevelId": "LV01",
-  "LevelName": "Man 1 - Khoi dong",
-  "RoomPrefabName": "Room_Small",
-  "TimeLimitSeconds": 90.0,
-  "ShapeCount": 3,
-  "GridWidth": 6,
-  "GridHeight": 6,
-  "CellSize": 1.0,
-  "GridOrigin": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
-  "PlayerSpawn": { "X": 3.0, "Y": 0.2, "Z": 1.2 },
-  "DoorPosition": { "X": 3.0, "Y": 1.25, "Z": 5.6 },
-  "DoorTriggerSize": { "X": 2.0, "Y": 2.5, "Z": 1.5 },
-  "ClueText": "Dap an mo cua: Xanh la = Cube | Do = Sphere | Tim = Cylinder",
-  "TargetShapes": ["Cube", "Sphere", "Cylinder"],
-  "BlockedCells": [],
-  "Atms": [
-    {
-      "Id": "ATM_GREEN",
-      "Color": "Green",
-      "Position": { "X": 1.2, "Y": 0.0, "Z": 3.0 },
-      "RotationY": 90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 0,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_RED",
-      "Color": "Red",
-      "Position": { "X": 3.0, "Y": 0.0, "Z": 3.2 },
-      "RotationY": 180.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 1,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    },
-    {
-      "Id": "ATM_PURPLE",
-      "Color": "Purple",
-      "Position": { "X": 4.8, "Y": 0.0, "Z": 3.0 },
-      "RotationY": -90.0,
-      "TriggerSize": { "X": 1.8, "Y": 2.2, "Z": 1.8 },
-      "TargetSlotIndex": 2,
-      "InitialShape": "Cube",
-      "RequiredKeycardId": "",
-      "LinkedSlotIndices": []
-    }
-  ],
-  "Keycards": [],
-  "Lasers": [],
-  "Drones": []
+    "LevelId":  "LV01",
+    "LevelName":  "Phân Khu A1 - Khu Buồng Giam",
+    "RoomPrefabName":  "Room_01",
+    "TimeLimitSeconds":  120.0,
+    "ShapeCount":  3,
+    "GridWidth":  12,
+    "GridHeight":  12,
+    "CellSize":  1.0,
+    "GridOrigin":  {
+                       "X":  0.0,
+                       "Y":  0.0,
+                       "Z":  0.0
+                   },
+    "PlayerSpawn":  {
+                        "X":  3.0,
+                        "Y":  0.05,
+                        "Z":  2.5
+                    },
+    "DoorPosition":  {
+                         "X":  9.0,
+                         "Y":  1.25,
+                         "Z":  11.6
+                     },
+    "DoorTriggerSize":  {
+                            "X":  2.4,
+                            "Y":  2.8,
+                            "Z":  1.6
+                        },
+    "ClueText":  "Khóa quang-cơ 3 ngàm: Xanh lá = Vuông (Cube), Đỏ = Cầu (Sphere), Tím = Trụ (Cylinder). Xoay đúng cả 3 bảng khóa gắn tường để mở cổng.",
+    "TargetShapes":  [
+                         "Cube",
+                         "Sphere",
+                         "Cylinder"
+                     ],
+    "BlockedCells":  [
+
+                     ],
+    "Atms":  [
+                 {
+                     "Id":  "ATM_GREEN",
+                     "Color":  "Green",
+                     "Position":  {
+                                      "X":  0.48,
+                                      "Y":  0.0,
+                                      "Z":  8.5
+                                  },
+                     "RotationY":  90.0,
+                     "TriggerSize":  {
+                                         "X":  2.2,
+                                         "Y":  2.2,
+                                         "Z":  2.2
+                                     },
+                     "TargetSlotIndex":  0,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_RED",
+                     "Color":  "Red",
+                     "Position":  {
+                                      "X":  3.5,
+                                      "Y":  0.0,
+                                      "Z":  11.52
+                                  },
+                     "RotationY":  180.0,
+                     "TriggerSize":  {
+                                         "X":  2.2,
+                                         "Y":  2.2,
+                                         "Z":  2.2
+                                     },
+                     "TargetSlotIndex":  1,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 },
+                 {
+                     "Id":  "ATM_PURPLE",
+                     "Color":  "Purple",
+                     "Position":  {
+                                      "X":  11.52,
+                                      "Y":  0.0,
+                                      "Z":  6.5
+                                  },
+                     "RotationY":  -90.0,
+                     "TriggerSize":  {
+                                         "X":  2.2,
+                                         "Y":  2.2,
+                                         "Z":  2.2
+                                     },
+                     "TargetSlotIndex":  2,
+                     "InitialShape":  "Cube",
+                     "RequiredKeycardId":  "",
+                     "LinkedSlotIndices":  [
+
+                                           ]
+                 }
+             ],
+    "Keycards":  [
+
+                 ],
+    "Lasers":  [
+
+               ],
+    "Drones":  [
+
+               ],
+    "LoreTitle":  "Mất điện cục bộ — Buồng 09 mở khóa",
+    "LoreText":  "Đèn hành lang chớp tắt khi máy phát dự phòng khởi động. Cửa buồng giam số 09 bung chốt, còn cổng thoát khu vực đã tự động niêm phong theo Giao thức Phong Tỏa.",
+    "RadioIntro":  "Này... cậu tỉnh rồi à? Cúp điện cục bộ làm chốt buồng giam bung ra, nhưng cổng thoát hiểm vẫn khóa cứng. Cứ bình tĩnh, tôi đang nối dây qua vòng tay của cậu đây."
 }

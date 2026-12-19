@@ -20,22 +20,22 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientSkyColor: {r: 0.048, g: 0.068, b: 0.098, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 3
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 0}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
   m_HaloTexture: {fileID: 0}
   m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
-  m_DefaultReflectionMode: 0
+  m_DefaultReflectionMode: 1
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 1
+  m_ReflectionIntensity: 0.35
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
   m_UseRadianceAmbientProbe: 0
@@ -198,7 +198,136 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &113103519
+--- !u!1 &577818108
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 577818110}
+  - component: {fileID: 577818109}
+  m_Layer: 0
+  m_Name: SFX_Loop_Source
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!82 &577818109
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 577818108}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.7
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &577818110
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 577818108}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 924128795}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &639584887
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -255,10 +384,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ecfd442f8c0c70247be7f4fda132268f, type: 3}
---- !u!114 &113103520 stripped
+--- !u!114 &639584888 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8926797987650258957, guid: ecfd442f8c0c70247be7f4fda132268f, type: 3}
-  m_PrefabInstance: {fileID: 113103519}
+  m_PrefabInstance: {fileID: 639584887}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -266,10 +395,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fda768bbe773d424e9a495453686c0b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Player.PlayerRigController
---- !u!4 &113103521 stripped
+--- !u!4 &639584889 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3749810075549200221, guid: ecfd442f8c0c70247be7f4fda132268f, type: 3}
-  m_PrefabInstance: {fileID: 113103519}
+  m_PrefabInstance: {fileID: 639584887}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &702045836
 GameObject:
@@ -535,16 +664,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ad301ccdaea9f74c94f1fb441335ab1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Builder.FacilityLightingPreset
-  _ambientFlatColor: {r: 0.05, g: 0.07, b: 0.1, a: 1}
+  _ambientFlatColor: {r: 0.048, g: 0.068, b: 0.098, a: 1}
   _indoorDirectionalIntensity: 0
-  _sectorAFogColor: {r: 0.05, g: 0.07, b: 0.11, a: 1}
+  _reflectionIntensity: 0.35
+  _sectorAFogColor: {r: 0.016, g: 0.026, b: 0.038, a: 1}
   _sectorBFogColor: {r: 0.04, g: 0.09, b: 0.09, a: 1}
   _sectorCFogColor: {r: 0.11, g: 0.05, b: 0.06, a: 1}
   _sectorDFogColor: {r: 0.07, g: 0.04, b: 0.11, a: 1}
-  _sectorADensity: 0.022
+  _sectorEFogColor: {r: 0.032, g: 0.014, b: 0.044, a: 1}
+  _sectorADensity: 0.011
   _sectorBDensity: 0.026
   _sectorCDensity: 0.03
   _sectorDDensity: 0.036
+  _sectorEDensity: 0.023
 --- !u!4 &884531261
 Transform:
   m_ObjectHideFlags: 0
@@ -722,6 +854,7 @@ MonoBehaviour:
   _bgmSourceB: {fileID: 905677698}
   _ambienceSource: {fileID: 708961551}
   _sfxSource: {fileID: 1974001507}
+  _sfxLoopSource: {fileID: 577818109}
   _heartbeatSource: {fileID: 1672583642}
   _bgmClip: {fileID: 8300000, guid: 1d8ffbb70dc716646abe11dba492a567, type: 3}
   _bgmTensionClip: {fileID: 8300000, guid: 2de937b859f59354db74282032b23fa9, type: 3}
@@ -731,23 +864,30 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 10dbe0d3efc047c49ade2a16910ba3d5, type: 3}
   - {fileID: 8300000, guid: 6429ef6fc932abf48bd557105f587cfb, type: 3}
   _ambienceVolumeScale: 0.55
-  _atmInteractClip: {fileID: 8300000, guid: a76f56316863e184ab915e2cee3d3f86, type: 3}
-  _atmLockedClip: {fileID: 8300000, guid: a218a702531d56247a6835d18ecb1892, type: 3}
-  _atmUnlockedClip: {fileID: 8300000, guid: c061258629c4251458479fd69e6eeadc, type: 3}
-  _keycardPickupClip: {fileID: 8300000, guid: d69cbf7eaabc7144c9c3d26a9a15e68b, type: 3}
-  _laserHitClip: {fileID: 8300000, guid: 2f5b6c6427417224ca2de0107826e6b6, type: 3}
-  _droneAlertClip: {fileID: 8300000, guid: eecbbe738858027488ed9a7a0c2a5df1, type: 3}
-  _doorUnlockedClip: {fileID: 8300000, guid: ec5ec348a6635df45b23a70c45d3ae7a, type: 3}
-  _victoryClip: {fileID: 8300000, guid: 067bfdf3e348fb049ba4cb54b5525b31, type: 3}
-  _gameOverClip: {fileID: 8300000, guid: fae646e294e83b8429734823243ff0c9, type: 3}
-  _uiClickClip: {fileID: 8300000, guid: f2c9c88d2015aff438a58ace42418c1c, type: 3}
-  _toastClip: {fileID: 8300000, guid: 36d5530864fc4154a986607587c5d23a, type: 3}
-  _radioOpenClip: {fileID: 8300000, guid: a76f56316863e184ab915e2cee3d3f86, type: 3}
-  _radioCloseClip: {fileID: 8300000, guid: f2c9c88d2015aff438a58ace42418c1c, type: 3}
-  _typewriterBlipClip: {fileID: 8300000, guid: 25bd8e2ea66a25640a9dc37297e35972, type: 3}
-  _viewToggleClip: {fileID: 8300000, guid: f2c9c88d2015aff438a58ace42418c1c, type: 3}
-  _flashlightToggleClip: {fileID: 8300000, guid: 465925ba0cf57bc4080551b9b8b5ac2e, type: 3}
+  _atmInteractClip: {fileID: 8300000, guid: f156ffcabe1af3a4aa3f3fa8f37f63ac, type: 3}
+  _atmLockedClip: {fileID: 8300000, guid: dcf08540afb8e9f48909792f1521fbc1, type: 3}
+  _atmUnlockedClip: {fileID: 8300000, guid: e32618cbd60c5bb4c9e22abebb5603e7, type: 3}
+  _keycardPickupClip: {fileID: 8300000, guid: acf2f5951286b1a4da63ff34fbec310d, type: 3}
+  _laserHitClip: {fileID: 8300000, guid: f3dd2fd746ff53241a4e880867da792f, type: 3}
+  _droneAlertClip: {fileID: 8300000, guid: 603d400d66fc41a4590b8d830ebf396f, type: 3}
+  _doorUnlockedClip: {fileID: 8300000, guid: e4d2703df8542cb4d92ccea064ff71bc, type: 3}
+  _victoryClip: {fileID: 8300000, guid: 310d971409bcd904a8dec00e36b651ed, type: 3}
+  _gameOverClip: {fileID: 8300000, guid: bcbf84b35e261064eb55fe658603cc46, type: 3}
+  _uiClickClip: {fileID: 8300000, guid: 761022f30d293a343ad7e794a7467652, type: 3}
+  _toastClip: {fileID: 8300000, guid: 8ed19b64514b9ff4fb8fdabc5491acd9, type: 3}
+  _radioOpenClip: {fileID: 8300000, guid: 872d0ac619b9a8847b6fdb2d3121d47c, type: 3}
+  _radioCloseClip: {fileID: 8300000, guid: 10217596db4c9514c8076dfe840b237a, type: 3}
+  _typewriterBlipClip: {fileID: 8300000, guid: 76f887803323a8c40aee75ec4f570a8c, type: 3}
+  _viewToggleClip: {fileID: 8300000, guid: 89d9412011c6ab5429c147ea2a62dc83, type: 3}
+  _flashlightToggleClip: {fileID: 8300000, guid: 8eb5e758720eab040ab861ffa84159c8, type: 3}
   _heartbeatClip: {fileID: 8300000, guid: 36d5530864fc4154a986607587c5d23a, type: 3}
+  _doorUnlockBeepClip: {fileID: 0}
+  _doorThudClip: {fileID: 0}
+  _hologramOpenClip: {fileID: 8300000, guid: e718b031ae249f248a5e8466e035ae5b, type: 3}
+  _hologramCloseClip: {fileID: 8300000, guid: 035d04339a6d32c4594201bd03a70a58, type: 3}
+  _hackDecryptLoopClip: {fileID: 8300000, guid: b6c1b3cd2ec84b04d918f04b07e9e436, type: 3}
+  _hackSuccessClip: {fileID: 8300000, guid: 61571a949b1e4d64eb7e1538d3d507b1, type: 3}
+  _phoneToggleClip: {fileID: 8300000, guid: 11552a949f8c95643aadd6a707defce2, type: 3}
 --- !u!4 &924128795
 Transform:
   m_ObjectHideFlags: 0
@@ -766,6 +906,7 @@ Transform:
   - {fileID: 708961552}
   - {fileID: 1974001508}
   - {fileID: 1672583643}
+  - {fileID: 577818110}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1091731975
@@ -866,7 +1007,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca2ae0bd2733dd94599c5a405f4e7760, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EscapeRoom.App.Input.UnityInputAdapter
-  _playerCapsuleTransform: {fileID: 113103521}
+  _playerCapsuleTransform: {fileID: 639584889}
 --- !u!4 &1091731979
 Transform:
   m_ObjectHideFlags: 0
@@ -899,7 +1040,7 @@ MonoBehaviour:
   _vfxPool: {fileID: 0}
   _audioManager: {fileID: 924128794}
   _hudView: {fileID: 1091731982}
-  _playerRig: {fileID: 113103520}
+  _playerRig: {fileID: 639584888}
   _feedbackMediator: {fileID: 1829717636}
   _gameFeelController: {fileID: 702045838}
   _lightingPreset: {fileID: 884531260}
@@ -923,6 +1064,9 @@ MonoBehaviour:
   _radioCommsView: {fileID: 0}
   _toastView: {fileID: 0}
   _clueInspectOverlay: {fileID: 0}
+  _saveSlotMenuModal: {fileID: 0}
+  _computerHologramModal: {fileID: 0}
+  _walkiePhoneOverlay: {fileID: 0}
 --- !u!1 &1525396406
 GameObject:
   m_ObjectHideFlags: 0
@@ -1542,4 +1686,4 @@ SceneRoots:
   - {fileID: 702045839}
   - {fileID: 884531261}
   - {fileID: 924128795}
-  - {fileID: 113103519}
+  - {fileID: 639584887}

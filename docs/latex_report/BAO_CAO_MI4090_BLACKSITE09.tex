@@ -1,0 +1,967 @@
+\documentclass[12pt,a4paper]{report}
+
+% --- Ma hoa tieng Viet tuong thich pdfLaTeX (Overleaf & MiKTeX) ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% --- Can le chuan Do an DH Bach Khoa Ha Noi ---
+\usepackage[top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\emergencystretch=2em
+
+% --- Toan hoc, Bang bieu, Mau sac, Header/Footer ---
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{hyperref}
+
+% --- Do hoa vector TikZ ---
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.multipart, fit, backgrounds, calc}
+
+% --- Bang mau hoc thuat BLACKSITE-09 ---
+\definecolor{hustRed}{RGB}{165, 28, 48}
+\definecolor{deepNavy}{RGB}{15, 36, 62}
+\definecolor{entityFill}{RGB}{224, 242, 254}
+\definecolor{entityBorder}{RGB}{3, 105, 161}
+\definecolor{controlFill}{RGB}{254, 243, 199}
+\definecolor{controlBorder}{RGB}{180, 83, 9}
+\definecolor{boundaryFill}{RGB}{220, 252, 231}
+\definecolor{boundaryBorder}{RGB}{21, 128, 61}
+\definecolor{ifaceFill}{RGB}{243, 232, 255}
+\definecolor{ifaceBorder}{RGB}{126, 34, 206}
+\definecolor{codeBg}{RGB}{248, 250, 252}
+\definecolor{codeKw}{RGB}{29, 78, 216}
+\definecolor{codeStr}{RGB}{180, 83, 9}
+\definecolor{codeCom}{RGB}{100, 116, 139}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=deepNavy,
+    urlcolor=entityBorder,
+    citecolor=hustRed,
+    pdftitle={Bao cao Do an MI4090 - BLACKSITE-09 Escape Room 3D},
+    pdfauthor={Nhom Do an MI4090 - HUST}
+}
+
+% --- Dinh dang Header / Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{gray}{MI4090 -- Lập trình Hướng đối tượng}}
+\fancyhead[R]{\small\textcolor{gray}{Đồ án: BLACKSITE-09 Escape Room 3D}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Dinh dang tieu de Chuong ---
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{deepNavy}}{\chaptertitlename\ \thechapter}{10pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-15pt}{18pt}
+
+% --- Cau hinh khoi ma nguon C# ---
+\lstdefinelanguage{CSharp}{
+    morekeywords={abstract, as, base, bool, break, byte, case, catch, char, checked, class, const, continue, decimal, default, delegate, do, double, else, enum, event, explicit, extern, false, finally, fixed, float, for, foreach, goto, if, implicit, in, int, interface, internal, is, lock, long, namespace, new, null, object, operator, out, override, params, private, protected, public, readonly, ref, return, sbyte, sealed, short, sizeof, stackalloc, static, string, struct, switch, this, throw, true, try, typeof, uint, ulong, unchecked, unsafe, ushort, using, var, virtual, void, volatile, while, yield, get, set},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]"
+}
+
+\lstset{
+    language=CSharp,
+    backgroundcolor=\color{codeBg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\bfseries\color{codeKw},
+    commentstyle=\itshape\color{codeCom},
+    stringstyle=\color{codeStr},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b
+}
+
+% --- Dinh nghia kieu nut UML trong TikZ ---
+\tikzset{
+    umlclass/.style={
+        rectangle split,
+        rectangle split parts=3,
+        draw=#1,
+        thick,
+        rounded corners=2pt,
+        fill=white,
+        align=left,
+        font=\scriptsize,
+        inner sep=4pt
+    },
+    umlinherit/.style={-{Triangle[open, length=6pt, width=5pt]}, thick, draw=deepNavy},
+    umlrealize/.style={-{Triangle[open, length=6pt, width=5pt]}, dashed, thick, draw=ifaceBorder},
+    umlcomp/.style={{Diamond[length=7pt, width=5pt]}-, thick, draw=deepNavy},
+    umlaggr/.style={{Diamond[open, length=7pt, width=5pt]}-, thick, draw=entityBorder},
+    umlassoc/.style={-{Stealth[length=5pt]}, thick, draw=black!75},
+    umldep/.style={-{Stealth[length=5pt]}, dashed, draw=gray!80!black}
+}
+
+\begin{document}
+
+% =========================================================================
+% TRANG BIA CHUAN DO AN DH BACH KHOA HA NOI
+% =========================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=2pt, color=deepNavy]
+        ($(current page.north west)+(1.5cm,-1.5cm)$) rectangle
+        ($(current page.south east)+(-1.5cm,1.5cm)$);
+    \draw[line width=0.6pt, color=hustRed]
+        ($(current page.north west)+(1.7cm,-1.7cm)$) rectangle
+        ($(current page.south east)+(-1.7cm,1.7cm)$);
+\end{tikzpicture}
+
+\centering
+\vspace*{0.6cm}
+{\large \textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[4pt]
+{\normalsize \textbf{KHOA TOÁN -- TIN}}\\[1.4cm]
+
+{\Large \textbf{BÁO CÁO ĐỒ ÁN MÔN HỌC}}\\[8pt]
+{\large \textcolor{hustRed}{\textbf{MI4090 -- LẬP TRÌNH HƯỚNG ĐỐI TƯỢNG}}}\\[1.5cm]
+
+\rule{\textwidth}{1.2pt}\\[10pt]
+{\LARGE \bfseries \color{deepNavy} XÂY DỰNG TRÒ CHƠI GIẢI ĐỐ THOÁT HIỂM 3D\\[6pt] ``BLACKSITE-09'' THEO KIẾN TRÚC HƯỚNG ĐỐI TƯỢNG 3 TẦNG}\\[10pt]
+\rule{\textwidth}{1.2pt}\\[1.6cm]
+
+\begin{tabular}{rl}
+    \textbf{Giảng viên hướng dẫn:} & Giảng viên bộ môn MI4090 \\[6pt]
+    \textbf{Nhóm thực hiện:}       & Nhóm Đồ án EscapeRoom\_NhomXX\_v2026 \\[6pt]
+    \textbf{Công nghệ sử dụng:}    & C\# (.NET 10 / Unity 6 URP), Newtonsoft.Json, xUnit \\[6pt]
+    \textbf{Kiểm chứng:}           & 44/44 Unit Tests PASS \textbar{} 10/10 Phân khu 3D \\[6pt]
+\end{tabular}
+
+\vfill
+{\normalsize \textbf{HÀ NỘI -- 2026}}
+\vspace*{0.6cm}
+\end{titlepage}
+
+% =========================================================================
+% MUC LUC & DANH MUC
+% =========================================================================
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+% =========================================================================
+% CHUONG 1: DAT VAN DE & DAC TA HE THONG
+% =========================================================================
+\chapter{Đặt vấn đề và Đặc tả Hệ thống}
+
+\section{Bối cảnh bài toán BLACKSITE-09}
+Trong thực tế phát triển trò chơi bằng Unity, lỗi kiến trúc phổ biến nhất là đặt toàn bộ nghiệp vụ, trạng thái và dữ liệu trực tiếp vào các lớp \texttt{MonoBehaviour}. Cách làm này dẫn đến hiện tượng phụ thuộc chặt vào engine, không thể kiểm thử đơn vị (Unit Test) độc lập và vi phạm nghiêm trọng các nguyên lý SOLID.
+
+Đồ án \textbf{BLACKSITE-09} giải quyết triệt để vấn đề này bằng việc xây dựng trò chơi giải đố thoát hiểm góc nhìn thứ nhất/thứ ba (FPS/TPS) gồm 10 phân khu liên hoàn (\texttt{LV01}--\texttt{LV10}) trên nền tảng \textbf{kiến trúc 3 tầng tách biệt hoàn toàn}:
+\begin{itemize}[noitemsep]
+    \item \textbf{Tầng Lõi (\texttt{EscapeRoom.Core}):} Chứa 100\% thực thể miền (Entity), máy trạng thái (FSM), thuật toán AI ($A^*$), bộ giải gợi ý (BFS), phát hiện va chạm (Swept AABB) và các hợp đồng giao diện (\texttt{CoreInterfaces.cs}). \textbf{Không có bất kỳ \texttt{using UnityEngine;}} nào.
+    \item \textbf{Tầng Dữ liệu (\texttt{EscapeRoom.Data}):} Triển khai đọc/ghi JSON cho 10 màn chơi (\texttt{level\_01..10.json}), cấu hình cân bằng (\texttt{config.json}), lưu/tải trạng thái (\texttt{JsonSaveManager}) và bộ kiểm tra toàn vẹn dữ liệu.
+    \item \textbf{Tầng Ứng dụng (\texttt{EscapeRoom.App}):} Tầng Unity 6 URP đóng vai trò \emph{Composition Root} (\texttt{GameplayController}), hiển thị 3D (\texttt{Views}), giao diện người dùng (\texttt{UI}), âm thanh 5-bus (\texttt{Audio}), điều khiển nhân vật (\texttt{Player}), trợ lý AI \texttt{K.A.I.} (\texttt{CompanionDirector}) và chế độ quản trị (\texttt{AdminConsole\-Overlay}).
+\end{itemize}
+
+\section{Đặc tả các Ca sử dụng chính (Use Cases)}
+\begin{table}[H]
+\centering
+\caption{Danh mục 8 Ca sử dụng chính của hệ thống BLACKSITE-09}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\bfseries}l l X}
+\toprule
+Mã & Tên Ca sử dụng & Mô tả hành vi chính \\
+\midrule
+UC01 & Khởi chạy \& Chọn phân khu & Người chơi vào \texttt{Scene\_MainMenu}, khởi chạy chiến dịch xuyên suốt (\texttt{LV01}--\texttt{LV10}), chơi tiếp bản lưu gần nhất hoặc chọn trực tiếp phân khu. \\
+UC02 & Nhận bộ đàm \& Hack máy tính & Tại Phòng 1, nhặt Walkie-Phone (\texttt{[E]}), sau đó hack máy tính phân khu (\texttt{HackableComputerView}) qua màn hình Hologram để mở khóa cẩm nang và mã cửa. \\
+UC03 & Thu thập thẻ từ \& Mở khóa ATM & Nhặt \texttt{KeycardItem} phát sáng, tiếp cận trạm khóa bị niêm phong (\texttt{LockedAtmDecorator}) để mở niêm phong và xoay hình (\texttt{ShapeSlot}). \\
+UC04 & Xử lý khóa liên kết & Tương tác trạm khóa bọc \texttt{LinkedAtmDecorator} làm xoay đồng thời nhiều cột hình theo đúng quy tắc tổ hợp. \\
+UC05 & Né bẫy Laser \& Drone AI & Quan sát chu kỳ \texttt{LaserTrap} và né vùng quét của \texttt{SecurityDrone} (Easy tuần tra $R=1.9\text{m}$ / Hard $A^*$ $R=2.2\text{m}$). \\
+UC06 & Tra cứu Điện thoại \& Gợi ý & Mở Walkie-Phone (\texttt{[J]}) đọc dữ liệu đã hack, hướng dẫn, nhật ký K.A.I.; bấm \texttt{[H]} để K.A.I. chạy BFS (\texttt{PuzzleHintSolver}) sau khi đã hack phòng. \\
+UC07 & Quản lý File Lưu không giới hạn & Tạo không giới hạn tệp lưu đặt tên tùy ý, ghi đè, tải lại hoặc xóa (xác nhận 2 bước) qua \texttt{SaveSlotMenuModal} kèm \texttt{autosave} mỗi lần qua phòng. \\
+UC08 & Chế độ Quản trị (Admin Mode) & Bấm \texttt{[F1]} mở \texttt{AdminConsoleOverlay}: dịch chuyển 10 phòng, giải mã ngay, GodMode, đóng băng đồng hồ, NoClip \texttt{[F2]}, ẩn HUD \texttt{[F3]}, Reload JSON. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kiến trúc 3 tầng (Package Diagram)}
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    pkg/.style={rectangle, draw=#1, very thick, rounded corners=4pt, fill=#1!10, minimum width=4.6cm, minimum height=1.55cm, align=center, font=\small},
+    dep/.style={-{Stealth[length=6pt]}, dashed, very thick, draw=deepNavy}
+]
+    \node[pkg=boundaryBorder] (app) at (0, 3.8) {\textbf{EscapeRoom.App (Unity 6 URP)}\\ \scriptsize Bridge, UI, Views, Player, Audio, Input, Builder\\ \scriptsize \textit{49 Runtime + 5 Editor .cs}};
+    \node[pkg=controlBorder] (data) at (-5.2, 1.0) {\textbf{EscapeRoom.Data}\\ \scriptsize JsonLevelLoader, JsonSaveManager,\\ \scriptsize JsonHighScoreManager, Exceptions\\ \scriptsize \textit{5 .cs (Newtonsoft.Json)}};
+    \node[pkg=entityBorder] (core) at (0, -1.8) {\textbf{EscapeRoom.Core (Pure C\# .NET)}\\ \scriptsize Entities, Devices, World, AI, Rules, States, Commands, Interfaces\\ \scriptsize \textit{44 .cs --- 0\% UnityEngine}};
+    \node[pkg=ifaceBorder] (tests) at (5.4, 1.0) {\textbf{EscapeRoom.Core.Tests}\\ \scriptsize xUnit Suite (44/44 PASS)\\ \scriptsize \textit{7 .cs (Mock \& Test Doubles)}};
+
+    \draw[dep] (app.south west) -- node[above, sloped, font=\scriptsize] {depends on} (data.north);
+    \draw[dep] (app.south) -- node[fill=white, inner sep=2pt, font=\scriptsize, pos=0.5] {implements IInput, IHud, IAudio} (core.north);
+    \draw[dep] (data.south) -- node[below, sloped, font=\scriptsize] {implements ILevelRepo, ISaveStorage} (core.north west);
+    \draw[dep] (tests.south) -- node[below, sloped, font=\scriptsize] {verifies Core} (core.north east);
+\end{tikzpicture}%
+}
+\caption{Sơ đồ gói (Package Diagram) kiến trúc 3 tầng và nguyên lý đảo ngược phụ thuộc (DIP)}
+\end{figure}
+
+% =========================================================================
+% CHUONG 2: SO DO PHAN RA CHUC NANG
+% =========================================================================
+\chapter{Sơ đồ Phân rã Chức năng (Functional Decomposition)}
+
+\section{Cây phân rã chức năng 3 mức}
+Sơ đồ phân rã chức năng phân tách bài toán thoát hiểm BLACKSITE-09 thành 5 phân hệ chức năng độc lập ở mức 2 và 15 chức năng lá ở mức 3, ánh xạ trực tiếp sang cấu trúc thư mục và các lớp điều khiển trong mã nguồn.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    rootnode/.style={rectangle, draw=deepNavy, very thick, rounded corners=4pt, fill=deepNavy, text=white, font=\small\bfseries, minimum width=6.2cm, minimum height=0.95cm, align=center},
+    subnode/.style={rectangle, draw=#1, thick, rounded corners=3pt, fill=#1!14, font=\footnotesize\bfseries, text width=3.1cm, minimum height=1.0cm, align=center},
+    leafnode/.style={rectangle, draw=gray!65, rounded corners=2pt, fill=white, font=\scriptsize, text width=3.05cm, minimum height=0.78cm, align=center},
+    edge/.style={draw=deepNavy!80, thick}
+]
+    % Level 1
+    \node[rootnode] (root) at (0, 0) {HỆ THỐNG GAME THOÁT HIỂM 3D BLACKSITE-09};
+
+    % Level 2 (5 branches spaced evenly)
+    \node[subnode=entityBorder] (s1) at (-7.2, -2.0) {1. Quản lý Phiên \&\\Vòng đời Game};
+    \node[subnode=controlBorder] (s2) at (-3.6, -2.0) {2. Cơ chế Giải đố\\Khóa \& Thiết bị};
+    \node[subnode=hustRed] (s3) at (0.0, -2.0) {3. An ninh, Va chạm\\\& AI Tuần tra};
+    \node[subnode=boundaryBorder] (s4) at (3.6, -2.0) {4. Tương tác, K.A.I.\\\& Giao diện HUD};
+    \node[subnode=ifaceBorder] (s5) at (7.2, -2.0) {5. Lưu trữ JSON\\\& Công cụ Dev/Admin};
+
+    % Connect Level 1 -> Level 2
+    \coordinate (mid) at (0, -0.95);
+    \draw[edge] (root.south) -- (mid);
+    \draw[edge] (-7.2, -0.95) -- (7.2, -0.95);
+    \foreach \n in {s1, s2, s3, s4, s5} {
+        \draw[edge] (\n.north |- mid) -- (\n.north);
+    }
+
+    % Level 3 leaves positioned cleanly with relative below= spacing (zero overlap)
+    \node[leafnode, below=0.40cm of s1] (l11) {1.1 Menu chính \&\\Chuyển cảnh Portal};
+    \node[leafnode, below=0.30cm of l11] (l12) {1.2 Máy trạng thái\\5 chế độ (\texttt{GameState})};
+    \node[leafnode, below=0.30cm of l12] (l13) {1.3 Tính giờ, Điểm \&\\Chuyển Airlock 1--10};
+
+    \node[leafnode, below=0.40cm of s2] (l21) {2.1 Xoay cột hình\\(\texttt{ShapeSlot}, \texttt{AtmDevice})};
+    \node[leafnode, below=0.30cm of l21] (l22) {2.2 Decorator Thẻ từ\\\& Khóa Liên kết};
+    \node[leafnode, below=0.30cm of l22] (l23) {2.3 Mở cổng thoát hiểm\\(\texttt{DoorLock}) \& Gợi ý BFS};
+
+    \node[leafnode, below=0.40cm of s3] (l31) {3.1 Bẫy Laser chu kỳ\\(\texttt{LaserTrap})};
+    \node[leafnode, below=0.30cm of l31] (l32) {3.2 Drone FSM 4 trạng\\thái \& $A^*$ Min-Heap};
+    \node[leafnode, below=0.30cm of l32] (l33) {3.3 Quét va chạm\\Swept AABB};
+
+    \node[leafnode, below=0.40cm of s4] (l41) {4.1 Hack Máy tính\\Hologram \& Zoom Cam};
+    \node[leafnode, below=0.30cm of l41] (l42) {4.2 Điện thoại \texttt{[J]} \&\\Trợ lý Radio K.A.I.};
+    \node[leafnode, below=0.30cm of l42] (l43) {4.3 HUD góc phải,\\Âm thanh 5-Bus \& FPS/TPS};
+
+    \node[leafnode, below=0.40cm of s5] (l51) {5.1 Nạp 10 JSON màn\\chơi \& Lore tùy chỉnh};
+    \node[leafnode, below=0.30cm of l51] (l52) {5.2 Save/Load nhiều\\slot tùy tên \& Autosave};
+    \node[leafnode, below=0.30cm of l52] (l53) {5.3 Bảng Admin \texttt{[F1]},\\NoClip \texttt{[F2]}, Quay \texttt{[F3]}};
+
+    % Vertical spine per branch
+    \foreach \s/\a/\b/\c in {s1/l11/l12/l13, s2/l21/l22/l23, s3/l31/l32/l33, s4/l41/l42/l43, s5/l51/l52/l53} {
+        \draw[edge] (\s.south) -- (\a.north);
+        \draw[edge] (\a.south) -- (\b.north);
+        \draw[edge] (\b.south) -- (\c.north);
+    }
+\end{tikzpicture}%
+}
+\caption{Sơ đồ Phân rã Chức năng 3 mức của hệ thống BLACKSITE-09}
+\end{figure}
+
+\section{Bảng ánh xạ Phân hệ Chức năng sang Mô-đun Mã nguồn}
+\begin{table}[H]
+\centering
+\caption{Ánh xạ các nhánh chức năng sang tầng kiến trúc và lớp cài đặt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Phân hệ} & \textbf{Tầng chính} & \textbf{Các lớp đại diện trong dự án} \\
+\midrule
+1. Phiên \& Vòng đời & Core + App & \texttt{GameSession}, \texttt{GameStateMachine}, \texttt{RuleEngine}, \texttt{MainMenuController}, \texttt{SceneTransitionService} \\
+2. Giải đố \& Thiết bị & Core & \texttt{RoomLevel}, \texttt{AtmDevice}, \texttt{LockedAtmDecorator}, \texttt{LinkedAtmDecorator}, \texttt{ShapeSlot}, \texttt{DoorLock}, \texttt{PuzzleHintSolver} \\
+3. An ninh \& AI & Core & \texttt{SecurityDrone}, \texttt{DroneFsm}, \texttt{EasyPatrolStrategy}, \texttt{HardChaseStrategy}, \texttt{AStarPathfinder}, \texttt{LaserTrap}, \texttt{CollisionDetector} \\
+4. Tương tác \& HUD & App (UI/Views) & \texttt{HudView}, \texttt{ToastView}, \texttt{RadioCommsView}, \texttt{ComputerHologramModal}, \texttt{WalkiePhoneOverlay}, \texttt{CompanionDirector}, \texttt{HackableComputerView} \\
+5. Lưu trữ \& Admin & Data + App & \texttt{JsonLevelLoader}, \texttt{JsonSaveManager}, \texttt{SaveSlotRegistry}, \texttt{SaveSlotMenuModal}, \texttt{GameTextCatalog}, \texttt{AdminModeService}, \texttt{AdminConsoleOverlay} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================================
+% CHUONG 3: PHAN TICH & THIET KE HUONG DOI TUONG (TRONG TAM)
+% =========================================================================
+\chapter{Phân tích và Thiết kế Hướng Đối Tượng}
+
+\section{Phân loại Thực thể -- Biên -- Điều khiển (BCE Architecture)}
+Trong thiết kế hướng đối tượng chuẩn (Boundary -- Control -- Entity), việc phân tách rạch ròi vai trò của ba nhóm lớp giúp hệ thống dễ bảo trì, dễ kiểm thử và tránh phình to lớp trung tâm.
+
+\begin{table}[H]
+\centering
+\caption{Phân loại tổng thể các lớp theo mô hình Thực thể -- Điều khiển -- Biên (BCE)}
+{\small
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.7cm} p{4.2cm} X}
+\toprule
+Nhóm BCE & Vai trò & Các lớp thực tế trong BLACKSITE-09 \\
+\midrule
+\textcolor{entityBorder}{Entity (Thực thể)} & Lưu trữ trạng thái miền, bảo vệ bất biến (invariants) và nghiệp vụ nội tại; \textbf{thuần C\# 100\%}. & \texttt{RoomEntity}, \texttt{AtmDevice}, \texttt{DoorLock}, \texttt{ShapeSlot}, \texttt{KeycardItem}, \texttt{LaserTrap}, \texttt{SecurityDrone}, \texttt{RoomLevel}, \texttt{RoomGrid}, \texttt{GridCell}, \texttt{ClueNote}, \texttt{PlayerInventory}; cùng các Value Object \texttt{Vec3}, \texttt{AabbBounds}. \\
+\textcolor{controlBorder}{Control (Điều khiển)} & Điều phối luồng nghiệp vụ, vòng lặp cập nhật, thuật toán và trung gian sự kiện giữa Entity và Boundary. & \texttt{GameSession}, \texttt{RuleEngine}, \texttt{GameStateMachine}, \texttt{DroneFsm}, \texttt{PuzzleHintSolver}, \texttt{AStarPathfinder}, \texttt{CollisionDetector}, \texttt{GameplayController}, \texttt{CompanionDirector}, \texttt{GameplayFeedbackMediator}, \texttt{SaveSlotRegistry}, \texttt{AdminModeService}, \texttt{SceneTransitionService}. \\
+\textcolor{boundaryBorder}{Boundary (Biên)} & Giao tiếp với tác nhân ngoài: người dùng (UI/Input), phần cứng 3D/âm thanh (Unity Views/Audio) và hệ thống tệp (JSON). & \texttt{HudView}, \texttt{MainMenuController}, \texttt{ToastView}, \texttt{RadioCommsView}, \texttt{ComputerHologramModal}, \texttt{WalkiePhoneOverlay}, \texttt{SaveSlotMenuModal}, \texttt{AdminConsoleOverlay}; \texttt{AtmView}, \texttt{DoorView}, \texttt{DroneView}, \texttt{LaserView}, \texttt{HackableComputerView}; \texttt{UnityInputAdapter}, \texttt{AudioManager}, \texttt{JsonLevelLoader}, \texttt{JsonSaveManager}. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\section{Đặc tả chi tiết Toàn bộ 12 Lớp Thực thể (Entity Classes)}
+Tất cả các lớp thực thể đều nằm trong \texttt{EscapeRoom.Core}, được đóng gói chặt bằng trường \texttt{private}/\texttt{protected}, chỉ phơi bày trạng thái qua thuộc tính chỉ đọc và ràng buộc dữ liệu ngay tại hàm dựng (Constructor Guard).
+
+\begin{longtable}{>{\ttfamily\footnotesize}p{2.9cm} p{3.6cm} p{4.2cm} p{4.3cm}}
+\caption{Đặc tả chi tiết 12 lớp Thực thể (Entity) trong \texttt{EscapeRoom.Core}} \\
+\toprule
+\textbf{\normalfont Lớp Thực thể} & \textbf{Thuộc tính cốt lõi} & \textbf{Bất biến (Invariants)} & \textbf{Hành vi chính (Methods)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\normalfont Lớp Thực thể} & \textbf{Thuộc tính cốt lõi} & \textbf{Bất biến (Invariants)} & \textbf{Hành vi chính (Methods)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RoomEntity \textnormal{(abstract)} & \texttt{\_id}, \texttt{\_position: Vec3}, \texttt{\_bounds: AabbBounds}, \texttt{\_isActive} & \texttt{Id} khác rỗng; mỗi lần đổi vị trí tự động đồng bộ lại \texttt{AabbBounds}. & \texttt{abstract Update(dt)}, \texttt{SetPosition(Vec3)}, \texttt{virtual SetActive(bool)} \\
+AtmDevice & \texttt{Color}, \texttt{State}, \texttt{PrimarySlotIndex}, \texttt{IsLocked} & Kế thừa \texttt{RoomEntity} và thực thi \texttt{IAtmDevice}; \texttt{PrimarySlotIndex >= 0}. & \texttt{CanInteract()}, \texttt{Interact()}, \texttt{Unlock()}, \texttt{MarkSolved()} \\
+DoorLock & \texttt{\_isUnlocked: bool} & Chỉ chuyển sang mở khi toàn bộ \texttt{ShapeSlot} khớp đích (hoặc Admin gọi \texttt{Unlock()}). & \texttt{Unlock()}, \texttt{Lock()}, \texttt{override Update(dt)} \\
+ShapeSlot & \texttt{SlotIndex}, \texttt{Color}, \texttt{CurrentShape}, \texttt{TargetShape}, \texttt{ShapeCount} & \texttt{ShapeCount} $\in [2,4]$; xoay modulo đảm bảo không vượt miền enum. & \texttt{CycleNext()}, \texttt{SetShape(ShapeType)}, \texttt{IsMatched} \\
+KeycardItem & \texttt{DisplayName}, \texttt{\_isCollected: bool} & Một thẻ chỉ được nhặt đúng một lần (\texttt{Collect()} trả về \texttt{false} nếu đã nhặt). & \texttt{Collect()}, \texttt{RestoreCollected(bool)}, \texttt{override Update(dt)} \\
+LaserTrap & \texttt{CycleSeconds}, \texttt{ActiveDuration}, \texttt{\_elapsed}, \texttt{IsBeamActive} & Chu kỳ dương; bật/tắt tia xác định (deterministic) theo pha \texttt{\_elapsed \% Cycle}. & \texttt{override Update(dt)}, \texttt{CaptureState()}, \texttt{RestoreState()} \\
+SecurityDrone & \texttt{Fsm: DroneFsm}, \texttt{Strategy}, \texttt{AlertRadius}, \texttt{CatchRadius}, \texttt{Waypoints} & \texttt{AlertRadius > CatchRadius}; chuyển trạng thái chỉ qua bảng hợp lệ của \texttt{DroneFsm}. & \texttt{SetStrategy()}, \texttt{UpdateAi()}, \texttt{IsCatchingPlayer()}, \texttt{CaptureState()} \\
+RoomLevel & \texttt{Grid}, \texttt{Door}, \texttt{Inventory}, \texttt{ShapeSlots}, \texttt{Atms}, \texttt{Keycards}, \texttt{Lasers} & Quản lý trọn vòng đời (Composition) thực thể phòng; phơi bày danh sách qua \texttt{IReadOnlyList}. & \texttt{UpdateEntities(dt)}, \texttt{InteractWithAtm(id)}, \texttt{TryCollectKeycard(id)}, \texttt{SyncSolvedState()} \\
+RoomGrid & \texttt{Width}, \texttt{Height}, \texttt{CellSize}, \texttt{Origin}, \texttt{\_cells[,]} & Thực thi \texttt{IRoomGrid}; kiểm tra biên \texttt{IsInBounds} trước mọi truy cập ô. & \texttt{IsWalkable(coord)}, \texttt{WorldToGrid(Vec3)}, \texttt{GridToWorld(coord)} \\
+GridCell & \texttt{Coord}, \texttt{CellType} & \texttt{IsWalkable} suy diễn từ \texttt{CellType != Wall}. & Thuộc tính bất biến sau khởi tạo. \\
+ClueNote & \texttt{LevelId}, \texttt{ClueText} & Văn bản manh mối không bao giờ \texttt{null}. & Lưu trữ và truy xuất manh mối mã cửa. \\
+PlayerInventory & \texttt{\_keycards: HashSet/List} & Không chứa mã thẻ trùng lặp; phơi bày qua \texttt{IReadOnlyList<string>}. & \texttt{AddKeycard()}, \texttt{HasKeycard(id)}, \texttt{Clear()} \\
+\end{longtable}
+
+\section{Sơ đồ Lớp UML Tổng thể (Đủ 6 Quan hệ UML)}
+Để đảm bảo tính sắc nét và không chồng chéo nhãn trên khổ giấy A4, sơ đồ lớp tổng thể gồm \textbf{28 lớp và giao diện} được trình bày thành hai sơ đồ liên thông rõ ràng kèm đầy đủ 6 quan hệ UML chuẩn: \emph{Kế thừa} ($\triangle$ nét liền), \emph{Thực thi} ($\triangle$ nét đứt), \emph{Hợp thành -- Composition} ($\blacklozenge$), \emph{Tập hợp -- Aggregation} ($\lozenge$), \emph{Kết hợp -- Association} ($\rightarrow$), và \emph{Phụ thuộc -- Dependency} ($\dashrightarrow$).
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.0cm and 1.1cm]
+    % --- Interfaces ---
+    \node[umlclass=ifaceBorder, fill=ifaceFill!45, text width=3.7cm] (iinter) at (-6.0, 5.2) {
+        \centering\textit{\textless\textless interface\textgreater\textgreater}\\\textbf{IInteractable}
+        \nodepart{second}
+        + Id : string
+        \nodepart{third}
+        + CanInteract(keys) : bool\\
+        + Interact(keys) : InteractionResult
+    };
+
+    \node[umlclass=ifaceBorder, fill=ifaceFill!45, text width=3.9cm] (iatm) at (-1.2, 5.2) {
+        \centering\textit{\textless\textless interface\textgreater\textgreater}\\\textbf{IAtmDevice}
+        \nodepart{second}
+        + Color : AtmColor\\
+        + IsLocked : bool\\
+        + AffectedSlotIndices
+        \nodepart{third}
+        + Unlock() : void\\
+        + MarkSolved() : void
+    };
+
+    \node[umlclass=entityBorder, fill=entityFill!60, text width=3.8cm] (rent) at (4.2, 5.2) {
+        \centering\textit{\textless\textless abstract\textgreater\textgreater}\\\textbf{RoomEntity}
+        \nodepart{second}
+        \# \_id : string\\
+        \# \_position : Vec3\\
+        \# \_bounds : AabbBounds
+        \nodepart{third}
+        + \textit{Update(dt)} : void\\
+        + SetActive(bool) : void
+    };
+
+    % --- Decorator Hierarchy ---
+    \node[umlclass=controlBorder, fill=controlFill!50, text width=3.8cm] (decbase) at (-5.6, 1.5) {
+        \centering\textit{\textless\textless abstract\textgreater\textgreater}\\\textbf{AtmDecoratorBase}
+        \nodepart{second}
+        \# \_innerAtm : IAtmDevice
+        \nodepart{third}
+        + Interact(keys)\\
+        + UnwrapBaseEntity()
+    };
+
+    \node[umlclass=controlBorder, fill=controlFill!35, text width=3.2cm] (locked) at (-7.5, -1.6) {
+        \centering\textbf{LockedAtmDecorator}
+        \nodepart{second}
+        - \_requiredKeycardId\\
+        - \_isLocked : bool
+        \nodepart{third}
+        + Interact(keys)\\
+        + Unlock() : void
+    };
+
+    \node[umlclass=controlBorder, fill=controlFill!35, text width=3.2cm] (linked) at (-3.7, -1.6) {
+        \centering\textbf{LinkedAtmDecorator}
+        \nodepart{second}
+        - \_linkedSlotIndices
+        \nodepart{third}
+        + Interact(keys)\\
+        + AffectedSlotIndices
+    };
+
+    % --- Concrete Entities ---
+    \node[umlclass=entityBorder, fill=entityFill!45, text width=3.0cm] (atm) at (0.1, 1.5) {
+        \centering\textbf{AtmDevice}
+        \nodepart{second}
+        - \_color : AtmColor\\
+        - \_primarySlotIndex
+        \nodepart{third}
+        + Interact(keys)\\
+        + Update(dt)
+    };
+
+    \node[umlclass=entityBorder, fill=entityFill!45, text width=2.7cm] (door) at (3.4, 1.5) {
+        \centering\textbf{DoorLock}
+        \nodepart{second}
+        - \_isUnlocked : bool
+        \nodepart{third}
+        + Unlock() : bool\\
+        + Lock() : void
+    };
+
+    \node[umlclass=entityBorder, fill=entityFill!45, text width=2.7cm] (keycard) at (6.5, 1.5) {
+        \centering\textbf{KeycardItem}
+        \nodepart{second}
+        - \_isCollected : bool
+        \nodepart{third}
+        + Collect() : bool\\
+        + Update(dt)
+    };
+
+    \node[umlclass=entityBorder, fill=entityFill!45, text width=2.8cm] (laser) at (9.6, 1.5) {
+        \centering\textbf{LaserTrap}
+        \nodepart{second}
+        - \_cycleSeconds\\
+        + IsBeamActive
+        \nodepart{third}
+        + Update(dt)\\
+        + CaptureState()
+    };
+
+    % --- RoomLevel Composition Root & Supporting Entities ---
+    \node[umlclass=entityBorder, fill=entityFill!70, text width=4.4cm] (room) at (3.4, -2.0) {
+        \centering\textbf{RoomLevel}
+        \nodepart{second}
+        + Grid : RoomGrid\\
+        + Door : DoorLock\\
+        + Inventory : PlayerInventory\\
+        + ShapeSlots : IReadOnlyList
+        \nodepart{third}
+        + InteractWithAtm(id)\\
+        + TryCollectKeycard(id)\\
+        + UpdateEntities(dt)
+    };
+
+    \node[umlclass=entityBorder, fill=entityFill!45, text width=2.9cm] (slot) at (8.4, -1.6) {
+        \centering\textbf{ShapeSlot}
+        \nodepart{second}
+        - \_currentShape\\
+        - \_targetShape
+        \nodepart{third}
+        + CycleNext()\\
+        + IsMatched : bool
+    };
+
+    \node[umlclass=entityBorder, fill=entityFill!45, text width=3.1cm] (grid) at (8.4, -4.7) {
+        \centering\textbf{RoomGrid}
+        \nodepart{second}
+        - \_cells : GridCell[,]\\
+        + Width, Height
+        \nodepart{third}
+        + IsWalkable(c)\\
+        + WorldToGrid(v)
+    };
+
+    \node[umlclass=entityBorder, fill=entityFill!45, text width=3.1cm] (inv) at (3.4, -5.8) {
+        \centering\textbf{PlayerInventory}
+        \nodepart{second}
+        - \_keycards : List
+        \nodepart{third}
+        + AddKeycard(k)\\
+        + HasKeycard(id)
+    };
+
+    % --- Factory & Solver ---
+    \node[umlclass=controlBorder, fill=controlFill!50, text width=4.0cm] (factory) at (-2.0, -5.6) {
+        \centering\textbf{PuzzleDeviceFactory}
+        \nodepart{second}
+        \textit{extends PuzzleDeviceFactoryBase}
+        \nodepart{third}
+        + CreateAllAtms(dtos)\\
+        + CreateDoor(dto)\\
+        + CreateAllLasers(dtos)
+    };
+
+    \node[umlclass=controlBorder, fill=controlFill!50, text width=3.6cm] (solver) at (-7.2, -5.6) {
+        \centering\textbf{PuzzleHintSolver}
+        \nodepart{second}
+        \textit{BFS Shortest Path}
+        \nodepart{third}
+        + ComputeNextHint(room)\\
+        + ComputeOptimalSteps()
+    };
+
+    % --- Relationships ---
+    \draw[umlinherit] (iatm.west) -- (iinter.east);
+    \draw[umlrealize] (decbase.north) |- (iatm.west);
+    \draw[umlaggr] (decbase.north east) -- node[right, font=\tiny] {wraps 1} (iatm.south west);
+    \draw[umlinherit] (locked.north) -- ++(0,0.4) -| (decbase.south);
+    \draw[umlinherit] (linked.north) -- ++(0,0.4) -| (decbase.south);
+
+    \draw[umlrealize] (atm.north) -- (iatm.south);
+    \draw[umlinherit] (atm.north east) -- ++(0,0.5) -| (rent.south);
+    \draw[umlinherit] (door.north) -- ++(0,0.5) -| (rent.south);
+    \draw[umlinherit] (keycard.north) -- ++(0,0.5) -| (rent.south);
+    \draw[umlinherit] (laser.north) -- ++(0,0.5) -| (rent.south);
+
+    \draw[umlcomp] (room.north) -- node[right, font=\tiny] {1} (door.south);
+    \draw[umlcomp] (room.north west) -- node[left, font=\tiny] {1..*} (atm.south);
+    \draw[umlcomp] (room.east) -- node[above, font=\tiny] {1..*} (slot.west);
+    \draw[umlcomp] (room.south east) -- node[above, font=\tiny, sloped] {1} (grid.west);
+    \draw[umlcomp] (room.south) -- node[right, font=\tiny] {1} (inv.north);
+    \draw[umldep] (room.south west) -- node[above, font=\tiny, sloped] {uses} (factory.north east);
+    \draw[umldep] (factory.north west) -- node[left, font=\tiny] {\textless\textless creates\textgreater\textgreater} (linked.south);
+    \draw[umldep] (solver.south) -- ++(0, -0.55) -- node[below, font=\tiny] {reads} (0.6, -7.25) |- (room.south west);
+\end{tikzpicture}%
+}
+\caption{Sơ đồ Lớp UML -- Phần A: Hệ phân cấp Thực thể miền, Decorator, Factory Method và BFS Solver}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.0cm and 1.1cm]
+    % --- Session & Core Controllers ---
+    \node[umlclass=controlBorder, fill=controlFill!60, text width=4.6cm] (session) at (0.6, 5.4) {
+        \centering\textbf{GameSession}
+        \nodepart{second}
+        + CurrentLevel : RoomLevel\\
+        + RuleEngine : RuleEngine\\
+        + Drones : IReadOnlyList
+        \nodepart{third}
+        + StartLevel(id) : bool\\
+        + FixedUpdate(dt) : void\\
+        + SaveGame(slot) / LoadGame(slot)
+    };
+
+    \node[umlclass=controlBorder, fill=controlFill!45, text width=3.5cm] (fsm) at (-6.2, 5.4) {
+        \centering\textbf{GameStateMachine}
+        \nodepart{second}
+        - \_currentState : IGameState
+        \nodepart{third}
+        + ChangeState(type)\\
+        + Update(dt)
+    };
+
+    \node[umlclass=controlBorder, fill=controlFill!45, text width=3.5cm] (rule) at (7.0, 5.4) {
+        \centering\textbf{RuleEngine}
+        \nodepart{second}
+        + RemainingTime : float\\
+        + Score, StepCount : int
+        \nodepart{third}
+        + TickTimer(dt)\\
+        + RestoreState(t, s, st)
+    };
+
+    % --- Drone AI & Strategy ---
+    \node[umlclass=entityBorder, fill=entityFill!55, text width=3.8cm] (drone) at (-6.2, 1.7) {
+        \centering\textbf{SecurityDrone}
+        \nodepart{second}
+        + Fsm : DroneFsm\\
+        - \_strategy : IDroneAIStrategy\\
+        + AlertRadius : float
+        \nodepart{third}
+        + UpdateAi(pos, grid, dt)\\
+        + SetStrategy(strat)
+    };
+
+    \node[umlclass=ifaceBorder, fill=ifaceFill!45, text width=3.7cm] (idrone) at (-6.2, -2.2) {
+        \centering\textit{\textless\textless interface\textgreater\textgreater}\\\textbf{IDroneAIStrategy}
+        \nodepart{second}
+        + Difficulty : DroneDifficulty
+        \nodepart{third}
+        + ComputeNextPosition()
+    };
+
+    \node[umlclass=controlBorder, fill=controlFill!35, text width=3.0cm] (easy) at (-8.3, -5.8) {
+        \centering\textbf{EasyPatrolStrategy}
+        \nodepart{second}
+        \textit{Waypoint Patrol}
+        \nodepart{third}
+        + ComputeNextPosition()
+    };
+
+    \node[umlclass=controlBorder, fill=controlFill!35, text width=3.2cm] (hard) at (-4.1, -5.8) {
+        \centering\textbf{HardChaseStrategy}
+        \nodepart{second}
+        - \_pathfinder : AStar
+        \nodepart{third}
+        + ComputeNextPosition()
+    };
+
+    % --- Observer Interfaces ---
+    \node[umlclass=ifaceBorder, fill=ifaceFill!45, text width=3.6cm] (ihud) at (0.6, 1.7) {
+        \centering\textit{\textless\textless interface\textgreater\textgreater}\\\textbf{IHudObserver}
+        \nodepart{second}
+        \textit{Observer Pattern}
+        \nodepart{third}
+        + OnTimerChanged(t)\\
+        + OnShapeChanged(i, s)\\
+        + OnDoorUnlocked()
+    };
+
+    \node[umlclass=ifaceBorder, fill=ifaceFill!45, text width=3.5cm] (iaudio) at (7.0, 1.7) {
+        \centering\textit{\textless\textless interface\textgreater\textgreater}\\\textbf{IAudioObserver}
+        \nodepart{second}
+        \textit{Observer Pattern}
+        \nodepart{third}
+        + OnPlayAudio(evt)
+    };
+
+    % --- App Layer Composition Root & Boundaries ---
+    \node[umlclass=boundaryBorder, fill=boundaryFill!55, text width=4.8cm] (gc) at (0.6, -2.2) {
+        \centering\textbf{GameplayController}
+        \nodepart{second}
+        - \_session : GameSession\\
+        - \_hudView : HudView\\
+        - \_companion : CompanionDirector\\
+        - \_slotRegistry : SaveSlotRegistry
+        \nodepart{third}
+        + Update() / SaveToSlot()\\
+        + OpenHackableComputerModal()\\
+        + HandleAdminHotkeysAndPanel()
+    };
+
+    \node[umlclass=boundaryBorder, fill=boundaryFill!45, text width=3.8cm] (hud) at (7.0, -2.2) {
+        \centering\textbf{HudView}
+        \nodepart{second}
+        + ToastView, RadioCommsView\\
+        + ComputerHologramModal\\
+        + WalkiePhoneOverlay\\
+        + AdminConsoleOverlay
+        \nodepart{third}
+        + SetCaptureHideHud(bool)\\
+        + AppendKaiLog(s, m)
+    };
+
+    \node[umlclass=boundaryBorder, fill=boundaryFill!45, text width=3.5cm] (audio) at (7.0, -5.8) {
+        \centering\textbf{AudioManager}
+        \nodepart{second}
+        + Instance : AudioManager
+        \nodepart{third}
+        + PlayHologramOpen()\\
+        + StartHackDecryptLoop()
+    };
+
+    \node[umlclass=controlBorder, fill=controlFill!40, text width=3.9cm] (comp) at (0.6, -5.8) {
+        \centering\textbf{CompanionDirector}
+        \nodepart{second}
+        - \_chatView : RadioCommsView
+        \nodepart{third}
+        + OnComputerHacked()\\
+        + OnHintWithoutHack()
+    };
+
+    % --- Relationships ---
+    \draw[umlcomp] (session.west) -- (fsm.east);
+    \draw[umlcomp] (session.east) -- (rule.west);
+    \draw[umlcomp] (session.south west) -- node[above, sloped, font=\tiny] {0..*} (drone.north east);
+    \draw[umlassoc] (session.south) -- node[right, font=\tiny] {notifies} (ihud.north);
+    \draw[umlassoc] (session.south east) -- node[above, sloped, font=\tiny] {notifies} (iaudio.north west);
+
+    \draw[umlaggr] (drone.south) -- node[right, font=\tiny] {strategy} (idrone.north);
+    \draw[umlrealize] (easy.north) -- ++(0,0.45) -| (idrone.south);
+    \draw[umlrealize] (hard.north) -- ++(0,0.45) -| (idrone.south);
+
+    \draw[umlrealize] (gc.north) -- (ihud.south);
+    \draw[umlrealize] (hud.north west) -- (ihud.south east);
+    \draw[umlrealize] (audio.east) -- ++(0.9,0) |- (iaudio.east);
+    \draw[umlassoc] (gc.east) -- (hud.west);
+    \draw[umlassoc] (gc.south) -- (comp.north);
+\end{tikzpicture}%
+}
+\caption{Sơ đồ Lớp UML -- Phần B: Điều phối \texttt{GameSession}, AI Strategy, Observer và Tầng Ứng dụng Unity}
+\end{figure}
+
+% =========================================================================
+% CHUONG 4: SO DO HANH VI, MAU THIET KE & THUAT TOAN
+% =========================================================================
+\chapter{Sơ đồ Hành vi, Mẫu Thiết kế GoF và Thuật toán}
+
+\section{Sơ đồ Trạng thái (State Diagrams)}
+Hệ thống sử dụng hai máy trạng thái tách biệt: \texttt{GameStateMachine} (5 trạng thái vòng đời trò chơi theo \textbf{State Pattern}) và \texttt{DroneFsm} (4 trạng thái AI tuần tra theo bảng chuyển trạng thái xác định).
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    st/.style={rectangle, rounded corners=8pt, draw=#1, very thick, fill=#1!14, minimum width=2.2cm, minimum height=0.85cm, font=\footnotesize\bfseries, align=center},
+    tr/.style={-{Stealth[length=5pt]}, thick, draw=deepNavy, font=\tiny}
+]
+    % --- GameStateMachine ---
+    \node[font=\small\bfseries\color{deepNavy}] at (-4.2, 2.3) {(a) GameStateMachine (5 trạng thái)};
+    \node[st=entityBorder] (menu) at (-7.6, 1.0) {MainMenu};
+    \node[st=boundaryBorder] (play) at (-4.2, 1.0) {Playing};
+    \node[st=controlBorder] (pause) at (-4.2, -1.0) {Paused};
+    \node[st=boundaryBorder] (win) at (-0.8, 1.6) {Victory};
+    \node[st=hustRed] (lose) at (-0.8, 0.2) {GameOver};
+
+    \draw[tr] (menu) -- node[above] {StartLevel} (play);
+    \draw[tr] (play) to[bend left=18] node[right] {Pause} (pause);
+    \draw[tr] (pause) to[bend left=18] node[left] {Resume} (play);
+    \draw[tr] (play) -- node[above, sloped] {AllMatched} (win);
+    \draw[tr] (play) -- node[below, sloped] {Time=0} (lose);
+
+    % --- DroneFsm ---
+    \node[font=\small\bfseries\color{hustRed}] at (5.0, 2.3) {(b) DroneFsm (4 trạng thái)};
+    \node[st=entityBorder] (patrol) at (2.8, 1.1) {Patrol};
+    \node[st=controlBorder] (alert) at (7.2, 1.1) {Alert};
+    \node[st=hustRed] (chase) at (7.2, -1.0) {Chase};
+    \node[st=ifaceBorder] (ret) at (2.8, -1.0) {Return};
+
+    \draw[tr] (patrol) -- node[above] {dist $\le R_{\text{alert}}$} (alert);
+    \draw[tr] (alert) -- node[right] {confirmed} (chase);
+    \draw[tr] (chase) -- node[below] {lost target} (ret);
+    \draw[tr] (ret) -- node[left] {at waypoint} (patrol);
+    \draw[tr] (ret) -- node[above, sloped, pos=0.35] {re-detect} (alert);
+\end{tikzpicture}%
+}
+\caption{Sơ đồ trạng thái của \texttt{GameStateMachine} và \texttt{DroneFsm}}
+\end{figure}
+
+\section{Sơ đồ Tuần tự (Sequence Diagram): Tương tác Khóa và Mở cửa}
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    actor/.style={rectangle, draw=deepNavy, thick, fill=entityFill!55, minimum width=2.4cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center},
+    msg/.style={-{Stealth[length=5pt]}, thick, draw=deepNavy, font=\scriptsize},
+    ret/.style={-{Stealth[length=5pt]}, dashed, draw=gray!80!black, font=\scriptsize}
+]
+    \node[actor] (p) at (0, 0) {GameplayController};
+    \node[actor] (s) at (3.6, 0) {GameSession};
+    \node[actor] (r) at (7.2, 0) {RoomLevel};
+    \node[actor] (d) at (11.0, 0) {LockedAtmDecorator\\(\texttt{IAtmDevice})};
+    \node[actor] (h) at (14.8, 0) {HudView /\\ToastView};
+
+    \foreach \x in {0, 3.6, 7.2, 11.0, 14.8} {
+        \draw[dashed, gray] (\x, -0.35) -- (\x, -7.2);
+    }
+
+    \draw[msg] (0, -1.0) -- node[above] {1: FixedUpdate(dt) [Interact]} (3.6, -1.0);
+    \draw[msg] (3.6, -1.7) -- node[above] {2: InteractWithAtm(atmId)} (7.2, -1.7);
+    \draw[msg] (7.2, -2.4) -- node[above] {3: Interact(ownedKeys)} (11.0, -2.4);
+    \draw[ret] (11.0, -3.1) -- node[above] {4: InteractionResult(Success, slots)} (7.2, -3.1);
+    \draw[msg] (7.2, -3.8) -- ++(1.2, 0) -- ++(0, -0.45) -- (7.2, -4.25);
+    \node[right, font=\scriptsize] at (8.5, -4.02) {5: CycleSlots \& SyncSolvedState()};
+    \draw[msg] (3.6, -5.35) -- node[above] {6: Notify OnShapeChanged / OnDoorUnlocked} (14.8, -5.35);
+    \draw[msg] (0, -6.30) -- node[above] {7: ShowHudToast("Khóa đã khớp...")} (14.8, -6.30);
+\end{tikzpicture}%
+}
+\caption{Sơ đồ tuần tự luồng tương tác Khóa mật mã, Decorator và thông báo HUD}
+\end{figure}
+
+\section{Tổng hợp 11 Mẫu Thiết kế (Design Patterns) trong Dự án}
+\begin{table}[H]
+\centering
+\caption{Bảng tổng hợp các Design Pattern đã cài đặt thực tế trong BLACKSITE-09}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Mẫu Thiết kế} & \textbf{Nhóm} & \textbf{Cài đặt thực tế và Lợi ích OOP} \\
+\midrule
+State & Behavioral & \texttt{GameStateMachine} + \texttt{IGameState} (5 lớp trạng thái): loại bỏ chuỗi \texttt{if-else} cồng kềnh khi chuyển trạng thái game. \\
+Strategy (2 hệ) & Behavioral & \texttt{IDroneAIStrategy} (\texttt{EasyPatrolStrategy} $\leftrightarrow$ \texttt{HardChaseStrategy}) và \texttt{IScoringStrategy} (\texttt{Standard} $\leftrightarrow$ \texttt{TimeBonus}): hoán đổi nóng trong lúc chơi. \\
+Decorator & Structural & \texttt{AtmDecoratorBase} $\rightarrow$ \texttt{LockedAtmDecorator}, \texttt{LinkedAtmDecorator}: chồng tính năng niêm phong thẻ từ và liên kết nhiều cột mà không sửa \texttt{AtmDevice} (OCP). \\
+Factory Method & Creational & \texttt{PuzzleDeviceFactoryBase} $\rightarrow$ \texttt{PuzzleDeviceFactory}: đóng gói logic tạo thiết bị và tự động bọc đúng thứ tự Decorator từ JSON. \\
+Command & Behavioral & \texttt{ICommand} (\texttt{InteractAtmCommand}, \texttt{RequestHintCommand}, \texttt{TogglePauseCommand}): tách hành động khỏi phím bấm, hỗ trợ gán lại phím. \\
+Observer & Behavioral & \texttt{IHudObserver}, \texttt{IAudioObserver} dùng bản sao snapshot \texttt{.ToArray()} khi phát sự kiện, tránh lỗi sửa tập khi đang duyệt. \\
+Mediator & Behavioral & \texttt{GameplayFeedbackMediator}: bus sự kiện tầng App tách rời \texttt{GameplayController} khỏi \texttt{GameFeelController} và VFX. \\
+Object Pool & Creational & \texttt{VfxPool}: tái sử dụng hiệu ứng hạt mở khóa/khớp chốt, tránh cấp phát rác GC liên tục. \\
+Adapter & Structural & \texttt{UnityInputAdapter} (chuyển Unity Input System $\rightarrow$ \texttt{IInputProvider}) và \texttt{Vec3UnityExtensions} (\texttt{Vec3} $\leftrightarrow$ \texttt{Vector3}). \\
+Facade / Registry & Structural & \texttt{SaveSlotRegistry}, \texttt{GameTextCatalog}, \texttt{AdminModeService}: đơn giản hóa lưu nhiều slot, nạp Lore JSON và điều phối Admin Mode. \\
+Singleton & Creational & \texttt{AudioManager.Instance}, \texttt{SceneTransitionService.Instance}, \texttt{LoadingScreenOverlay.Instance} tồn tại xuyên suốt chuyển cảnh (\texttt{DontDestroyOnLoad}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Trích đoạn Mã nguồn Tiêu biểu}
+\begin{lstlisting}[caption={Triển khai Decorator Pattern trong \texttt{LockedAtmDecorator.cs} (tầng Core)}]
+public override InteractionResult Interact(IReadOnlyCollection<string> ownedKeycardIds)
+{
+    if (!_isLocked)
+        return _innerAtm.Interact(ownedKeycardIds);
+
+    if (!HasRequiredKeycard(ownedKeycardIds))
+        return new InteractionResult(
+            false, $"ATM {Color} locked! Requires {_requiredKeycardId}.",
+            AudioEventType.AtmLocked);
+
+    _isLocked = false;
+    _innerAtm.Unlock();
+    return new InteractionResult(
+        true, $"Unlocked ATM {Color} with {_requiredKeycardId}!",
+        AudioEventType.AtmUnlocked);
+}
+\end{lstlisting}
+
+\section{Bốn Thuật toán Cốt lõi và Độ phức tạp}
+\begin{enumerate}[leftmargin=*, itemsep=6pt]
+    \item \textbf{Tìm đường $A^*$ với Hàng đợi ưu tiên Min-Heap (\texttt{AStarPathfinder}):}
+    Tìm đường ngắn nhất trên lưới 4-láng-giềng với hàm đánh giá $f(n) = g(n) + h(n)$, trong đó heuristic Manhattan $h(n) = |x_n - x_{\text{goal}}| + |z_n - z_{\text{goal}}|$ luôn chấp nhận được (admissible). Độ phức tạp thời gian $O(|E|\log|V|)$ và bộ nhớ $O(|V|)$.
+    \item \textbf{Máy trạng thái bảng tra cứu (\texttt{DroneFsm}):}
+    Kiểm tra hợp lệ chuyển trạng thái giữa \texttt{Patrol}, \texttt{Alert}, \texttt{Chase}, \texttt{Return} bằng bảng tra cứu \texttt{Dictionary<DroneStateType,} \texttt{HashSet<DroneStateType>>} trong $O(1)$.
+    \item \textbf{Bộ giải gợi ý BFS (\texttt{PuzzleHintSolver}):}
+    Mô hình hóa cấu hình các cột hình thành trạng thái nguyên $S \in [0, k^m)$ (với $k \in \{3,4\}$ hình, $m \le 5$ cột, tối đa $4^5 = 1024$ trạng thái). Duyệt theo chiều rộng (BFS) bảo đảm tìm ra bước bấm khóa ngắn nhất trong $O(k^m \cdot |A|)$ ($|A|$ là số trạm khóa).
+    \item \textbf{Phát hiện va chạm Swept AABB (\texttt{CollisionDetector}):}
+    Chiếu tia chuyển động $\mathbf{p}(t) = \mathbf{p}_0 + t\,\Delta\mathbf{p}$ ($t \in [0,1]$) lên hộp mở rộng Minkowski trên từng trục $i \in \{x,y,z\}$:
+    \[
+        t_{\text{enter}} = \max_{i \in \{x,y,z\}} t_{i,\min}, \qquad
+        t_{\text{exit}}  = \min_{i \in \{x,y,z\}} t_{i,\max}.
+    \]
+    Va chạm xảy ra khi và chỉ khi $t_{\text{enter}} \le t_{\text{exit}} \land t_{\text{exit}} \ge 0 \land t_{\text{enter}} \le 1$, độ phức tạp $O(1)$ mỗi cặp hộp.
+\end{enumerate}
+
+% =========================================================================
+% CHUONG 5: HIEN THUC HOA, KIEM THU & KET QUA
+% =========================================================================
+\chapter{Hiện thực hóa, Kiểm thử và Kết quả}
+
+\section{Tiến trình 10 Phân khu của Chiến dịch BLACKSITE-09}
+Dữ liệu 10 phân khu được nạp động từ \texttt{level\_01.json}--\texttt{level\_10.json} kết hợp kho văn bản tùy biến \texttt{GAME\_LORE\_AND\_DIALOGUE.json}.
+
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{c p{3.0cm} c c c c c p{3.0cm}}
+\caption{Thông số kỹ thuật thực tế của 10 phân khu trong BLACKSITE-09} \\
+\toprule
+\textbf{Mã} & \textbf{Tên Phân khu} & \textbf{Lưới} & \textbf{Giờ} & \textbf{Hình} & \textbf{Khóa} & \textbf{Thẻ/Laser} & \textbf{Drone AI} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Tên Phân khu} & \textbf{Lưới} & \textbf{Giờ} & \textbf{Hình} & \textbf{Khóa} & \textbf{Thẻ/Laser} & \textbf{Drone AI} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+LV01 & Khu Buồng Giam (A1) & $12\times12$ & 120s & 3 & 3 & 0 / 0 & -- \\
+LV02 & Buồng Khử Trùng (A2) & $12\times12$ & 110s & 3 & 3 & 0 / 0 & -- \\
+LV03 & Phòng Máy Chủ (B1) & $12\times12$ & 105s & 3 & 4 & 0 / 0 & -- \\
+LV04 & Kho Mẫu Vật (B2) & $18\times12$ & 130s & 3 & 3 & 1 / 0 & -- \\
+LV05 & Phòng Mạch Điện (C1) & $18\times12$ & 135s & 3 & 3 & 0 / 0 & -- \\
+LV06 & Khoang Ngủ Đông (C2) & $18\times12$ & 155s & 4 & 4 & 1 / 0 & -- \\
+LV07 & Hành Lang Laser (D1) & $18\times18$ & 180s & 4 & 4 & 0 / 2 & -- \\
+LV08 & Trạm An Ninh (D2) & $18\times18$ & 170s & 4 & 4 & 0 / 0 & Easy ($R=1.9\text{m}$) \\
+LV09 & Kho Lưu Trữ (E1) & $18\times18$ & 200s & 4 & 4 & 1 / 0 & Hard $A^*$ ($R=2.2\text{m}$) \\
+LV10 & Lõi MNEMOS (E2) & $18\times18$ & 240s & 4 & 5 & 2 / 2 & Easy ($1.9\text{m}$) + Hard ($2.2\text{m}$) \\
+\end{longtable}
+}
+
+\section{Các Tính năng Mở rộng Hoàn thiện (Chặng 3A \& 3B)}
+\begin{itemize}[itemsep=4pt]
+    \item \textbf{Hack Máy tính Hologram \& Dẫn đường K.A.I.:} 10/10 phân khu đặt \texttt{Hackable\-Computer\_Prefab} trên bàn trực kèm dấu chấm than \texttt{!} nổi trên đầu; bấm \texttt{[E]} zoom camera mượt (\texttt{unscaledDeltaTime}), chạy giải mã 1.3s + mở trình duyệt tệp 2 cột, đồng thời khóa gợi ý \texttt{[H]} cho tới khi người chơi hack máy tính của phòng hiện tại.
+    \item \textbf{Walkie-Phone \texttt{[J]} \& HUD Sci-Fi góc trên phải:} Thay thế sổ tay giấy bằng giao diện điện thoại 3 tab (\emph{Dữ liệu đã hack}, \emph{Hướng dẫn}, \emph{Nhật ký K.A.I.}); thông báo khớp khóa/thẻ từ/mở cửa trượt ngang mượt tại góc trên bên phải (\texttt{ToastView}).
+    \item \textbf{Quản lý File Lưu không giới hạn:} \texttt{SaveSlotRegistry} + \texttt{SaveSlotMenuModal} cho phép đặt tên bản lưu tùy ý, ghi đè, xóa xác nhận 2 bước và tự động lưu (\texttt{autosave}) khi qua phân khu.
+    \item \textbf{Chế độ Quản trị (Admin Mode):} Phím \texttt{[F1]} mở \texttt{AdminConsoleOverlay} gồm 5 nhóm lệnh (dịch chuyển 10 phòng, mở khóa ngay, GodMode, đóng băng thời gian, +60s, NoClip \texttt{[F2]}, ẩn HUD quay phim \texttt{[F3]}, Reload JSON nóng, Live Telemetry) mà không sửa bất kỳ dòng mã nào ở tầng Core.
+\end{itemize}
+
+\section{Kết quả Kiểm thử và Xác minh Tự động}
+\begin{table}[H]
+\centering
+\caption{Tổng hợp kết quả kiểm thử tự động và kiểm định dự án}
+{\small
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{p{4.3cm} p{2.4cm} X}
+\toprule
+\textbf{Hạng mục kiểm định} & \textbf{Kết quả} & \textbf{Chi tiết xác nhận} \\
+\midrule
+xUnit Core Tests (\texttt{dotnet vstest}) & \textbf{44 / 44 PASS} & Bao phủ \texttt{RoomEntity}, \texttt{Decorator}, \texttt{Factory}, \texttt{DroneFsm}, \texttt{AStarPathfinder}, \texttt{PuzzleHintSolver}, \texttt{CollisionDetector}, \texttt{GameSession}. \\
+Biên dịch C\# Roslyn (\texttt{verify\_all\_cs.py}) & \textbf{EXIT = 0} & 49 tệp Runtime + 5 tệp Editor biên dịch sạch, 0 lỗi, 0 dùng \texttt{?.}/\texttt{??} trên \texttt{UnityEngine.Object}. \\
+Kiểm định Không gian 3D (Stage 2 Audit) & \textbf{10 / 10 PASS} & 0 \texttt{[SPATIAL FAIL]}, 0 Missing Prefab/Script, 0 Orphan Meta trên toàn bộ \texttt{Room\_01}--\texttt{Room\_10}. \\
+Đồng bộ Dữ liệu JSON (SHA-256) & \textbf{100\% khớp} & Toàn bộ \texttt{level\_01..10.json} và \texttt{GAME\_LORE\_AND\_DIALOGUE.json} hợp lệ UTF-8, khớp tuyệt đối với \texttt{StreamingAssets}. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+% =========================================================================
+% PHU LUC A: DAN Y 12 SLIDE THUYET TRINH
+% =========================================================================
+\appendix
+\chapter{Dàn ý 12 Slide Thuyết trình Trực tiếp (6 Phút)}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{c p{2.8cm} p{3.4cm} p{5.8cm}}
+\caption{Kịch bản 12 slide thuyết trình Đồ án MI4090} \\
+\toprule
+\textbf{\#} & \textbf{Tiêu đề Slide} & \textbf{Hình ảnh / Sơ đồ} & \textbf{Ý chính trình bày ($\sim$30s/slide)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Tiêu đề Slide} & \textbf{Hình ảnh / Sơ đồ} & \textbf{Ý chính trình bày} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+01 & Trang bìa BLACKSITE-09 & Ảnh sảnh 3D MainMenu & Giới thiệu tên đề tài, nhóm thực hiện, mục tiêu OOP 3 tầng. \\
+02 & Bài toán \& Use Cases & Bảng 8 Use Case & Nêu vấn đề code Unity hay bị dính chặt \texttt{MonoBehaviour} và 8 luồng người chơi. \\
+03 & Kiến trúc 3 tầng (DIP) & Hình 1.1 (Package) & Chứng minh \texttt{EscapeRoom.Core} 0\% \texttt{UnityEngine}, biên dịch \& test độc lập. \\
+04 & Phân rã Chức năng & Hình 2.1 (Cây 3 mức) & Trình bày 5 phân hệ chức năng và ánh xạ trực tiếp sang mô-đun mã nguồn. \\
+05 & Phân loại BCE \& Thực thể & Bảng 3.1 \& 3.2 & Làm rõ 12 lớp Entity thuần C\#, các bất biến (invariants) và tính đóng gói. \\
+06 & Sơ đồ Lớp -- Miền \& Decorator & Hình 3.1 (UML Phần A) & Chỉ rõ 6 quan hệ UML, cây kế thừa \texttt{RoomEntity}, \texttt{Locked}/\texttt{LinkedAtmDecorator}. \\
+07 & Sơ đồ Lớp -- Điều phối \& App & Hình 3.2 (UML Phần B) & Luồng \texttt{GameSession} $\rightarrow$ \texttt{IHudObserver}/\texttt{IAudioObserver} $\rightarrow$ \texttt{HudView}. \\
+08 & Máy trạng thái \& Tuần tự & Hình 4.1 \& 4.2 & Giải thích \texttt{GameStateMachine} (5), \texttt{DroneFsm} (4) và luồng tương tác Khóa. \\
+09 & 4 Thuật toán cốt lõi & Công thức $A^*$, BFS, AABB & Độ phức tạp $A^*$ Min-Heap, BFS gợi ý $\le 4^5$ trạng thái, Swept AABB $O(1)$. \\
+10 & 10 Phân khu \& K.A.I. & Bảng 5.1 + Demo Hologram & Giới thiệu độ khó tăng tiến 10 phòng, Hack máy tính, Walkie-Phone \texttt{[J]}. \\
+11 & Demo trực tiếp (Live) & Chạy Unity + Admin \texttt{[F1]} & Demo Phòng 1 (nhặt bộ đàm, hack, giải khóa) rồi dùng \texttt{[F1]} nhảy nhanh sang Phòng 9/10. \\
+12 & Kết quả Kiểm thử \& Tổng kết & Bảng 5.2 (44/44 PASS) & Tổng kết bài học OOP/SOLID và sẵn sàng trả lời vấn đáp. \\
+\end{longtable}
+}
+
+% =========================================================================
+% PHU LUC B: BO CAU HOI VAN DAP SAU
+% =========================================================================
+\chapter{Bộ Câu hỏi Vấn đáp Sâu về Phân rã Chức năng và Lớp Thực thể}
+\begin{enumerate}[leftmargin=*, itemsep=6pt]
+    \item \textbf{Vì sao tách \texttt{RoomEntity}, \texttt{AtmDevice}, \texttt{SecurityDrone} khỏi \texttt{MonoBehaviour}?}\\
+    \emph{Trả lời:} Để tầng Entity chỉ phụ thuộc C\# thuần (.NET), bảo đảm nguyên lý DIP và SRP. Nhờ đó 44 ca kiểm thử xUnit chạy trực tiếp trong 98ms mà không cần khởi động Unity Editor, đồng thời có thể thay đổi giao diện 3D (\texttt{Views}) mà không chạm logic miền.
+    \item \textbf{Phân biệt Composition và Aggregation trong sơ đồ lớp của nhóm?}\\
+    \emph{Trả lời:} \texttt{RoomLevel} với \texttt{DoorLock}, \texttt{ShapeSlot}, \texttt{RoomGrid}, \texttt{PlayerInventory} là \textbf{Composition} ($\blacklozenge$) vì các thực thể này sinh ra và bị hủy cùng vòng đời một màn chơi. Ngược lại, \texttt{SecurityDrone} giữ \texttt{IDroneAIStrategy} hay \texttt{AtmDecoratorBase} bọc \texttt{IAtmDevice} là \textbf{Aggregation} ($\lozenge$) vì chiến lược có thể hoán đổi nóng ở runtime mà không hủy đối tượng chủ.
+    \item \textbf{Tại sao dùng Decorator Pattern (\texttt{LockedAtmDecorator}, \texttt{LinkedAtmDecorator}) thay vì tạo lớp con \texttt{LockedLinkedAtm}?}\\
+    \emph{Trả lời:} Nếu dùng kế thừa cứng, tổ hợp các tính năng (niêm phong thẻ từ, liên kết cột, hẹn giờ...) sẽ gây bùng nổ tổ hợp lớp con ($2^n$). Với Decorator, \texttt{PuzzleDeviceFactory} chỉ cần bọc động \texttt{new LockedAtmDecorator(} \texttt{new LinkedAtmDecorator(baseAtm, ...), keyId)} mà không sửa \texttt{AtmDevice} (tuân thủ OCP).
+    \item \textbf{Làm thế nào bảo vệ tính đóng gói (Encapsulation) cho các lớp Thực thể?}\\
+    \emph{Trả lời:} Toàn bộ trường dữ liệu đều \texttt{private}/\texttt{protected}; các tập hợp như \texttt{ShapeSlots}, \texttt{Atms}, \texttt{Keycards} chỉ trả về \texttt{IReadOnlyList}; các hàm dựng kiểm tra bất biến (\texttt{ShapeCount} $\in [2,4]$, \texttt{Id} khác rỗng, \texttt{AlertRadius > CatchRadius}) và ném ngoại lệ ngay khi dữ liệu không hợp lệ.
+    \item \textbf{Tính năng Admin Mode (\texttt{[F1]}) giải mã ngay và đóng băng thời gian có vi phạm tính đóng gói của Core không?}\\
+    \emph{Trả lời:} Không. \texttt{GameplayController} hoàn toàn không dùng Reflection hay sửa tầng Core mà chỉ gọi các phương thức công khai hợp lệ đã thiết kế sẵn: \texttt{ShapeSlot.CycleNext()}, \texttt{DoorLock.Unlock()}, \texttt{RoomLevel.TryCollectKeycard()} và \texttt{RuleEngine.RestoreState()}.
+\end{enumerate}
+
+\end{document}

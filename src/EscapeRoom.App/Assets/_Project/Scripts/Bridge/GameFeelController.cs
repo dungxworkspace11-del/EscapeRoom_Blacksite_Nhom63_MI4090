@@ -30,6 +30,7 @@ namespace EscapeRoom.App.Bridge
         private ChromaticAberration _chromaticAberration;
         private Coroutine _chromaticCoroutine;
         private Texture2D _vignetteTexture;
+        private CanvasGroup _positiveVignetteGroup;
 
         private void Awake()
         {
@@ -53,10 +54,24 @@ namespace EscapeRoom.App.Bridge
                 _mediator.OnPenaltyTriggered -= HandlePenaltyTriggered;
                 _mediator.OnDoorUnlockedEvent -= HandleDoorUnlocked;
             }
+
+            ResetChromaticAberration();
         }
 
         private void OnDestroy()
         {
+            ResetChromaticAberration();
+
+            if (_damageVignetteGroup != null)
+            {
+                LeanTween.cancel(_damageVignetteGroup.gameObject);
+            }
+
+            if (_positiveVignetteGroup != null)
+            {
+                LeanTween.cancel(_positiveVignetteGroup.gameObject);
+            }
+
             if (_vignetteTexture != null)
             {
                 Destroy(_vignetteTexture);
@@ -104,6 +119,22 @@ namespace EscapeRoom.App.Bridge
         public void TriggerDoorRumble()
         {
             TriggerImpulse(_doorRumbleImpulse);
+        }
+
+        public void TriggerLockMatchedFeedback(string label = "KHỚP NGÀM")
+        {
+            PulsePositiveVignette(0.22f);
+            TriggerImpulse(0.15f);
+            if (!string.IsNullOrWhiteSpace(label))
+            {
+                SpawnFloatingPopup(label, UiElementFactory.EmeraldPhosphorColor);
+            }
+        }
+
+        public void TriggerUnlockCascadeFeel()
+        {
+            PulsePositiveVignette(0.22f);
+            TriggerImpulse(0.15f);
         }
 
         public void SpawnFloatingPopup(string message, Color color)
@@ -201,8 +232,36 @@ namespace EscapeRoom.App.Bridge
                 });
         }
 
+        private void PulsePositiveVignette(float peakAlpha)
+        {
+            EnsureOverlayUi();
+            if (_positiveVignetteGroup == null)
+            {
+                return;
+            }
+
+            LeanTween.cancel(_positiveVignetteGroup.gameObject);
+            _positiveVignetteGroup.alpha = 0f;
+            LeanTween.alphaCanvas(_positiveVignetteGroup, peakAlpha, 0.08f)
+                .setIgnoreTimeScale(true)
+                .setOnComplete(() =>
+                {
+                    if (_positiveVignetteGroup != null)
+                    {
+                        LeanTween.alphaCanvas(_positiveVignetteGroup, 0f, 0.42f)
+                            .setEaseOutQuad()
+                            .setIgnoreTimeScale(true);
+                    }
+                });
+        }
+
         private void PulseChromaticAberration(float peakIntensity, float duration)
         {
+            if (!isActiveAndEnabled)
+            {
+                return;
+            }
+
             if (_chromaticAberration == null)
             {
                 ResolveChromaticAberration();
@@ -219,6 +278,20 @@ namespace EscapeRoom.App.Bridge
             }
 
             _chromaticCoroutine = StartCoroutine(ChromaticPulseCoroutine(peakIntensity, duration));
+        }
+
+        private void ResetChromaticAberration()
+        {
+            if (_chromaticCoroutine != null)
+            {
+                StopCoroutine(_chromaticCoroutine);
+                _chromaticCoroutine = null;
+            }
+
+            if (_chromaticAberration != null)
+            {
+                _chromaticAberration.intensity.value = 0f;
+            }
         }
 
         private IEnumerator ChromaticPulseCoroutine(float peakIntensity, float duration)
@@ -242,6 +315,11 @@ namespace EscapeRoom.App.Bridge
 
         private void TriggerImpulse(float force)
         {
+            if (force <= 0f)
+            {
+                return;
+            }
+
             if (_impulseSource == null)
             {
                 _impulseSource = GetComponent<CinemachineImpulseSource>();
@@ -303,46 +381,80 @@ namespace EscapeRoom.App.Bridge
 
         private void EnsureOverlayUi()
         {
-            if (_damageVignetteGroup != null && _floatingPopupContainer != null)
+            if (_damageVignetteGroup != null && _positiveVignetteGroup != null && _floatingPopupContainer != null)
             {
                 return;
             }
 
-            Canvas canvas = UiElementFactory.CreateOverlayCanvas("GameFeel_Canvas", sortingOrder: 30);
-            canvas.transform.SetParent(transform, false);
+            Transform canvasParent = null;
+            if (_damageVignetteGroup != null)
+            {
+                canvasParent = _damageVignetteGroup.transform.parent;
+            }
+            else if (_floatingPopupContainer != null)
+            {
+                canvasParent = _floatingPopupContainer.transform.parent;
+            }
+            else
+            {
+                Canvas canvas = UiElementFactory.CreateOverlayCanvas("GameFeel_Canvas", sortingOrder: 30);
+                canvas.transform.SetParent(transform, false);
+                canvasParent = canvas.transform;
+            }
+
+            if (_vignetteTexture == null)
+            {
+                _vignetteTexture = BuildVignetteTexture(128);
+            }
 
             if (_damageVignetteGroup == null)
             {
-                GameObject vignetteObj = new GameObject("DamageVignette");
-                vignetteObj.transform.SetParent(canvas.transform, false);
-                RectTransform rect = vignetteObj.AddComponent<RectTransform>();
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = Vector2.zero;
-                rect.offsetMax = Vector2.zero;
+                _damageVignetteGroup = CreateVignetteLayer(
+                    canvasParent,
+                    "DamageVignette",
+                    new Color(0.9f, 0.08f, 0.08f, 1f));
+            }
 
-                RawImage rawImg = vignetteObj.AddComponent<RawImage>();
-                _vignetteTexture = BuildVignetteTexture(128);
-                rawImg.texture = _vignetteTexture;
-                rawImg.color = new Color(0.9f, 0.08f, 0.08f, 1f);
-                rawImg.raycastTarget = false;
-
-                _damageVignetteGroup = vignetteObj.AddComponent<CanvasGroup>();
-                _damageVignetteGroup.alpha = 0f;
-                _damageVignetteGroup.blocksRaycasts = false;
-                _damageVignetteGroup.interactable = false;
+            if (_positiveVignetteGroup == null)
+            {
+                _positiveVignetteGroup = CreateVignetteLayer(
+                    canvasParent,
+                    "PositiveVignette",
+                    new Color(0.08f, 0.88f, 0.72f, 1f));
             }
 
             if (_floatingPopupContainer == null)
             {
                 GameObject popupRoot = new GameObject("FloatingPopups");
-                popupRoot.transform.SetParent(canvas.transform, false);
+                popupRoot.transform.SetParent(canvasParent, false);
                 _floatingPopupContainer = popupRoot.AddComponent<RectTransform>();
                 _floatingPopupContainer.anchorMin = Vector2.zero;
                 _floatingPopupContainer.anchorMax = Vector2.one;
                 _floatingPopupContainer.offsetMin = Vector2.zero;
                 _floatingPopupContainer.offsetMax = Vector2.zero;
             }
+        }
+
+        private CanvasGroup CreateVignetteLayer(Transform parent, string layerName, Color tintColor)
+        {
+            GameObject vignetteObj = new GameObject(layerName);
+            vignetteObj.transform.SetParent(parent, false);
+            RectTransform rect = vignetteObj.AddComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            RawImage rawImg = vignetteObj.AddComponent<RawImage>();
+            rawImg.texture = _vignetteTexture;
+            rawImg.color = tintColor;
+            rawImg.raycastTarget = false;
+
+            CanvasGroup group = vignetteObj.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            return group;
         }
 
         private static Texture2D BuildVignetteTexture(int size)

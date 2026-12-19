@@ -1,0 +1,296 @@
+{
+  "_huong_dan": "CHI CAN SUA FILE NAY (UTF-8), BAM CTRL+S, ROI BAM PLAY TRONG UNITY — TOAN BO LORE, TEN PHONG, THOAI K.A.I, HUONG DAN WALKIE-PHONE [J], TEP MAY TINH HOLOGRAM & DOAN KET SE CAP NHAT NGAY LAP TUC. Khong xoa cac ky hieu {0}, {1}, {2} trong cau co tham so.",
+  "GlobalUi": {
+    "CompanionSpeaker": "K.A.I // TRỢ LÝ GIẢI MÃ",
+    "StaticSpeaker": "TÍN HIỆU XA // BỘ ĐÀM RÈ",
+    "ColorGreen": "Xanh lá",
+    "ColorRed": "Đỏ",
+    "ColorPurple": "Tím",
+    "ColorYellow": "Vàng",
+    "ColorCyan": "Xanh lam",
+    "ShapeCube": "Khối Vuông (Cube)",
+    "ShapeSphere": "Khối Cầu (Sphere)",
+    "ShapeCylinder": "Khối Trụ (Cylinder)",
+    "ShapeCapsule": "Viên Nhộng (Capsule)"
+  },
+  "VictoryEpilogue": "Lõi MNEMOS đã tắt hẳn. Công thức bị xóa cùng với nó, và lần này không còn ai nhớ để viết lại.\nCửa mở ra, bên ngoài trời đã sáng. Một y tá hỏi tên bạn.\nBạn im lặng một lúc, rồi nhận ra mình có quyền tự chọn.",
+  "WalkiePhoneGuide": [
+    {
+      "Title": "Điều khiển & Tương tác",
+      "Tag": "CƠ BẢN",
+      "Content": "• Di chuyển: W, A, S, D — Giữ [Shift] để chạy nhanh khi né Laser hoặc cắt đuôi Drone.\n• Tương tác [E]: Nhặt Walkie-Phone, hack máy tính phân khu, nhặt thẻ từ và xoay bảng khóa.\n• Thiết bị: [F] bật/tắt đèn pin, [V] đổi góc nhìn Thứ nhất / Thứ ba, [J] mở Điện thoại Walkie-Phone.\n• Hỗ trợ & Hệ thống: [H] gọi K.A.I. chiếu cột sáng dẫn đường, [Esc] tạm dừng hoặc đóng màn hình Hologram."
+    },
+    {
+      "Title": "Hệ thống Bảng Khóa & Thẻ Từ",
+      "Tag": "GIẢI ĐỐ",
+      "Content": "• Mỗi phân khu bị khóa bằng 3 đến 5 cột hình học (Khối Vuông, Khối Cầu, Khối Trụ, và Viên Nhộng từ Phân Khu C2).\n• Luôn hack máy tính nội bộ trong phòng trước để K.A.I. tải mã cửa vào Điện thoại [J].\n• Bảng khóa bị niêm phong cần thẻ từ (KEY_01, KEY_02) phát sáng màu vàng trên sàn để mở khóa trước khi xoay.\n• Với bảng khóa có dây LIÊN KẾT (xoay 2 cột cùng lúc): hãy chỉnh bảng liên kết cho khớp trước, rồi mới chỉnh các bảng khóa đơn."
+    },
+    {
+      "Title": "An ninh Laser & Drone",
+      "Tag": "NGUY HIỂM",
+      "Content": "• Hàng rào Laser chạy theo chu kỳ tắt–bật. Đèn trên cột chớp vàng là dấu hiệu tia sắp kích hoạt — đứng ngoài vạch cảnh báo, đợi tia tắt hẳn rồi giữ [Shift] băng qua.\n• Drone Tuần Tra bay theo lộ trình cố định với vòng quét đỏ dưới sàn (bán kính 1.9m); hãy quan sát nhịp bay rồi lách qua phía đối diện.\n• Drone Thợ Săn (vùng quét 2.2m) biết tìm đường vòng qua tường để đuổi theo. Giữ [Shift] chạy thoát khỏi vùng quét đỏ để nó mất dấu."
+    },
+    {
+      "Title": "Mẹo dùng K.A.I. & Điện thoại [J]",
+      "Tag": "THIẾT BỊ",
+      "Content": "• Mọi mã cửa, hồ sơ mật và tệp tin bạn hack được từ máy tính từng phòng đều được lưu tự động trong Điện thoại [J] (mục Dữ Liệu Đã Hack).\n• Khi đứng cạnh bảng khóa, K.A.I. sẽ tự báo hình hiện tại và nhắc ngay nếu bảng khóa đã khớp để tránh bấm quá tay.\n• Bất cứ lúc nào mất phương hướng, nhấn [H] để K.A.I. tính đường nhanh nhất và bật cột sáng định vị."
+    }
+  ],
+  "KaiCompanion": {
+    "NeedRadioFirst": "Alo, nghe được không? Cậu mới tỉnh dậy đúng không? Đừng đứng nhìn tường nữa. Cậu đi tới chiếc thùng phuy có ánh đèn vàng sát tường bên phải, rồi bấm [E] để nhặt chiếc điện thoại bộ đàm (Walkie-Phone) lên giúp tôi.",
+    "HintWithoutRadio": "Cậu chưa cầm Walkie-Phone nên tôi chưa kết nối được với cậu đâu. Cậu ra chiếc thùng phuy có đèn vàng sát tường bên phải, bấm [E] nhặt điện thoại bộ đàm lên trước, rồi mới bấm [H] để gọi tôi nhé.",
+    "HintWithoutHack": "Tôi chưa hack được máy tính của phân khu này nên chưa có dữ liệu để chỉ đường cho cậu đâu. Tôi vừa đánh dấu vị trí chiếc máy tính có dấu chấm than, cậu tới bấm [E] trước đã nhé.",
+    "WalkiePickedUpLine1": "Nghe rõ rồi, tín hiệu tốt. Tôi là K.A.I, hệ thống trợ lý của khu này. Hình như tôi là thứ duy nhất ở đây còn chạy bình thường. Cậu đi bằng các phím W, A, S, D, giữ [Shift] để chạy nhanh, bấm [F] để bật đèn pin, bấm [V] để đổi góc nhìn.",
+    "WalkiePickedUpLine2": "Giờ cậu quay sang chiếc máy tính trên bàn trực ở bên trái rồi bấm [E] đi. Tôi sẽ hack vào mạng nội bộ của cơ sở để tải hướng dẫn thoát hiểm và mã cửa phân khu này về Điện thoại [J] cho cậu.",
+    "TerminalRead": "Xong rồi. Mã cửa đã được đồng bộ vào Điện thoại [J] của cậu, cậu bấm [J] để xem lại bất cứ lúc nào. Khi cậu lại gần từng bảng khóa, tôi sẽ báo cho cậu biết nó đang ở hình nào, nên cậu không cần chạy qua chạy lại để so.",
+    "ClueBoardEntered": "Đây là máy tính nội bộ của phân khu này. Cậu bấm [E] để tôi hack vào hệ thống, giải mã cổng và trích xuất hồ sơ mà K đã để lại.",
+    "ComputerHackedRoom1": "Hack thành công! Tôi đã kéo được mã cửa Phân Khu A1 cùng toàn bộ sổ hướng dẫn thoát hiểm về Điện thoại [J] của cậu. Bấm [J] để xem lại bất cứ lúc nào, còn giờ thì xoay 3 bảng khóa cho khớp mã nhé.",
+    "ComputerHackedGeneric": "Xong rồi, tôi đã giải mã xong máy tính của {0}. Mã cửa và toàn bộ tệp hồ sơ mật đã được lưu vào Điện thoại [J] của cậu.",
+    "RoomEnteredFindComputer": "Cậu vừa sang {0} rồi. Hãy tìm chiếc máy tính nội bộ gần nhất và bấm [E] để tôi hack lấy mã cửa cùng dữ liệu phân khu nhé.",
+    "PhoneLockedNeedRadio": "Cậu chưa nhặt chiếc Walkie-Phone trên thùng phuy có đèn vàng bên phải nên chưa mở được Điện thoại [J] đâu. Lại đó bấm [E] nhặt lên trước nhé.",
+    "RetryAfterLaser": "Cậu vừa bị laser bắn một lần rồi. Lần này nhớ nhé: đèn ở cột laser chớp vàng nghĩa là tia sắp bật. Cậu chờ tia tắt hẳn, rồi giữ [Shift] chạy qua cho nhanh.",
+    "FallbackSectorIntro": "Liên lạc ở {0} đang ổn định. Cậu cứ bình tĩnh tìm máy tính nội bộ để hack dữ liệu. Nếu bí thì bấm [H], tôi sẽ đánh dấu đường cho cậu.",
+    "AtmUnlocked": "Quẹt thẻ {0} thành công, Khóa {1} đã được mở niêm phong. Cậu bấm [E] thêm một lần nữa để bắt đầu xoay.",
+    "LinkedLockWarn": "Cậu có thấy {0} cột cùng đổi hình một lúc không? Bảng khóa này được nối dây với các cột khác. Cậu chỉnh bảng này cho đúng trước, rồi hãy sang các bảng khóa đơn.",
+    "AtmLockedNeedKey": "Bảng khóa này đang bị niêm phong, cần thẻ từ {0} mới mở được. Cậu đi tìm thẻ đó trước nhé. Thẻ sẽ phát sáng màu vàng trên sàn.",
+    "UnreadAtLock": "Tôi chưa hack máy tính của phòng này nên chưa biết mã cửa cần hình gì đâu. Cậu tìm chiếc máy tính bấm [E] để tôi giải mã trước, rồi tôi mới hỗ trợ cậu xoay khóa được.",
+    "LinkedAllMatched": "Bảng khóa liên kết {0} đã đúng cả {1} cột rồi. Cậu đừng bấm [E] nữa, không là nó lại bị lệch đó.",
+    "LinkedPrompt": "Bảng khóa {0} được nối dây với {1} cột ({2}). Cậu nên chỉnh bảng nối dây này trước, rồi mới chỉnh các bảng khóa đơn.",
+    "SingleAlreadyMatched": "Khoan đã, Khóa {0} đã đúng hình {1} rồi. Nếu cậu bấm [E] thêm một lần nữa thì sẽ làm nó bị sai đó.",
+    "SingleNeedRotate": "Khóa {0} hiện đang là {1}, nhưng mã cửa cần {2}. Cậu bấm [E] để xoay tiếp nhé.",
+    "RandomClickingMock": "Cậu đang xoay thử ngẫu nhiên đúng không? Cậu bấm [H] đi, tôi sẽ tính đường nhanh nhất rồi đánh dấu bằng cột sáng ở khóa cần chỉnh.",
+    "KeycardCollected": "Cậu lấy được thẻ từ {0} rồi. Giờ cậu quay lại bảng khóa đang bị niêm phong, quẹt thẻ để mở nó ra.",
+    "LockedDoorBumped": "Cửa vẫn đang khóa, còn {0} khóa chưa khớp. Cậu chỉnh nốt mấy khóa đó rồi hãy đi qua.",
+    "DoorUnlockedNormal": "Khớp hết rồi, cửa thoát hiểm đang mở. Cậu đi qua thôi.",
+    "DoorUnlockedFinal": "Lõi MNEMOS đã tắt hẳn rồi. Cánh cửa phía trước đang mở và bên ngoài có ánh sáng. Cậu cứ đi thẳng qua đó, cậu tự do rồi.",
+    "HintDoorOpen": "Cửa thoát hiểm đã mở. Tôi vừa bật một cột sáng ở khung cửa cho cậu dễ thấy, cậu đi thẳng tới đó nhé.",
+    "HintNeedKey": "Muốn mở tiếp thì cậu cần nhặt thẻ từ {0} trước. Tôi đã đánh dấu chỗ để thẻ bằng một cột sáng trên sàn.",
+    "HintTargetAtm": "Tôi vừa đánh dấu bảng Khóa {0} bằng một cột sáng. Cậu chạy tới đó rồi bấm [E] để xoay, đây là khóa nên làm tiếp theo.",
+    "HintFallbackEmpty": "Cậu mở Điện thoại [J], rồi so lại với mã cửa xem khóa nào còn đang sai nhé.",
+    "HintFallbackText": "Gợi ý của tôi: {0}",
+    "DroneChase": "Drone tuần tra đã thấy cậu rồi. Cậu giữ [Shift] chạy ra khỏi vùng quét màu đỏ của nó ngay.",
+    "DroneCaught": "Drone bắt được cậu rồi, cậu bị trừ {0} giây. Cậu giữ [Shift] chạy nhanh để thoát khỏi nó.",
+    "IdleNudgeLv01": "Cậu cứ đứng nhìn xung quanh mãi vậy. Nếu chưa biết làm gì thì bấm [H], tôi sẽ chỉ cho cậu bảng khóa nào cần xoay.",
+    "LowTimeWarning": "Còn chưa tới 25 giây nữa là phòng này bị khóa hẳn. Cậu nhanh lên, nếu bí quá thì bấm [H] để tôi chỉ cho.",
+    "MatchPraiseLines": [
+      "Tốt lắm, Khóa {0} đã khớp. Còn {1} khóa nữa thôi, cậu cố lên.",
+      "Nghe tiếng cạch chưa? Khóa {0} đúng rồi. Cậu đừng bấm vào nó nữa nhé, còn {1} khóa.",
+      "Thêm một khóa đã khớp ({0}). Còn {1} khóa nữa là cậu thoát ra được."
+    ],
+    "LaserDeathQuips": [
+      "Cậu chạm vào tia laser rồi. Lần sau cậu để ý đèn ở cột laser: chớp vàng nghĩa là tia sắp bật. Cậu chờ tia tắt hẳn rồi mới đi qua.",
+      "Tia laser ở đây rất mạnh, chạm vào là chết ngay. Cậu bấm [R] để làm lại, và đừng đi qua khi đèn ở cột đang nhấp nháy.",
+      "Tia laser ở đây tắt rồi bật khá đều, cậu đếm nhịp là được. Cậu đứng ngoài vạch cảnh báo, chờ tia tắt hẳn rồi chạy thẳng qua."
+    ],
+    "ChapterMechanicTips": {
+      "LV02": "Lưu ý: ở phòng này dây điện bị đấu nhầm, nên bảng khóa bên trái có thể xoay cột bên phải. Cậu hãy đối chiếu theo màu, đừng dựa vào vị trí.",
+      "LV05": "Lưu ý: bảng khóa nào có dấu LIÊN KẾT thì cậu chỉnh trước, rồi mới chỉnh các bảng khóa đơn. Làm ngược lại thì cậu sẽ phải chỉnh lại từ đầu.",
+      "LV06": "Từ phòng này trở đi, ổ khóa có thêm hình thứ tư là Viên Nhộng (Capsule). Cậu sẽ thấy nó xuất hiện khi xoay, đừng ngạc nhiên nhé.",
+      "LV08": "Con Drone ở trạm an ninh này mới chỉ tuần tra nhẹ thôi. Vòng tròn dưới sàn là vùng nó quét, bán kính 1.9m. Cậu chờ nó bay sang phía bên kia rồi hãy chạy qua.",
+      "LV09": "Cẩn thận, con Drone Thợ Săn ở kho này biết tìm đường vòng qua tường để đuổi theo cậu khi cậu lọt vào vùng quét 2.2m. Cậu giữ [Shift] chạy ra khỏi vùng đó thì nó sẽ bỏ cuộc.",
+      "LV10": "Đây là màn cuối ở Lõi MNEMOS. Có 2 thẻ từ, 2 hàng rào laser, 2 Drone và 5 khóa. Cậu cứ làm từng khu một, cần gì thì bấm [H], tôi sẽ giúp cậu bất cứ lúc nào."
+    }
+  },
+  "Levels": {
+    "LV01": {
+      "LevelName": "Phân Khu A1 - Khu Buồng Giam",
+      "LoreTitle": "Mất điện, buồng giam số 09 mở khóa",
+      "LoreText": "Đèn ở hành lang chớp tắt liên tục khi máy phát điện dự phòng khởi động. Cửa buồng giam số 09 tự bung chốt, nhưng cổng thoát của khu vực này đã tự khóa lại theo quy trình phong tỏa.",
+      "ClueText": "Ổ khóa này có 3 khóa nhỏ. Xanh lá là Khối Vuông (Cube), Đỏ là Khối Cầu (Sphere), Tím là Khối Trụ (Cylinder). Bạn xoay đúng cả 3 bảng khóa gắn trên tường thì cổng sẽ mở.",
+      "RadioIntro": "Chào buổi sáng, Đối tượng 07. Cúp điện làm chốt buồng giam của cậu bung ra, còn cổng thoát hiểm thì vẫn khóa theo quy trình an toàn. Nếu cậu muốn tôi chỉ đường thì nhặt chiếc Walkie-Phone trên chiếc thùng phuy có đèn vàng ở bên phải đi.",
+      "RoomIntroLine": "Cậu đang ở Phân Khu A1 — Khu Buồng Giam. Nhặt chiếc Walkie-Phone trên thùng phuy bên phải rồi sang máy tính trên bàn trực bên trái để tôi hack lấy hướng dẫn thoát hiểm nhé.",
+      "TerminalFiles": [
+        {
+          "FileName": "NHAT_KY_BUONG_09.log",
+          "Tag": "HỆ THỐNG",
+          "Content": "[03:14:07] Nguồn lưới chính sụt áp đột ngột. Máy phát dự phòng kích hoạt chậm 1.8 giây.\n[03:14:09] Chốt điện từ Buồng 09 nhả khóa ngoài dự kiến. Đối tượng 07 rời khỏi giường.\n[03:14:10] Giao thức Phong Tỏa A1 kích hoạt tự động — khóa cứng 3 bảng cơ-quang."
+        },
+        {
+          "FileName": "GHI_CHU_K_01.txt",
+          "Tag": "BÍ MẬT",
+          "Content": "Nếu cậu đọc được tệp này, nghĩa là K.A.I. vẫn còn sống và cậu đã mở được máy trạm đầu tiên.\nĐừng cố nhớ mình là ai vội. Cứ đi về phía trước — mỗi phân khu đều có một máy tính tôi đã để sẵn cổng hậu."
+        }
+      ]
+    },
+    "LV02": {
+      "LevelName": "Phân Khu A2 - Buồng Khử Trùng",
+      "LoreTitle": "Đừng tin vào vị trí",
+      "LoreText": "Mùi thuốc sát trùng vẫn còn đọng trên lớp kính.\n“Sau sự cố, họ lắp lại các trụ điều khiển trong lúc hoảng loạn. Cái trụ đứng bên trái chưa chắc điều khiển bên trái.” — K.",
+      "ClueText": "Đừng nhìn bảng khóa đứng ở đâu, hãy nhìn xem nó xoay cột nào. Cửa cần 3 hình, đọc từ trái sang phải: hình thứ nhất vừa lăn được vừa đứng vững được trên mặt phẳng, hình thứ hai có tám góc, hình thứ ba lăn được theo mọi hướng.",
+      "RadioIntro": "Chào mừng đến buồng khử trùng. Lúc hoảng loạn, mấy anh kỹ sư đã đấu dây ngược, nên bảng khóa bên trái có thể xoay cột bên phải. Cậu nhìn qua vách kính, đọc kỹ các ký hiệu trên thanh cửa rồi hãy xoay nhé.",
+      "RoomIntroLine": "Đây là Phân Khu A2 — Buồng Khử Trùng. Hệ thống dây bảng khóa ở đây bị đấu chéo rồi, cậu tìm máy tính trên bàn gần nhất để tôi hack lấy mã cửa trước đã.",
+      "TerminalFiles": [
+        {
+          "FileName": "BAO_CAO_DAU_DAY_A2.log",
+          "Tag": "KỸ THUẬT",
+          "Content": "Tổ bảo trì ca đêm báo cáo: sau vụ rò khí sát trùng, toàn bộ cáp điều khiển 3 bảng khóa được đấu nối lại vội vàng.\nThứ tự vật lý trên tường KHÔNG CÒN khớp với thứ tự cột trên cổng thoát. Bắt buộc đối chiếu theo màu tín hiệu."
+        },
+        {
+          "FileName": "TOA_DO_HINH_HOC.note",
+          "Tag": "GỢI Ý",
+          "Content": "Ghi chú của K: MNEMOS mã hóa cửa A2 bằng câu đố hình học thay vì tên trực tiếp.\nHãy kiểm tra Điện thoại [J] sau khi hack để đối chiếu từng hình với màu bảng khóa."
+        }
+      ]
+    },
+    "LV03": {
+      "LevelName": "Phân Khu B1 - Phòng Máy Chủ",
+      "LoreTitle": "MNEMOS bắt đầu đếm ngược",
+      "LoreText": "Đèn đỏ bật sáng, rồi một giọng máy vang lên: “Phát hiện đối tượng 07. Bắt đầu quy trình khôi phục ký ức.”\nTờ giấy dưới chân bạn chỉ có một dòng: “Đừng để nó làm cậu nhớ ra.” — K.",
+      "ClueText": "Bạn có 105 giây. Cửa có bốn cột, từ trái sang phải thuộc về bốn màu: Xanh lá, Đỏ, Tím, Vàng. Mã cửa: Khối Cầu, Khối Trụ, Khối Vuông, Khối Trụ.",
+      "RadioIntro": "Phòng máy chủ vừa bật đồng hồ phong tỏa, cậu chỉ có 105 giây thôi. Cậu đọc nhanh mã trên máy tính cạnh tường, rồi giữ [Shift] chạy vòng quanh khối lõi ở giữa phòng để xoay đủ 4 bảng khóa.",
+      "RoomIntroLine": "Cậu vừa vào Phân Khu B1 — Phòng Máy Chủ, đồng hồ phong tỏa 105 giây đang chạy rồi! Hack ngay chiếc máy tính gần tường để tôi kéo mã 4 cột cửa.",
+      "TerminalFiles": [
+        {
+          "FileName": "MNEMOS_TRACE_B1.log",
+          "Tag": "CẢNH BÁO",
+          "Content": "CẢNH BÁO AN NINH: Xác nhận dấu sinh trắc của Đối tượng 07 tại Phòng Máy Chủ B1.\nKhởi chạy giao thức Tái Dựng Ký Ức Cưỡng Bức trong 105 giây. Đóng toàn bộ cửa thông gió."
+        },
+        {
+          "FileName": "CHUONG_TRINH_KAI.sys",
+          "Tag": "HỆ THỐNG",
+          "Content": "Tiến trình K.A.I. (Knowledge Assistance Interface) bị đánh dấu là 'Lỗi thời' từ ngày 14/08.\nLý do chưa bị xóa: phân vùng bộ nhớ của K.A.I. bị ai đó khóa quyền ghi đè bằng chữ ký kỹ sư trưởng."
+        }
+      ]
+    },
+    "LV04": {
+      "LevelName": "Phân Khu B2 - Kho Mẫu Vật",
+      "LoreTitle": "Chiếc thẻ bị giấu",
+      "LoreText": "Hàng trăm lọ mẫu được dán nhãn bằng ngày tháng chứ không ghi tên.\n“Tôi đã niêm phong một trụ và giấu thẻ đi, để hệ thống không thể tự mở nó.” — K.",
+      "ClueText": "Bảng khóa bị niêm phong chỉ mở được bằng thẻ KEY_01, nên bạn hãy tìm thẻ trước. Mã cửa từ trái sang phải: Khối Trụ, Khối Cầu, Khối Vuông.",
+      "RadioIntro": "Cậu nhìn sang bên phải, qua lớp kính kìa. Thẻ vàng KEY_01 nằm trong kho ở góc Đông-Nam, nhưng vách kính đó là kính chống đạn nên cậu không vào từ đó được. Cậu đi vòng lên cổng vòm phía Bắc để lấy thẻ, rồi quay lại mở bảng khóa Đỏ nhé.",
+      "RoomIntroLine": "Đây là Phân Khu B2 — Kho Mẫu Vật. Có một bảng khóa đang bị niêm phong cần thẻ từ đấy, cậu tìm máy tính gần đó để tôi hack lấy mã cửa và vị trí thẻ nhé.",
+      "TerminalFiles": [
+        {
+          "FileName": "DANH_MUC_MAU_VAT.csv",
+          "Tag": "HỒ SƠ",
+          "Content": "Mẫu #07-A (12/03): Phản xạ trí nhớ ngắn hạn — Ổn định.\nMẫu #07-B (19/06): Từ chối đồng bộ sâu — Phát hiện chống đối có chủ đích.\nMẫu #07-C (02/09): ĐÃ XÓA KHỎI HỆ THỐNG THEO LỆNH NỘI BỘ."
+        },
+        {
+          "FileName": "VI_TRI_THE_KEY01.log",
+          "Tag": "AN NINH",
+          "Content": "Thẻ Bảo Mật KEY_01 được cất trong kho kính góc Đông-Nam để cách ly bảng khóa Đỏ.\nVách kính chịu lực không thể phá vỡ — nhân sự cần đi vòng qua cổng vòm hành lang phía Bắc."
+        }
+      ]
+    },
+    "LV05": {
+      "LevelName": "Phân Khu C1 - Phòng Mạch Điện",
+      "LoreTitle": "Ký ức móc vào nhau",
+      "LoreText": "Dây điện bò kín trên trần nhà như rễ cây.\n“Xóa một ký ức thì ký ức bên cạnh cũng lung lay theo. Tôi nối các trụ với nhau cũng theo cách đó.” — K.",
+      "ClueText": "Có một bảng khóa xoay cùng lúc hai cột. Bạn hãy chỉnh bảng đó trước, rồi mới chỉnh các bảng khóa đơn. Mã cửa từ trái sang phải: Khối Cầu, Khối Trụ, Khối Cầu.",
+      "RadioIntro": "Chào mừng đến trạm biến áp, nơi dây điện bị nối chéo lung tung. Bảng khóa Xanh lá làm hai cột đổi hình cùng lúc, nên cậu chỉnh nó cho khớp trước, rồi mới chỉnh bảng khóa Đỏ.",
+      "RoomIntroLine": "Cậu đã sang Phân Khu C1 — Phòng Mạch Điện. Ở đây có bảng khóa đấu liên kết nhau, hãy tìm máy tính nội bộ bấm [E] để tôi giải mã sơ đồ cửa nhé.",
+      "TerminalFiles": [
+        {
+          "FileName": "SO_DO_LIEN_KET_C1.cfg",
+          "Tag": "KỸ THUẬT",
+          "Content": "Mạch liên động: [KHÓA XANH LÁ] ---> tác động đồng thời [CỘT 1] và [CỘT 2 (ĐỎ)].\nQuy tắc vận hành: Luôn xoay bảng khóa liên kết khớp trước, sau đó mới tinh chỉnh bảng khóa đơn Đỏ."
+        },
+        {
+          "FileName": "GHI_CHU_K_05.txt",
+          "Tag": "BÍ MẬT",
+          "Content": "Bộ não con người không phải ổ cứng để bấm nút xóa từng tệp. Rút một sợi ký ức ra, cả mảng khác rung chuyển theo.\nĐó là lý do MNEMOS thất bại — và cũng là lý do tôi không thể để nó chạy thêm một ngày nào nữa."
+        }
+      ]
+    },
+    "LV06": {
+      "LevelName": "Phân Khu C2 - Khoang Ngủ Đông",
+      "LoreTitle": "Hình dạng thứ tư",
+      "LoreText": "Những khoang ngủ hình con nhộng xếp thành hàng, chỉ riêng khoang số 07 là đã mở.\nHồ sơ ghi: “Đối tượng 07 tự nguyện.” Chữ ký bên dưới đã bị cào nát.",
+      "ClueText": "Bạn cần tìm thẻ KEY_01 để mở bảng khóa bị niêm phong. Ở đây có hai cặp bảng khóa được nối dây với nhau, và có thêm hình thứ tư là Viên Nhộng (Capsule). Mã cửa từ trái sang phải: Khối Cầu, Viên Nhộng, Khối Trụ, Viên Nhộng.",
+      "RadioIntro": "Khoang ngủ đông số 07 đã mở sẵn từ lâu rồi, nghĩ tới mà lạnh người. Cậu đi tới góc Đông-Bắc để nhặt thẻ KEY_01 nhé. Ở đây có hai cặp bảng khóa nối dây với nhau, và cậu sẽ gặp hình thứ tư là Viên Nhộng (Capsule).",
+      "RoomIntroLine": "Phân Khu C2 — Khoang Ngủ Đông. Không khí ở đây lạnh buốt và ổ khóa vừa mở thêm hình dạng thứ tư — cậu hack máy tính phân khu để tôi lấy mã cửa ngay nhé.",
+      "TerminalFiles": [
+        {
+          "FileName": "HO_SO_KHOANG_07.med",
+          "Tag": "Y TẾ",
+          "Content": "Khoang ngủ đông #07 — Trạng thái: MỞ THỦ CÔNG TỪ BÊN TRONG.\nGhi chú nhập viện: 'Đối tượng tự ký đơn tình nguyện tham gia thử nghiệm xóa ký ức.'\nCảnh báo: Chữ ký trên bản gốc bị rạch mất bằng vật sắc."
+        },
+        {
+          "FileName": "MO_RONG_HINH_CAPSULE.sys",
+          "Tag": "HỆ THỐNG",
+          "Content": "Từ Phân Khu C2 trở đi, trục khóa quang-cơ nâng cấp lên 4 trạng thái: Vuông -> Cầu -> Trụ -> Viên Nhộng (Capsule).\nPhân khu này có 2 cặp liên kết (Xanh lá–Đỏ và Tím–Vàng) và yêu cầu thẻ KEY_01."
+        }
+      ]
+    },
+    "LV07": {
+      "LevelName": "Phân Khu D1 - Hành Lang Cách Ly Laser",
+      "LoreTitle": "Hàng rào tia cắt nhịp",
+      "LoreText": "Hành lang cách ly có hai cổng laser chạy theo chu kỳ. Nguồn điện bị quá tải nên các trụ phát tia phải tự ngắt vài giây một lần.",
+      "ClueText": "Bạn hãy quan sát chu kỳ tắt của hai cổng laser rồi chạy qua. Mã cửa từ trái sang phải: Viên Nhộng (Capsule), Khối Trụ (Cylinder), Khối Cầu (Sphere), Khối Vuông (Cube).",
+      "RadioIntro": "Có một tin tốt và một tin xấu. Tin tốt là điện bị quá tải nên hai hàng rào laser tự tắt theo chu kỳ. Tin xấu là chạm vào tia thì cậu chết ngay. Cậu nhìn đèn báo chớp, chờ tia tắt rồi chạy qua thật nhanh nhé.",
+      "RoomIntroLine": "Cẩn thận bước chân! Đây là Phân Khu D1 — Hành Lang Cách Ly Laser. Cậu tìm máy tính ở đầu khu vực để tôi hack lấy mã cửa trước khi băng qua hàng rào tia nhé.",
+      "TerminalFiles": [
+        {
+          "FileName": "CHU_KY_LASER_D1.log",
+          "Tag": "AN NINH",
+          "Content": "LASER_01: Bật 2.5s / Ngắt tản nhiệt 2.0s.\nLASER_02: Bật 2.2s / Ngắt tản nhiệt 2.0s (lệch pha 1.5s).\nCảnh báo: Đèn trụ chớp vàng báo hiệu tia sắp phóng sau chưa đầy 1 giây."
+        },
+        {
+          "FileName": "BIEN_BAN_SU_CO_DIEN.txt",
+          "Tag": "KỸ THUẬT",
+          "Content": "Tụ cao áp khu D bị sụt công suất 35% nên không thể duy trì lưới laser liên tục.\nĐề xuất thay thế bị treo từ quý trước vì toàn bộ ngân sách đã dồn vào Lõi MNEMOS."
+        }
+      ]
+    },
+    "LV08": {
+      "LevelName": "Phân Khu D2 - Trạm An Ninh",
+      "LoreTitle": "Kẻ đầu tiên thức dậy",
+      "LoreText": "Màn hình giám sát vẫn sáng, đang chiếu lại cảnh bạn đi qua bảy căn phòng trước.\nCó người đã theo dõi bạn từ đầu. Phía sau lưng, tiếng cánh quạt bắt đầu quay.",
+      "ClueText": "Một Drone đang tuần tra quanh buồng giám sát bằng kính, và nó sẽ báo động nếu bạn đến quá gần. Hãy quan sát đường bay của nó. Mã cửa từ trái sang phải: Khối Trụ, Viên Nhộng, Khối Vuông, Khối Cầu.",
+      "RadioIntro": "Con Drone đầu tiên đã thức dậy rồi. Nó đang bay vòng quanh buồng giám sát bằng kính ở giữa phòng. Cậu nhìn qua kính để xem nhịp quét màu đỏ của nó, rồi chờ lúc nó bay xa để lách vào cổng phía Bắc của buồng và xoay bảng khóa Đỏ.",
+      "RoomIntroLine": "Cậu đã vào Phân Khu D2 — Trạm An Ninh, và có một con Drone đang tuần tra ở đây! Giữ khoảng cách với vòng quét đỏ rồi tìm máy tính gần nhất để tôi hack mã cửa.",
+      "TerminalFiles": [
+        {
+          "FileName": "CAMERA_LUU_TRU_D2.log",
+          "Tag": "GIÁM SÁT",
+          "Content": "Kênh 01..07 đang phát lại liên tục hành trình của Đối tượng 07 từ Buồng 09 đến D1.\nTrạng thái Drone Tuần Tra DRONE_01: ĐÃ KÍCH HOẠT — bán kính cảm biến 1.9m, lộ trình vòng quanh buồng kính trung tâm."
+        },
+        {
+          "FileName": "QUY_TAC_NE_DRONE.note",
+          "Tag": "GỢI Ý",
+          "Content": "Cảm biến quang học của DRONE_01 chỉ quét theo vùng đỏ dưới sàn. Nếu cậu đứng ngoài vùng quét và chờ nó vòng sang phía bên kia buồng kính, cậu sẽ có đủ thời gian lách vào cổng phía Bắc."
+        }
+      ]
+    },
+    "LV09": {
+      "LevelName": "Phân Khu E1 - Kho Lưu Trữ Ký Ức",
+      "LoreTitle": "Giọng nói quen thuộc",
+      "LoreText": "Một cuộn băng tự động phát: “Chừng nào tôi còn nhớ công thức, MNEMOS sẽ không bao giờ dừng lại. Vì vậy tôi sẽ quên nó.”\nBạn tua lại ba lần để chắc chắn. Giọng của K chính là giọng của bạn.",
+      "ClueText": "Con Drone Thợ Săn ở đây biết tìm đường vòng qua vách ngăn để đuổi theo bạn, nên đừng đứng yên sau tường. Bạn cần tìm thẻ KEY_01 và chú ý cặp bảng khóa liên kết (Xanh lá – Đỏ). Mã cửa từ trái sang phải: Khối Trụ, Viên Nhộng, Khối Cầu, Khối Vuông.",
+      "RadioIntro": "Tôi vừa nghe cuộn băng giọng của cậu mà thấy rùng mình. Nhưng giờ cậu tập trung nhé. Con Drone Thợ Săn sau vách kính biết đi vòng qua cổng vòm ở giữa để chặn đường cậu. Cậu giữ [Shift] chạy cho nó mất dấu, và nhớ lấy thẻ KEY_01 ở góc Đông-Bắc.",
+      "RoomIntroLine": "Phân Khu E1 — Kho Lưu Trữ Ký Ức. Con Drone Thợ Săn ở đây nguy hiểm hơn nhiều, hãy tìm ngay chiếc máy tính nội bộ bấm [E] để tôi giải mã cổng và trích xuất cuộn băng của K.",
+      "TerminalFiles": [
+        {
+          "FileName": "BANG_GHI_AM_K_FINAL.aud",
+          "Tag": "TUYỆT MẬT",
+          "Content": "[BẢN CHÉP LỜI — GIỌNG NÓI TRÙNG KHỚP 99.8% VỚI ĐỐI TƯỢNG 07]\n“Hội đồng muốn dùng công thức của tôi để viết lại ký ức hàng loạt. Họ không chịu tắt máy. Vậy tôi sẽ tự bước vào khoang số 07, xóa công thức khỏi đầu mình, và để lại K.A.I. dẫn chính tôi quay lại tắt Lõi.”"
+        },
+        {
+          "FileName": "DRONE_HUNTER_SPEC.sys",
+          "Tag": "CẢNH BÁO",
+          "Content": "DRONE_HUNTER (Cấp Khó): Tốc độ 2.5m/s, bán kính truy bắt 2.2m, tích hợp thuật toán tìm đường vòng qua vách ngăn.\nKhuyến nghị: không nấp cố định sau tường — chạy nhanh bằng [Shift] ra ngoài bán kính 2.2m để cắt truy đuổi."
+        }
+      ]
+    },
+    "LV10": {
+      "LevelName": "Phân Khu E2 - Lõi MNEMOS",
+      "LoreTitle": "Người viết những trang giấy",
+      "LoreText": "Tấm bảng tên trước lõi ghi: “Khải. Kỹ sư trưởng. Đối tượng 07.”\nTrang giấy cuối cùng là chữ viết của chính bạn: “Nếu cậu đến được đây thì cái máy gần thắng rồi. Đừng nhớ lại. Hãy tắt nó đi.” — K.",
+      "ClueText": "Thẻ KEY_01 mở bảng khóa Xanh lá, thẻ KEY_02 mở bảng khóa Xanh lam. Bảng Xanh lá nối dây với bảng Đỏ, bảng Tím nối dây với bảng Vàng.\nMã cuối từ trái sang phải: Khối Cầu, Viên Nhộng, Khối Trụ, Khối Vuông, rồi lại Khối Cầu.",
+      "RadioIntro": "Lõi MNEMOS ở ngay trước mặt rồi. Có 5 khóa, 2 tia laser, 2 Drone, và 2 thẻ từ KEY_01, KEY_02 nằm ở hai cánh Tây và Đông. Cậu cứ gỡ từng phần một, tôi sẽ đi cùng cậu tới khi ra ngoài.",
+      "RoomIntroLine": "Đây là Phân Khu E2 — Lõi MNEMOS, chặng cuối cùng rồi! Cậu lại máy tính điều khiển gần nhất bấm [E] để tôi hack lấy toàn bộ mã 5 chốt khóa tắt lõi.",
+      "TerminalFiles": [
+        {
+          "FileName": "LENH_TAT_LOI_KHAI.key",
+          "Tag": "TỐI MẬT",
+          "Content": "Chủ sở hữu quyền tắt lõi: Kỹ sư trưởng Khải (Đối tượng 07).\nCấu trúc bảo vệ cuối: 2 thẻ từ (KEY_01 mở Xanh lá, KEY_02 mở Xanh lam), 2 cặp liên kết (Xanh lá–Đỏ, Tím–Vàng), 2 hàng rào Laser và 2 Drone."
+        },
+        {
+          "FileName": "LOI_NHAN_CUOI_CUA_K.txt",
+          "Tag": "BÍ MẬT",
+          "Content": "Nếu cậu đang đọc dòng này, nghĩa là chúng ta đã tới tận cửa Lõi.\nĐừng sợ khoảng trống trong trí nhớ của mình. Đôi khi quên đi một sai lầm không phải là mất mát — mà là cơ hội để bắt đầu lại như một con người tự do."
+        }
+      ]
+    }
+  }
+}

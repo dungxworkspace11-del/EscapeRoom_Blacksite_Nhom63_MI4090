@@ -39,7 +39,11 @@ namespace EscapeRoom.App.Bridge
             "Bạn nghĩ một lúc, rồi nhận ra mình được quyền chọn.";
 
         private const float ClueBoardInteractRange = 2.4f;
+        private const float VerticalInteractTolerance = 2.0f;
         private const float LockedDoorBumpRange = 1.65f;
+        private const float HintCooldownSeconds = 1.5f;
+        private const float AirlockEntryClearanceZ = 1.15f;
+        private const float FinalChamberVictoryDepthZ = 1.2f;
 
         [Header("Core & Scene Systems")]
         [SerializeField] private UnityInputAdapter _inputAdapter;
@@ -58,6 +62,7 @@ namespace EscapeRoom.App.Bridge
 
         private JsonLevelLoader _levelLoader;
         private JsonSaveManager _saveManager;
+        private SaveSlotRegistry _slotRegistry;
         private GameSession _session;
 
         private IReadOnlyList<string> _availableLevelIds = Array.Empty<string>();
@@ -71,6 +76,11 @@ namespace EscapeRoom.App.Bridge
         private BuiltLevelContainer _pendingNextContainer;
         private float _transitionEntryThresholdZ;
         private bool _isAwaitingAirlockWalkthrough;
+        private bool _isAwaitingFinalChamberEntry;
+        private float _finalChamberThresholdZ;
+        private int _lastShapeInteractFrame = -1;
+        private float _lastHintAcceptedTime = -99f;
+        private readonly HashSet<string> _knownUnlockedAtmIds = new HashSet<string>(StringComparer.Ordinal);
 
         private readonly Dictionary<string, AtmView> _atmViews = new Dictionary<string, AtmView>(StringComparer.Ordinal);
         private readonly List<ShapeHolderView> _shapeViews = new List<ShapeHolderView>();
@@ -79,6 +89,7 @@ namespace EscapeRoom.App.Bridge
         private readonly Dictionary<string, DroneView> _droneViews = new Dictionary<string, DroneView>(StringComparer.Ordinal);
         private DoorView _doorView;
         private ClueBoardView _clueBoardView;
+        private HackableComputerView _hackableComputerView;
         private WalkieTalkiePickupView _walkieTalkieView;
         private CompanionTargetPingVfx _targetPingVfx;
         private CompanionDirector _companionDirector;
@@ -86,10 +97,15 @@ namespace EscapeRoom.App.Bridge
         private DroneDifficulty _currentDroneDifficulty = DroneDifficulty.Easy;
         private bool _isJournalOpen;
         private bool _isInspectModalOpen;
+        private bool _isComputerHologramOpen;
+        private bool _isTransitioningCameraFocus;
         private bool _isNearClueBoard;
+        private bool _isNearHackableComputer;
         private bool _isNearWalkieTalkie;
         private bool _suppressTransitionVfx;
         private bool _awaitingTransitionRelease;
+        private float _nextTelemetryUpdateTime;
+        private float _smoothedFps = 60f;
 
         public GameSession Session => _session;
 
@@ -163,6 +179,13 @@ namespace EscapeRoom.App.Bridge
                 return;
             }
 
+            if (HandleAdminHotkeysAndPanel())
+            {
+                return;
+            }
+
+            UpdateAdminTelemetry();
+
             if (_hudView != null && _hudView.IsDeathOrGameOverVisible)
             {
                 if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
@@ -170,6 +193,16 @@ namespace EscapeRoom.App.Bridge
                     HandleRestartCurrentLevel();
                 }
 
+                return;
+            }
+
+            if (_hudView != null && _hudView.SaveSlotMenuModal != null && _hudView.SaveSlotMenuModal.IsOpen)
+            {
+                return;
+            }
+
+            if (_isTransitioningCameraFocus || _isComputerHologramOpen)
+            {
                 return;
             }
 
@@ -185,12 +218,21 @@ namespace EscapeRoom.App.Bridge
 
             if (_isAwaitingAirlockWalkthrough)
             {
+                HandleWalkthroughUtilityInputs();
                 CheckAirlockWalkthroughTransition();
+                return;
+            }
+
+            if (_isAwaitingFinalChamberEntry)
+            {
+                HandleWalkthroughUtilityInputs();
+                CheckFinalChamberVictoryEntry();
                 return;
             }
 
             bool canLaserBefore = _session.RuleEngine.CanTriggerLaserPenalty;
             bool canDroneBefore = _session.RuleEngine.CanTriggerDronePenalty;
+            float remainingBefore = _session.RemainingTime;
             int scoreBefore = _session.Score;
             int stepsBefore = _session.StepCount;
 
@@ -201,18 +243,58 @@ namespace EscapeRoom.App.Bridge
                     _radioCommsView.DismissCurrentDialog();
                 }
 
-                if (!HasEffectiveRadio() && _inputAdapter.WasRawHintPressedThisFrame() && _companionDirector != null)
+                string activeLevelId = _currentLevelDto != null ? _currentLevelDto.LevelId : string.Empty;
+                bool isCurrentRoomHacked = _hackableComputerView == null || GameLaunchContext.IsLevelHacked(activeLevelId);
+
+                if (_inputAdapter.WasRawHintPressedThisFrame())
                 {
-                    _companionDirector.OnHintPressedWithoutRadio();
+                    if (!HasEffectiveRadio())
+                    {
+                        if (_companionDirector != null)
+                        {
+                            _companionDirector.OnHintPressedWithoutRadio();
+                        }
+                    }
+                    else if (!isCurrentRoomHacked)
+                    {
+                        _lastHintAcceptedTime = Time.unscaledTime;
+                        if (_companionDirector != null)
+                        {
+                            _companionDirector.OnHintWithoutHack();
+                        }
+
+                        if (_targetPingVfx != null && _hackableComputerView != null)
+                        {
+                            _targetPingVfx.ShowPing(
+                                _hackableComputerView.transform.position,
+                                "HACKABLE_COMPUTER",
+                                UiElementFactory.PhosphorAmberColor);
+                        }
+                    }
                 }
+
+                bool hintAllowedNow = HasEffectiveRadio() &&
+                                      isCurrentRoomHacked &&
+                                      (Time.unscaledTime - _lastHintAcceptedTime >= HintCooldownSeconds);
+                _inputAdapter.AllowHintAction = hintAllowedNow;
             }
 
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             _session.FixedUpdate(dt);
 
+            if (_session.CurrentStateType == GameStateType.Playing && AdminModeService.IsTimerFrozen)
+            {
+                _session.RuleEngine.RestoreState(remainingBefore, _session.Score, _session.StepCount);
+                if (_hudView != null)
+                {
+                    _hudView.OnTimerChanged(_session.RemainingTime);
+                }
+            }
+
             if (_session.CurrentStateType == GameStateType.Playing)
             {
-                EvaluateDeterministicFeedback(canLaserBefore, canDroneBefore, scoreBefore, stepsBefore);
+                EvaluateDeterministicFeedback(canLaserBefore, canDroneBefore, remainingBefore, scoreBefore, stepsBefore);
+                CheckNewlyUnlockedKeycardAtms();
                 UpdateProximitySecondaryInteractions();
                 SyncDynamicViews(dt);
                 UpdateUrgencyAudio(true);
@@ -224,6 +306,23 @@ namespace EscapeRoom.App.Bridge
             else
             {
                 UpdateUrgencyAudio(false);
+            }
+        }
+
+        private void HandleWalkthroughUtilityInputs()
+        {
+            if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame && _radioCommsView != null)
+            {
+                _radioCommsView.DismissCurrentDialog();
+            }
+
+            if (_inputAdapter != null && _inputAdapter.IsActionPressed(InputActionType.Pause))
+            {
+                if (_hudView != null)
+                {
+                    _hudView.OnGameStateChanged(GameStateType.Paused);
+                }
+                ApplyCursorAndMovementState(false);
             }
         }
 
@@ -286,30 +385,56 @@ namespace EscapeRoom.App.Bridge
                 _levelBuilder.RefreshLockMatchVisuals(room);
             }
 
+            SyncShapeHoldersMatchState(room);
+            RefreshAllAtmLiveSlotReadouts(room);
             CheckAndNotifyNewlyMatchedLocks(room);
 
             if (!string.IsNullOrEmpty(_session.NearestAtmId))
             {
-                if (_atmViews.TryGetValue(_session.NearestAtmId, out AtmView view) && view != null)
-                {
-                    view.OnInteracted(true);
-                }
+                bool firstSlotThisFrame = _lastShapeInteractFrame != Time.frameCount;
+                _lastShapeInteractFrame = Time.frameCount;
 
-                if (_companionDirector != null)
+                if (firstSlotThisFrame)
                 {
-                    _companionDirector.OnShapeChanged(slotIndex);
-                }
+                    if (_atmViews.TryGetValue(_session.NearestAtmId, out AtmView view) && view != null)
+                    {
+                        view.OnInteracted(true);
+                    }
 
-                IAtmDevice atmDevice = room.GetAtmById(_session.NearestAtmId);
-                if (atmDevice != null && atmDevice.AffectedSlotIndices.Count > 1 && _feedbackMediator != null)
-                {
-                    _feedbackMediator.PublishMultiSlotLockTriggered(_session.NearestAtmId, atmDevice.AffectedSlotIndices);
-                }
+                    if (_companionDirector != null)
+                    {
+                        _companionDirector.OnShapeChanged(slotIndex);
+                    }
 
-                AtmDevice atm = room.GetAtmEntityById(_session.NearestAtmId);
-                if (_vfxPool != null && atm != null && _sceneContainer != null)
-                {
-                    _vfxPool.SpawnAt(_sceneContainer.WorldOrigin + atm.Position.ToUnityVector3() + Vector3.up * 1.1f);
+                    IAtmDevice atmDevice = room.GetAtmById(_session.NearestAtmId);
+                    if (atmDevice != null)
+                    {
+                        if (!IsAtmMatched(room, atmDevice))
+                        {
+                            string colorVn = LockTextLocalizer.ColorToVietnamese(atmDevice.Color);
+                            string shapeVn = LockTextLocalizer.ShapeToVietnamese(newShape);
+                            ShowHudToast($"Khóa {colorVn} → {shapeVn}", ToastKind.Info, $"LOCK_{atmDevice.Id}");
+                        }
+
+                        if (atmDevice.AffectedSlotIndices.Count > 1)
+                        {
+                            if (_feedbackMediator != null)
+                            {
+                                _feedbackMediator.PublishMultiSlotLockTriggered(_session.NearestAtmId, atmDevice.AffectedSlotIndices);
+                            }
+
+                            if (_companionDirector != null && HasEffectiveRadio())
+                            {
+                                _companionDirector.OnLinkedLockTriggered(_session.NearestAtmId, atmDevice.AffectedSlotIndices);
+                            }
+                        }
+                    }
+
+                    AtmDevice atm = room.GetAtmEntityById(_session.NearestAtmId);
+                    if (_vfxPool != null && atm != null && _sceneContainer != null)
+                    {
+                        _vfxPool.SpawnAt(_sceneContainer.WorldOrigin + atm.Position.ToUnityVector3() + Vector3.up * 1.1f);
+                    }
                 }
             }
         }
@@ -330,6 +455,9 @@ namespace EscapeRoom.App.Bridge
                 {
                     _companionDirector.OnKeycardCollected(keycardIds);
                 }
+
+                string keyDisplayName = ResolveKeycardDisplayName(latest);
+                ShowHudToast($"Đã thu thập thẻ từ {keyDisplayName}", ToastKind.Keycard);
             }
         }
 
@@ -337,17 +465,49 @@ namespace EscapeRoom.App.Bridge
         {
             if (!string.IsNullOrEmpty(atmId) && _atmViews.TryGetValue(atmId, out AtmView atmView) && atmView != null)
             {
-                bool isLocked = false;
-                IAtmDevice atmDevice = _session?.CurrentLevel?.GetAtmById(atmId);
-                if (atmDevice != null && _session != null && _session.CurrentLevel != null)
+                bool isLockedMissingKey = false;
+                bool isLockedHasKey = false;
+                RoomLevel room = _session != null ? _session.CurrentLevel : null;
+                IAtmDevice atmDevice = room != null ? room.GetAtmById(atmId) : null;
+                if (atmDevice != null && room != null)
                 {
-                    isLocked = atmDevice.IsLocked && !_session.CurrentLevel.Inventory.HasKeycard(atmDevice.RequiredKeycardId);
+                    bool hasKey = !string.IsNullOrWhiteSpace(atmDevice.RequiredKeycardId) &&
+                                  room.Inventory.HasKeycard(atmDevice.RequiredKeycardId);
+                    isLockedMissingKey = atmDevice.IsLocked && !hasKey;
+                    isLockedHasKey = atmDevice.IsLocked && hasKey;
                 }
 
-                atmView.SetHighlight(isInRange, promptMessage, isLocked);
+                string effectivePrompt = promptMessage;
+                string crosshairPrompt = promptMessage;
+                if (isInRange && atmDevice != null && room != null)
+                {
+                    string interactKey = _inputAdapter != null ? _inputAdapter.GetBoundKeyName(InputActionType.Interact) : "E";
+                    if (string.IsNullOrWhiteSpace(interactKey)) interactKey = "E";
+
+                    if (isLockedHasKey)
+                    {
+                        effectivePrompt = $"Nhấn [{interactKey}] quẹt thẻ {atmDevice.RequiredKeycardId} mở niêm phong";
+                        crosshairPrompt = effectivePrompt;
+                    }
+                    else if (!isLockedMissingKey)
+                    {
+                        string liveSummary = BuildLiveSlotSummary(room, atmDevice);
+                        atmView.SetLiveSlotSummary(liveSummary);
+                        string colorVn = LockTextLocalizer.ColorToVietnamese(atmDevice.Color);
+                        string linkedTag = atmDevice.AffectedSlotIndices != null && atmDevice.AffectedSlotIndices.Count > 1
+                            ? " (LIÊN KẾT)"
+                            : string.Empty;
+                        effectivePrompt = $"Nhấn [{interactKey}] xoay Khóa {colorVn}{linkedTag}";
+                        crosshairPrompt = string.IsNullOrWhiteSpace(liveSummary)
+                            ? effectivePrompt
+                            : $"{effectivePrompt}  |  {liveSummary.Replace("\n", " • ")}";
+                    }
+                }
+
+                atmView.SetHighlight(isInRange, effectivePrompt, isLockedMissingKey);
                 if (_hudView != null)
                 {
-                    _hudView.SetCrosshairTarget(isInRange, isLocked, isInRange ? promptMessage : string.Empty);
+                    _hudView.SetCrosshairTarget(isInRange, isLockedMissingKey, isInRange ? crosshairPrompt : string.Empty);
                 }
 
                 if (isInRange && _targetPingVfx != null)
@@ -357,10 +517,17 @@ namespace EscapeRoom.App.Bridge
 
                 if (!_suppressTransitionVfx && _companionDirector != null && HasEffectiveRadio())
                 {
-                    _companionDirector.OnAtmProximity(_session, atmId, isInRange, isLocked, atmDevice != null ? atmDevice.RequiredKeycardId : string.Empty);
+                    _companionDirector.OnAtmProximity(_session, atmId, isInRange, isLockedMissingKey, atmDevice != null ? atmDevice.RequiredKeycardId : string.Empty);
+                }
+
+                if (!_suppressTransitionVfx && isInRange && isLockedMissingKey && atmDevice != null)
+                {
+                    string colorVn = LockTextLocalizer.ColorToVietnamese(atmDevice.Color);
+                    string reqKey = ResolveKeycardDisplayName(atmDevice.RequiredKeycardId);
+                    ShowHudToast($"Khóa {colorVn} đã niêm phong — Cần thẻ từ {reqKey}", ToastKind.Warning, $"LOCKED_{atmId}");
                 }
             }
-            else if (!isInRange && !_isNearClueBoard && !_isNearWalkieTalkie && _hudView != null)
+            else if (!isInRange && !_isNearClueBoard && !_isNearHackableComputer && !_isNearWalkieTalkie && _hudView != null)
             {
                 _hudView.SetCrosshairTarget(false, false, string.Empty);
             }
@@ -370,6 +537,7 @@ namespace EscapeRoom.App.Bridge
         {
             if (!_suppressTransitionVfx && _companionDirector != null)
             {
+                _lastHintAcceptedTime = Time.unscaledTime;
                 string targetEntityId = _companionDirector.OnBfsHint(_session, hintMessage);
                 TriggerCompanionPing(targetEntityId);
             }
@@ -377,9 +545,25 @@ namespace EscapeRoom.App.Bridge
 
         public void OnDoorUnlocked()
         {
+            if (!_suppressTransitionVfx)
+            {
+                for (int i = 0; i < _shapeViews.Count; i++)
+                {
+                    if (_shapeViews[i] != null)
+                    {
+                        _shapeViews[i].PlayUnlockCascadeBeat(i * 0.10f);
+                    }
+                }
+            }
+
             if (_doorView != null)
             {
                 _doorView.SetUnlocked(true, immediate: _suppressTransitionVfx);
+            }
+
+            if (!_suppressTransitionVfx)
+            {
+                ShowHudToast("Tất cả khóa đã khớp — Cổng thoát hiểm đã mở!", ToastKind.Success, "DOOR_UNLOCKED");
             }
 
             SetBeaconsUnlocked(true);
@@ -401,8 +585,9 @@ namespace EscapeRoom.App.Bridge
                 {
                     EnsureNextRoomPreloaded();
                 }
-                else if (!HasNextLevel())
+                else
                 {
+                    // Both LV10 Finale and Level Select single-sector exits get an illuminated exit chamber (never black void).
                     _levelBuilder.EnsureFinalExitChamber(_currentLevelDto);
                 }
             }
@@ -417,11 +602,32 @@ namespace EscapeRoom.App.Bridge
                 if (_hudView != null)
                 {
                     _hudView.SetSuppressVictoryOverlay(true);
-                    _hudView.OnHintProvided("ĐÃ MỞ KHÓA CỔNG! Hãy bước thẳng qua cửa để sang phân khu tiếp theo.");
                 }
 
                 ApplyCursorAndMovementState(true);
                 return;
+            }
+
+            bool isFinalLevel = string.Equals(_session?.CurrentLevel?.LevelId, "LV10", StringComparison.OrdinalIgnoreCase);
+            if (newState == GameStateType.Victory && isFinalLevel && !_isAwaitingFinalChamberEntry)
+            {
+                if (_levelBuilder != null)
+                {
+                    _levelBuilder.EnsureFinalExitChamber(_currentLevelDto);
+                }
+
+                _finalChamberThresholdZ = ComputeExitThresholdZ(FinalChamberVictoryDepthZ);
+                if (PlayerTransform != null && PlayerTransform.position.z < _finalChamberThresholdZ)
+                {
+                    _isAwaitingFinalChamberEntry = true;
+                    if (_hudView != null)
+                    {
+                        _hudView.SetSuppressVictoryOverlay(true);
+                    }
+
+                    ApplyCursorAndMovementState(true);
+                    return;
+                }
             }
 
             if (_hudView != null)
@@ -444,18 +650,64 @@ namespace EscapeRoom.App.Bridge
 
             if (newState == GameStateType.Victory)
             {
-                bool isFinalLevel = string.Equals(_session.CurrentLevel?.LevelId, "LV10", StringComparison.OrdinalIgnoreCase);
-                string epilogue = isFinalLevel ? FinalVictoryEpilogue : string.Empty;
-                _hudView.SetVictorySummary(0, _session.RemainingTime, _session.StepCount, epilogue);
-                if (_vfxPool != null && _sceneContainer != null && _sceneContainer.DoorInstance != null)
-                {
-                    _vfxPool.SpawnAt(_sceneContainer.DoorInstance.transform.position + new Vector3(0f, 1.6f, 0f));
-                }
+                PresentVictoryOverlay(isFinalLevel);
             }
             else if (newState == GameStateType.GameOver)
             {
                 _hudView.SetGameOverSummary("Hết thời gian! Giao thức phong tỏa đã đóng kín phân khu.", 0);
             }
+        }
+
+        private void PresentVictoryOverlay(bool isFinalLevel)
+        {
+            if (_hudView == null || _session == null)
+            {
+                return;
+            }
+
+            _hudView.SetSuppressVictoryOverlay(false);
+            _hudView.OnGameStateChanged(GameStateType.Victory);
+            string epilogue = isFinalLevel ? GameTextCatalog.GetVictoryEpilogue(FinalVictoryEpilogue) : string.Empty;
+            _hudView.SetVictorySummary(0, _session.RemainingTime, _session.StepCount, epilogue);
+            if (_vfxPool != null && _sceneContainer != null && _sceneContainer.DoorInstance != null)
+            {
+                _vfxPool.SpawnAt(_sceneContainer.DoorInstance.transform.position + new Vector3(0f, 1.6f, 0f));
+            }
+        }
+
+        private float ComputeExitThresholdZ(float extraDepth)
+        {
+            if (_sceneContainer != null && _sceneContainer.RoomAnchors != null && _sceneContainer.RoomAnchors.ExitAnchor != null)
+            {
+                return _sceneContainer.RoomAnchors.ExitAnchor.position.z + extraDepth;
+            }
+
+            if (_sceneContainer != null && _currentLevelDto != null)
+            {
+                return _sceneContainer.WorldOrigin.z + _currentLevelDto.GridHeight + extraDepth;
+            }
+
+            return extraDepth;
+        }
+
+        private void CheckFinalChamberVictoryEntry()
+        {
+            if (PlayerTransform == null)
+            {
+                _isAwaitingFinalChamberEntry = false;
+                ApplyCursorAndMovementState(false);
+                PresentVictoryOverlay(isFinalLevel: true);
+                return;
+            }
+
+            if (PlayerTransform.position.z < _finalChamberThresholdZ)
+            {
+                return;
+            }
+
+            _isAwaitingFinalChamberEntry = false;
+            ApplyCursorAndMovementState(false);
+            PresentVictoryOverlay(isFinalLevel: true);
         }
 
         private void CheckAndNotifyNewlyMatchedLocks(RoomLevel room)
@@ -485,14 +737,34 @@ namespace EscapeRoom.App.Bridge
                             _vfxPool.SpawnAt(_sceneContainer.WorldOrigin + entity.Position.ToUnityVector3() + Vector3.up * 1.15f);
                         }
 
-                        if (!_suppressTransitionVfx && _companionDirector != null)
+                        if (!_suppressTransitionVfx)
                         {
+                            string colorVn = LockTextLocalizer.ColorToVietnamese(atm.Color);
                             int matchedSlots = 0;
                             for (int s = 0; s < room.ShapeSlots.Count; s++)
                             {
                                 if (room.ShapeSlots[s].IsMatched) matchedSlots++;
                             }
-                            _companionDirector.OnAtmMatched(atm.Color, matchedSlots, room.ShapeSlots.Count);
+                            int remainingLocks = Mathf.Max(0, room.ShapeSlots.Count - matchedSlots);
+                            int pIdx = atm.PrimarySlotIndex;
+                            string shapeVn = (pIdx >= 0 && pIdx < room.ShapeSlots.Count)
+                                ? LockTextLocalizer.ShapeToVietnamese(room.ShapeSlots[pIdx].CurrentShape)
+                                : string.Empty;
+
+                            string matchToast = remainingLocks > 0
+                                ? $"Khóa {colorVn} đã khớp ({shapeVn}) — Còn {remainingLocks} khóa"
+                                : $"Khóa {colorVn} đã khớp ({shapeVn}) — Hoàn tất!";
+                            ShowHudToast(matchToast, ToastKind.Success, $"LOCK_{atm.Id}");
+
+                            if (_gameFeelController != null)
+                            {
+                                _gameFeelController.TriggerLockMatchedFeedback($"KHỚP KHÓA {colorVn.ToUpperInvariant()}");
+                            }
+
+                            if (_companionDirector != null)
+                            {
+                                _companionDirector.OnAtmMatched(atm.Color, matchedSlots, room.ShapeSlots.Count);
+                            }
                         }
                     }
                 }
@@ -524,7 +796,7 @@ namespace EscapeRoom.App.Bridge
             return true;
         }
 
-        private void EvaluateDeterministicFeedback(bool canLaserBefore, bool canDroneBefore, int scoreBefore, int stepsBefore)
+        private void EvaluateDeterministicFeedback(bool canLaserBefore, bool canDroneBefore, float remainingBefore, int scoreBefore, int stepsBefore)
         {
             if (_session == null)
             {
@@ -535,6 +807,19 @@ namespace EscapeRoom.App.Bridge
             bool canLaserAfter = _session.RuleEngine.CanTriggerLaserPenalty;
             bool canDroneAfter = _session.RuleEngine.CanTriggerDronePenalty;
 
+            if (AdminModeService.IsGodModeEnabled)
+            {
+                if ((canLaserBefore && !canLaserAfter) || (canDroneBefore && !canDroneAfter))
+                {
+                    _session.RuleEngine.RestoreState(remainingBefore, scoreBefore, _session.StepCount);
+                    if (_hudView != null)
+                    {
+                        _hudView.OnTimerChanged(_session.RemainingTime);
+                    }
+                }
+                return;
+            }
+
             if (canLaserBefore && !canLaserAfter)
             {
                 if (_feedbackMediator != null)
@@ -542,15 +827,17 @@ namespace EscapeRoom.App.Bridge
                     _feedbackMediator.PublishPenalty(PenaltyKind.LaserHit, cfg.LaserPenaltySeconds, cfg.LaserPenaltyScore);
                 }
 
+                string deathReason = "Bạn đã chạm phải hàng rào tia Laser đang kích hoạt!";
                 if (_companionDirector != null)
                 {
                     _companionDirector.OnLaserDeath();
+                    deathReason = $"Bạn đã chạm hàng rào tia Laser!\n\nK.A.I: \"{_companionDirector.GetLaserDeathQuip()}\"";
                 }
 
                 if (_hudView != null)
                 {
                     _hudView.ShowLaserDeathOverlay(
-                        "Bạn đã chạm phải hàng rào tia Laser đang kích hoạt!",
+                        deathReason,
                         HandleRestartCurrentLevel,
                         ReturnToMainMenu);
                 }
@@ -620,7 +907,8 @@ namespace EscapeRoom.App.Bridge
             {
                 Vector3 radioPos = _walkieTalkieView.transform.position;
                 float radioDistXZ = Vector2.Distance(new Vector2(playerPos.x, playerPos.z), new Vector2(radioPos.x, radioPos.z));
-                bool inRadioRange = radioDistXZ <= ClueBoardInteractRange;
+                bool inRadioRange = radioDistXZ <= ClueBoardInteractRange &&
+                                    Mathf.Abs(playerPos.y - radioPos.y) <= VerticalInteractTolerance;
 
                 if (inRadioRange != _isNearWalkieTalkie)
                 {
@@ -647,6 +935,7 @@ namespace EscapeRoom.App.Bridge
                     {
                         _companionDirector.OnWalkieTalkiePickedUp(_currentLevelDto, _currentLoreEntry);
                     }
+                    ShowHudToast("Đã kết nối K.A.I. // Bấm [J] mở Điện thoại", ToastKind.Info, "WALKIE_ONLINE");
                     return;
                 }
 
@@ -659,14 +948,70 @@ namespace EscapeRoom.App.Bridge
             {
                 _isNearWalkieTalkie = false;
                 if (_walkieTalkieView != null) _walkieTalkieView.SetHighlight(false, string.Empty, false);
-                if (noActiveLock && _hudView != null) _hudView.SetCrosshairTarget(false, false, string.Empty);
+                if (noActiveLock && !_isNearClueBoard && !_isNearHackableComputer && _hudView != null)
+                {
+                    _hudView.SetCrosshairTarget(false, false, string.Empty);
+                }
+            }
+
+            if (_hackableComputerView != null && noActiveLock)
+            {
+                Vector3 compPos = _hackableComputerView.transform.position;
+                float compDistXZ = Vector2.Distance(new Vector2(playerPos.x, playerPos.z), new Vector2(compPos.x, compPos.z));
+                bool inCompRange = compDistXZ <= ClueBoardInteractRange &&
+                                   Mathf.Abs(playerPos.y - compPos.y) <= VerticalInteractTolerance;
+
+                if (inCompRange != _isNearHackableComputer)
+                {
+                    _isNearHackableComputer = inCompRange;
+                    _hackableComputerView.SetHighlight(inCompRange, _hackableComputerView.PromptActionLabel, false);
+                    if (_hudView != null)
+                    {
+                        _hudView.SetCrosshairTarget(inCompRange, false, inCompRange ? _hackableComputerView.PromptActionLabel : string.Empty);
+                    }
+                }
+
+                if (inCompRange && _inputAdapter.IsActionPressed(InputActionType.Interact))
+                {
+                    bool isLv01 = _currentLevelDto != null &&
+                                  string.Equals(_currentLevelDto.LevelId, "LV01", StringComparison.OrdinalIgnoreCase);
+                    if (isLv01 && !HasEffectiveRadio())
+                    {
+                        if (_companionDirector != null)
+                        {
+                            _companionDirector.OnComputerNeedsRadioFirst();
+                        }
+                        return;
+                    }
+
+                    OpenHackableComputerModal();
+                    return;
+                }
+
+                if (inCompRange)
+                {
+                    return;
+                }
+            }
+            else if (_isNearHackableComputer)
+            {
+                _isNearHackableComputer = false;
+                if (_hackableComputerView != null)
+                {
+                    _hackableComputerView.SetHighlight(false, string.Empty, false);
+                }
+                if (noActiveLock && !_isNearClueBoard && _hudView != null)
+                {
+                    _hudView.SetCrosshairTarget(false, false, string.Empty);
+                }
             }
 
             if (_clueBoardView != null && _sceneContainer != null && _sceneContainer.ClueBoardInstance != null && noActiveLock)
             {
                 Vector3 boardPos = _sceneContainer.ClueBoardInstance.transform.position;
                 float distXZ = Vector2.Distance(new Vector2(playerPos.x, playerPos.z), new Vector2(boardPos.x, boardPos.z));
-                bool inRange = distXZ <= ClueBoardInteractRange;
+                bool inRange = distXZ <= ClueBoardInteractRange &&
+                               Mathf.Abs(playerPos.y - boardPos.y) <= VerticalInteractTolerance;
 
                 if (inRange != _isNearClueBoard)
                 {
@@ -703,11 +1048,12 @@ namespace EscapeRoom.App.Bridge
                 }
             }
 
-            if (_doorView != null && !_doorView.IsUnlocked && _sceneContainer != null && _sceneContainer.DoorInstance != null && noActiveLock && !_isNearClueBoard && !_isNearWalkieTalkie)
+            if (_doorView != null && !_doorView.IsUnlocked && _sceneContainer != null && _sceneContainer.DoorInstance != null && noActiveLock && !_isNearClueBoard && !_isNearHackableComputer && !_isNearWalkieTalkie)
             {
                 Vector3 doorPos = _sceneContainer.DoorInstance.transform.position;
                 float doorDistXZ = Vector2.Distance(new Vector2(playerPos.x, playerPos.z), new Vector2(doorPos.x, doorPos.z));
-                if (doorDistXZ <= LockedDoorBumpRange && _inputAdapter.IsActionPressed(InputActionType.Interact))
+                bool inDoorVertical = Mathf.Abs(playerPos.y - doorPos.y) <= VerticalInteractTolerance;
+                if (inDoorVertical && doorDistXZ <= LockedDoorBumpRange && _inputAdapter.IsActionPressed(InputActionType.Interact))
                 {
                     _doorView.PlayLockedShake();
                     if (_companionDirector != null && HasEffectiveRadio())
@@ -722,8 +1068,115 @@ namespace EscapeRoom.App.Bridge
                             }
                         }
                         _companionDirector.OnLockedDoorBumped(unmatched);
+                        ShowHudToast($"Cổng thoát hiểm đang khóa — Còn {Mathf.Max(1, unmatched)} khóa chưa khớp!", ToastKind.Warning, "DOOR_LOCKED");
                     }
                 }
+            }
+        }
+
+        private void OpenHackableComputerModal()
+        {
+            if (_hudView == null || _hudView.ComputerHologramModal == null || _hackableComputerView == null)
+            {
+                return;
+            }
+
+            string levelId = _currentLevelDto != null
+                ? _currentLevelDto.LevelId
+                : (!string.IsNullOrWhiteSpace(_hackableComputerView.LevelId) ? _hackableComputerView.LevelId : "LV01");
+            string sectorName = _currentLoreEntry != null && !string.IsNullOrWhiteSpace(_currentLoreEntry.LevelName)
+                ? _currentLoreEntry.LevelName
+                : (_currentLevelDto != null ? _currentLevelDto.LevelName : levelId);
+            string loreTitle = _currentLoreEntry != null ? _currentLoreEntry.LoreTitle : string.Empty;
+            string loreText = _currentLoreEntry != null ? _currentLoreEntry.LoreText : string.Empty;
+            string clueText = _currentLoreEntry != null ? _currentLoreEntry.ClueText : string.Empty;
+            List<GameTextCatalog.TerminalFileEntry> extraFiles = GameTextCatalog.GetLevelTerminalFiles(levelId);
+            bool needsHack = !_hackableComputerView.IsHacked;
+
+            _isComputerHologramOpen = true;
+            _isTransitioningCameraFocus = true;
+            ApplyCursorAndMovementState(false);
+            _hudView.SetInspectModalActive(true);
+            _hackableComputerView.SetHologramActive(true);
+
+            Action onArrived = () =>
+            {
+                _isTransitioningCameraFocus = false;
+                if (!_isComputerHologramOpen || _hudView == null || _hudView.ComputerHologramModal == null)
+                {
+                    return;
+                }
+
+                _hudView.ComputerHologramModal.OpenForTerminal(
+                    levelId,
+                    sectorName,
+                    loreTitle,
+                    loreText,
+                    clueText,
+                    extraFiles,
+                    needsHack,
+                    onHackCompleted: () =>
+                    {
+                        bool isFirstRoom1Hack = string.Equals(levelId, "LV01", StringComparison.OrdinalIgnoreCase) &&
+                                                !GameLaunchContext.HackedRoom1Guide;
+                        GameLaunchContext.MarkLevelHacked(levelId);
+                        if (_hackableComputerView != null)
+                        {
+                            _hackableComputerView.SetHacked(true);
+                        }
+                        if (_targetPingVfx != null)
+                        {
+                            _targetPingVfx.ClearPingIfTarget("HACKABLE_COMPUTER");
+                        }
+                        if (_companionDirector != null)
+                        {
+                            _companionDirector.OnComputerHacked(levelId, isFirstRoom1Hack);
+                        }
+                        ShowHudToast($"K.A.I. đã giải mã dữ liệu {sectorName} → Đã lưu vào Điện thoại [J]", ToastKind.Success, $"HACK_{levelId}");
+                    });
+            };
+
+            if (_playerRig != null && _hackableComputerView.ScreenFocusAnchor != null)
+            {
+                _playerRig.EnterCameraFocus(_hackableComputerView.ScreenFocusAnchor, 0.45f, onArrived);
+            }
+            else
+            {
+                onArrived();
+            }
+        }
+
+        private void HandleComputerHologramClosed()
+        {
+            if (_hackableComputerView != null)
+            {
+                _hackableComputerView.SetHologramActive(false);
+            }
+
+            Action finishReturn = () =>
+            {
+                _isTransitioningCameraFocus = false;
+                _isComputerHologramOpen = false;
+                if (_hudView != null)
+                {
+                    _hudView.SetInspectModalActive(false);
+                }
+
+                bool isPlayingNow = !_isJournalOpen &&
+                                    ((_session != null && _session.CurrentStateType == GameStateType.Playing) ||
+                                     _isAwaitingAirlockWalkthrough ||
+                                     _isAwaitingFinalChamberEntry);
+                ApplyCursorAndMovementState(isPlayingNow);
+            };
+
+            if (_playerRig != null && _playerRig.IsCameraFocused)
+            {
+                _isTransitioningCameraFocus = true;
+                _playerRig.ExitCameraFocus(0.35f, finishReturn);
+            }
+            else
+            {
+                finishReturn();
             }
         }
 
@@ -779,7 +1232,7 @@ namespace EscapeRoom.App.Bridge
                 _hudView.SetInspectModalActive(false);
             }
 
-            bool isPlayingNow = !_isJournalOpen && (_session.CurrentStateType == GameStateType.Playing || _isAwaitingAirlockWalkthrough);
+            bool isPlayingNow = !_isJournalOpen && (_session.CurrentStateType == GameStateType.Playing || _isAwaitingAirlockWalkthrough || _isAwaitingFinalChamberEntry);
             ApplyCursorAndMovementState(isPlayingNow);
         }
 
@@ -795,9 +1248,18 @@ namespace EscapeRoom.App.Bridge
                 return true;
             }
 
-            bool canOpenJournal = _session.CurrentStateType == GameStateType.Playing || _isAwaitingAirlockWalkthrough;
+            bool canOpenJournal = _session.CurrentStateType == GameStateType.Playing || _isAwaitingAirlockWalkthrough || _isAwaitingFinalChamberEntry;
             if (canOpenJournal && _inputAdapter.WasJournalPressedThisFrame())
             {
+                if (!HasEffectiveRadio())
+                {
+                    if (_companionDirector != null)
+                    {
+                        _companionDirector.OnPhoneLockedNeedRadio();
+                    }
+                    return true;
+                }
+
                 SetJournalOpen(true);
                 return true;
             }
@@ -813,7 +1275,12 @@ namespace EscapeRoom.App.Bridge
                 _hudView.SetJournalOpen(isOpen);
             }
 
-            bool isPlayingNow = !isOpen && !_isInspectModalOpen && (_session.CurrentStateType == GameStateType.Playing || _isAwaitingAirlockWalkthrough);
+            if (isOpen && _companionDirector != null)
+            {
+                _companionDirector.OnJournalOpened();
+            }
+
+            bool isPlayingNow = !isOpen && !_isInspectModalOpen && (_session.CurrentStateType == GameStateType.Playing || _isAwaitingAirlockWalkthrough || _isAwaitingFinalChamberEntry);
             ApplyCursorAndMovementState(isPlayingNow);
         }
 
@@ -848,8 +1315,8 @@ namespace EscapeRoom.App.Bridge
                     ApplyLoreToClueBoard(_pendingNextContainer, nextLore);
 
                     _transitionEntryThresholdZ = _pendingNextContainer.RoomAnchors != null && _pendingNextContainer.RoomAnchors.EntryAnchor != null
-                        ? _pendingNextContainer.RoomAnchors.EntryAnchor.position.z + 0.55f
-                        : _pendingNextContainer.WorldOrigin.z + 0.55f;
+                        ? _pendingNextContainer.RoomAnchors.EntryAnchor.position.z + AirlockEntryClearanceZ
+                        : _pendingNextContainer.WorldOrigin.z + AirlockEntryClearanceZ;
                 }
             }
             catch (InvalidLevelDataException ex)
@@ -913,6 +1380,7 @@ namespace EscapeRoom.App.Bridge
             UpdateLoreAndJournal(_currentLevelDto, _sceneContainer);
             UpdateHudHeaderAndStrategies();
             UpdateObjectiveTracker();
+            PerformSilentAutosave();
             PublishCurrentSectorEntered();
         }
 
@@ -921,6 +1389,7 @@ namespace EscapeRoom.App.Bridge
             try
             {
                 _isAwaitingAirlockWalkthrough = false;
+                _isAwaitingFinalChamberEntry = false;
                 _isJournalOpen = false;
                 _isInspectModalOpen = false;
                 _isNearClueBoard = false;
@@ -1023,7 +1492,9 @@ namespace EscapeRoom.App.Bridge
             bool hasRadio = HasEffectiveRadio();
             if (_inputAdapter != null)
             {
-                _inputAdapter.AllowHintAction = hasRadio;
+                string activeLevelId = _currentLevelDto != null ? _currentLevelDto.LevelId : string.Empty;
+                bool isHacked = _hackableComputerView == null || GameLaunchContext.IsLevelHacked(activeLevelId);
+                _inputAdapter.AllowHintAction = hasRadio && isHacked;
             }
 
             if (_hudView != null)
@@ -1120,15 +1591,20 @@ namespace EscapeRoom.App.Bridge
         {
             _atmViews.Clear();
             _matchedAtmIds.Clear();
+            _knownUnlockedAtmIds.Clear();
             _shapeViews.Clear();
             _keycardViews.Clear();
             _laserViews.Clear();
             _droneViews.Clear();
             _doorView = null;
             _clueBoardView = null;
+            _hackableComputerView = null;
             _walkieTalkieView = null;
             _isNearClueBoard = false;
+            _isNearHackableComputer = false;
             _isNearWalkieTalkie = false;
+            _isComputerHologramOpen = false;
+            _isTransitioningCameraFocus = false;
             if (_targetPingVfx != null) _targetPingVfx.ClearPing();
         }
 
@@ -1149,7 +1625,18 @@ namespace EscapeRoom.App.Bridge
                 _clueBoardView = _sceneContainer.ClueBoardInstance.GetComponent<ClueBoardView>();
             }
 
-            _walkieTalkieView = FindFirstObjectByType<WalkieTalkiePickupView>(FindObjectsInactive.Include);
+            _hackableComputerView = _sceneContainer.LevelRoot != null
+                ? _sceneContainer.LevelRoot.GetComponentInChildren<HackableComputerView>(includeInactive: true)
+                : null;
+            if (_hackableComputerView != null)
+            {
+                string levelId = dto != null ? dto.LevelId : "LV01";
+                _hackableComputerView.Initialize(levelId, GameLaunchContext.IsLevelHacked(levelId));
+            }
+
+            _walkieTalkieView = _sceneContainer.LevelRoot != null
+                ? _sceneContainer.LevelRoot.GetComponentInChildren<WalkieTalkiePickupView>(includeInactive: true)
+                : null;
             if (_walkieTalkieView != null)
             {
                 bool alreadyCollected = GameLaunchContext.HasAcquiredRadio ||
@@ -1254,6 +1741,7 @@ namespace EscapeRoom.App.Bridge
             }
 
             _matchedAtmIds.Clear();
+            _knownUnlockedAtmIds.Clear();
             IReadOnlyList<IAtmDevice> atms = room.Atms;
             for (int i = 0; i < atms.Count; i++)
             {
@@ -1262,12 +1750,20 @@ namespace EscapeRoom.App.Bridge
                 {
                     _matchedAtmIds.Add(atm.Id);
                 }
+
+                if (atm != null && !atm.IsLocked && !string.IsNullOrWhiteSpace(atm.RequiredKeycardId))
+                {
+                    _knownUnlockedAtmIds.Add(atm.Id);
+                }
             }
 
             if (_levelBuilder != null)
             {
                 _levelBuilder.RefreshLockMatchVisuals(room);
             }
+
+            SyncShapeHoldersMatchState(room);
+            RefreshAllAtmLiveSlotReadouts(room);
 
             if (_doorView != null)
             {
@@ -1276,6 +1772,132 @@ namespace EscapeRoom.App.Bridge
 
             SetBeaconsUnlocked(room.Door.IsUnlocked);
             SyncDynamicViews(1f);
+        }
+
+        private void SyncShapeHoldersMatchState(RoomLevel room)
+        {
+            if (room == null)
+            {
+                return;
+            }
+
+            Material matchedEmerald = _levelBuilder != null ? _levelBuilder.GetMatchedEmeraldMaterial() : null;
+            for (int i = 0; i < _shapeViews.Count && i < room.ShapeSlots.Count; i++)
+            {
+                ShapeHolderView view = _shapeViews[i];
+                if (view == null)
+                {
+                    continue;
+                }
+
+                bool matched = room.ShapeSlots[i].IsMatched;
+                view.SetMatched(matched, matched ? matchedEmerald : null);
+            }
+        }
+
+        private void RefreshAllAtmLiveSlotReadouts(RoomLevel room)
+        {
+            if (room == null)
+            {
+                return;
+            }
+
+            IReadOnlyList<IAtmDevice> atms = room.Atms;
+            for (int i = 0; i < atms.Count; i++)
+            {
+                IAtmDevice atm = atms[i];
+                if (atm == null) continue;
+                if (_atmViews.TryGetValue(atm.Id, out AtmView view) && view != null)
+                {
+                    view.SetLiveSlotSummary(BuildLiveSlotSummary(room, atm));
+                }
+            }
+        }
+
+        private static string BuildLiveSlotSummary(RoomLevel room, IAtmDevice atm)
+        {
+            if (room == null || atm == null)
+            {
+                return string.Empty;
+            }
+
+            IReadOnlyList<int> slots = atm.AffectedSlotIndices;
+            if (slots == null || slots.Count == 0)
+            {
+                int idx = atm.PrimarySlotIndex;
+                if (idx < 0 || idx >= room.ShapeSlots.Count) return string.Empty;
+                return FormatSingleSlotStatus(room.ShapeSlots[idx]);
+            }
+
+            if (slots.Count == 1)
+            {
+                int idx = slots[0];
+                if (idx < 0 || idx >= room.ShapeSlots.Count) return string.Empty;
+                return FormatSingleSlotStatus(room.ShapeSlots[idx]);
+            }
+
+            var lines = new List<string>(slots.Count);
+            for (int i = 0; i < slots.Count; i++)
+            {
+                int idx = slots[i];
+                if (idx < 0 || idx >= room.ShapeSlots.Count) continue;
+                lines.Add(FormatSingleSlotStatus(room.ShapeSlots[idx]));
+            }
+
+            return string.Join("\n", lines);
+        }
+
+        private static string FormatSingleSlotStatus(ShapeSlot slot)
+        {
+            string colorVn = LockTextLocalizer.ColorToVietnamese(slot.Color);
+            string shapeVn = LockTextLocalizer.ShapeToVietnamese(slot.CurrentShape);
+            string mark = slot.IsMatched ? " [OK]" : string.Empty;
+            return $"{colorVn}: {shapeVn}{mark}";
+        }
+
+        private void CheckNewlyUnlockedKeycardAtms()
+        {
+            RoomLevel room = _session?.CurrentLevel;
+            if (room == null)
+            {
+                return;
+            }
+
+            IReadOnlyList<IAtmDevice> atms = room.Atms;
+            for (int i = 0; i < atms.Count; i++)
+            {
+                IAtmDevice atm = atms[i];
+                if (atm == null || string.IsNullOrWhiteSpace(atm.RequiredKeycardId) || atm.IsLocked)
+                {
+                    continue;
+                }
+
+                if (_knownUnlockedAtmIds.Add(atm.Id))
+                {
+                    if (_atmViews.TryGetValue(atm.Id, out AtmView view) && view != null)
+                    {
+                        view.OnInteracted(true);
+                    }
+
+                    AtmDevice entity = room.GetAtmEntityById(atm.Id);
+                    if (_vfxPool != null && entity != null && _sceneContainer != null)
+                    {
+                        _vfxPool.SpawnAt(_sceneContainer.WorldOrigin + entity.Position.ToUnityVector3() + Vector3.up * 1.15f);
+                    }
+
+                    if (!_suppressTransitionVfx && _companionDirector != null && HasEffectiveRadio())
+                    {
+                        string unlockedColorVn = LockTextLocalizer.ColorToVietnamese(atm.Color);
+                        _companionDirector.OnAtmUnlocked(unlockedColorVn, atm.RequiredKeycardId);
+                        ShowHudToast($"Đã mở niêm phong Khóa {unlockedColorVn}", ToastKind.Success, $"UNLOCK_{atm.Id}");
+                    }
+
+                    if (string.Equals(_session.NearestAtmId, atm.Id, StringComparison.Ordinal))
+                    {
+                        OnAtmProximityChanged(atm.Id, true, string.Empty);
+                    }
+                }
+            }
         }
 
         private void SyncDynamicViews(float deltaTime)
@@ -1300,7 +1922,7 @@ namespace EscapeRoom.App.Bridge
             {
                 if (_laserViews.TryGetValue(laser.Id, out LaserView view) && view != null)
                 {
-                    view.SetBeamActive(laser.IsBeamActive);
+                    view.SyncCycle(laser.IsBeamActive, laser.ElapsedCycleTime, laser.ActiveDuration, laser.InactiveDuration);
                 }
             }
 
@@ -1358,25 +1980,137 @@ namespace EscapeRoom.App.Bridge
 
         private void SaveCurrentGame()
         {
-            if (_session?.CurrentLevel == null)
+            string targetSlot = !string.IsNullOrWhiteSpace(GameLaunchContext.ActiveSaveSlotName) &&
+                                !string.Equals(GameLaunchContext.ActiveSaveSlotName, GameLaunchContext.AutosaveSlotName, StringComparison.OrdinalIgnoreCase)
+                ? GameLaunchContext.ActiveSaveSlotName
+                : GameLaunchContext.DefaultSaveSlotName;
+
+            string levelLabel = _currentLoreEntry != null && !string.IsNullOrWhiteSpace(_currentLoreEntry.LevelName)
+                ? $"{_currentLoreEntry.LevelId} - {_currentLoreEntry.LevelName}"
+                : (_currentLevelDto != null ? _currentLevelDto.LevelId : "LV01");
+            SaveToSlot(targetSlot, $"Lưu nhanh — {levelLabel}", isAutosave: false, showFeedback: true);
+        }
+
+        private void SaveToSlot(string slotId, string displayName, bool isAutosave, bool showFeedback)
+        {
+            if (_session == null || _session.CurrentLevel == null || string.IsNullOrWhiteSpace(slotId))
             {
                 return;
             }
 
             try
             {
-                _session.SaveGame(GameLaunchContext.DefaultSaveSlotName);
-                if (_hudView != null)
+                _session.SaveGame(slotId);
+                bool hasRadio = HasEffectiveRadio();
+                GameLaunchContext.SaveRadioStateForSlot(slotId, hasRadio);
+                if (!isAutosave)
                 {
-                    _hudView.ShowPauseStatus("Đã lưu tiến trình thành công (save_slot_1.json)!");
+                    GameLaunchContext.ActiveSaveSlotName = slotId;
+                }
+
+                string levelId = _session.CurrentLevel.LevelId;
+                string levelDisplay = _currentLoreEntry != null && !string.IsNullOrWhiteSpace(_currentLoreEntry.LevelName)
+                    ? $"{levelId} // {_currentLoreEntry.LevelName}"
+                    : $"{levelId} // {_session.CurrentLevel.LevelName}";
+
+                if (_slotRegistry != null)
+                {
+                    _slotRegistry.SaveSlotMetadata(new SaveSlotMeta
+                    {
+                        SlotId = slotId,
+                        DisplayName = string.IsNullOrWhiteSpace(displayName) ? slotId : displayName.Trim(),
+                        LevelId = levelId,
+                        LevelDisplayName = levelDisplay,
+                        RemainingSeconds = _session.RemainingTime,
+                        SavedAtIso = DateTime.UtcNow.ToString("O"),
+                        HasAcquiredRadio = hasRadio,
+                        HackedLevelIds = new List<string>(GameLaunchContext.HackedLevelIds),
+                        HackedRoom1Guide = GameLaunchContext.HackedRoom1Guide,
+                        IsAutosave = isAutosave
+                    });
+                }
+
+                if (showFeedback && _hudView != null)
+                {
+                    string msg = $"Đã lưu hồ sơ \"{displayName}\" thành công!";
+                    _hudView.ShowPauseStatus(msg);
+                    if (_hudView.SaveSlotMenuModal != null && _hudView.SaveSlotMenuModal.IsOpen)
+                    {
+                        _hudView.SaveSlotMenuModal.RefreshList();
+                        _hudView.SaveSlotMenuModal.ShowStatusMessage(msg, isError: false);
+                    }
                 }
             }
             catch (SaveCorruptedException ex)
             {
-                if (_hudView != null)
+                if (showFeedback && _hudView != null)
                 {
-                    _hudView.ShowPauseStatus($"Lỗi lưu game: {ex.Message}");
+                    string err = $"Lỗi lưu game: {ex.Message}";
+                    _hudView.ShowPauseStatus(err);
+                    if (_hudView.SaveSlotMenuModal != null && _hudView.SaveSlotMenuModal.IsOpen)
+                    {
+                        _hudView.SaveSlotMenuModal.ShowStatusMessage(err, isError: true);
+                    }
                 }
+            }
+        }
+
+        private void PerformSilentAutosave()
+        {
+            if (_session == null || _session.CurrentLevel == null)
+            {
+                return;
+            }
+
+            string levelId = _session.CurrentLevel.LevelId;
+            if (string.Equals(levelId, "LV01", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            string levelName = _currentLoreEntry != null && !string.IsNullOrWhiteSpace(_currentLoreEntry.LevelName)
+                ? _currentLoreEntry.LevelName
+                : _session.CurrentLevel.LevelName;
+            SaveToSlot(GameLaunchContext.AutosaveSlotName, $"Tự động lưu — {levelId}: {levelName}", isAutosave: true, showFeedback: false);
+        }
+
+        private void HandleSaveNewSlotRequested(string customName)
+        {
+            if (_slotRegistry == null)
+            {
+                return;
+            }
+
+            string slotId = _slotRegistry.BuildNewSlotId(customName);
+            SaveToSlot(slotId, customName, isAutosave: false, showFeedback: true);
+        }
+
+        private void HandleOverwriteSlotRequested(string slotId, string displayName)
+        {
+            SaveToSlot(slotId, displayName, isAutosave: false, showFeedback: true);
+        }
+
+        private void HandleLoadSlotRequested(string slotId)
+        {
+            if (_hudView != null && _hudView.SaveSlotMenuModal != null && _hudView.SaveSlotMenuModal.IsOpen)
+            {
+                _hudView.SaveSlotMenuModal.Close();
+            }
+
+            LoadFromSaveSlot(slotId);
+        }
+
+        private void HandleDeleteSlotRequested(string slotId)
+        {
+            if (_slotRegistry != null)
+            {
+                _slotRegistry.DeleteSlot(slotId);
+            }
+
+            if (_hudView != null && _hudView.SaveSlotMenuModal != null)
+            {
+                _hudView.SaveSlotMenuModal.RefreshList();
+                _hudView.SaveSlotMenuModal.ShowStatusMessage($"Đã xóa bản lưu '{slotId}'.", isError: false);
             }
         }
 
@@ -1400,6 +2134,7 @@ namespace EscapeRoom.App.Bridge
                 }
 
                 _isAwaitingAirlockWalkthrough = false;
+                _isAwaitingFinalChamberEntry = false;
                 _isJournalOpen = false;
                 _isInspectModalOpen = false;
                 _isNearClueBoard = false;
@@ -1416,6 +2151,26 @@ namespace EscapeRoom.App.Bridge
                 }
 
                 GameSaveDto preview = _saveManager.Load(slotName);
+                SaveSlotMeta slotMeta = _slotRegistry != null ? _slotRegistry.TryLoadSlotMeta(slotName) : null;
+                GameLaunchContext.ResetSessionProgress();
+                GameLaunchContext.ActiveSaveSlotName = slotName;
+                if (slotMeta != null)
+                {
+                    GameLaunchContext.HasAcquiredRadio = slotMeta.HasAcquiredRadio ||
+                        !string.Equals(preview.LevelId, "LV01", StringComparison.OrdinalIgnoreCase);
+                    GameLaunchContext.HackedRoom1Guide = slotMeta.HackedRoom1Guide;
+                    if (slotMeta.HackedLevelIds != null)
+                    {
+                        for (int i = 0; i < slotMeta.HackedLevelIds.Count; i++)
+                        {
+                            GameLaunchContext.MarkLevelHacked(slotMeta.HackedLevelIds[i]);
+                        }
+                    }
+                }
+                else
+                {
+                    GameLaunchContext.HasAcquiredRadio = GameLaunchContext.LoadRadioStateForSlot(slotName, preview.LevelId, preview.StepCount);
+                }
                 _currentLevelDto = _levelLoader.LoadLevel(preview.LevelId);
                 ResetCachedViews();
                 _sceneContainer = _levelBuilder.BuildLevel(_currentLevelDto, PlayerTransform);
@@ -1503,7 +2258,7 @@ namespace EscapeRoom.App.Bridge
                 LoadingInfo info = new LoadingInfo
                 {
                     LevelId = nextId,
-                    ChapterTitle = $"{nextDto.LevelId}: {nextDto.LevelName}",
+                    ChapterTitle = $"{nextDto.LevelId}: {(!string.IsNullOrWhiteSpace(nextLore.LevelName) ? nextLore.LevelName : nextDto.LevelName)}",
                     LoreTitle = nextLore.LoreTitle,
                     LoreText = nextLore.LoreText
                 };
@@ -1511,7 +2266,11 @@ namespace EscapeRoom.App.Bridge
                 SceneTransitionService.EnsureInstance().RunSectorTransition(
                     info,
                     buildWork: () => StartLevel(nextId, holdStart: true),
-                    onReadyToStart: BeginPreparedSession);
+                    onReadyToStart: () =>
+                    {
+                        PerformSilentAutosave();
+                        BeginPreparedSession();
+                    });
             }
             else
             {
@@ -1521,6 +2280,13 @@ namespace EscapeRoom.App.Bridge
 
         private void ReturnToMainMenu()
         {
+            AdminModeService.ResetRuntimeToggles();
+            if (_playerRig != null)
+            {
+                _playerRig.SetNoClipEnabled(false);
+                _playerRig.SetAdminSpeedMultiplier(1f);
+            }
+
             _session?.ReturnToMainMenu();
             if (_audioManager != null)
             {
@@ -1534,9 +2300,27 @@ namespace EscapeRoom.App.Bridge
             SceneManager.LoadScene(GameLaunchContext.MainMenuSceneName);
         }
 
-        private void HandleResumeClicked() => _session?.Resume();
+        private void HandleResumeClicked()
+        {
+            if (_isAwaitingAirlockWalkthrough || _isAwaitingFinalChamberEntry)
+            {
+                if (_hudView != null)
+                {
+                    _hudView.OnGameStateChanged(GameStateType.Playing);
+                }
+                ApplyCursorAndMovementState(true);
+                return;
+            }
 
-        private void HandleLoadDefaultSlot() => LoadFromSaveSlot(GameLaunchContext.DefaultSaveSlotName);
+            _session?.Resume();
+        }
+
+        private void HandleLoadDefaultSlot()
+        {
+            SaveSlotEntry latest = _slotRegistry != null ? _slotRegistry.GetMostRecentValidSlot() : null;
+            string slotId = latest != null ? latest.SlotId : GameLaunchContext.DefaultSaveSlotName;
+            LoadFromSaveSlot(slotId);
+        }
 
         private void HandleRestartCurrentLevel()
         {
@@ -1598,7 +2382,10 @@ namespace EscapeRoom.App.Bridge
                 return;
             }
 
-            _hudView.SetLevelHeader(_session.CurrentLevel.LevelId, _session.CurrentLevel.LevelName, HasNextLevel());
+            string displayName = _currentLoreEntry != null && !string.IsNullOrWhiteSpace(_currentLoreEntry.LevelName)
+                ? _currentLoreEntry.LevelName
+                : _session.CurrentLevel.LevelName;
+            _hudView.SetLevelHeader(_session.CurrentLevel.LevelId, displayName, HasNextLevel());
             _hudView.SetStrategyLabels(_currentDroneDifficulty.ToString(), _session.ScoringStrategyName);
         }
 
@@ -1628,6 +2415,14 @@ namespace EscapeRoom.App.Bridge
         {
             if (_session != null && _session.Drones.Count > 0)
             {
+                for (int i = 0; i < _session.Drones.Count; i++)
+                {
+                    if (_session.Drones[i].Difficulty == DroneDifficulty.Hard)
+                    {
+                        return DroneDifficulty.Hard;
+                    }
+                }
+
                 return _session.Drones[0].Difficulty;
             }
 
@@ -1740,7 +2535,15 @@ namespace EscapeRoom.App.Bridge
                 _hudView.BindFeedbackModules(_radioCommsView, _toastView);
             }
 
-            _companionDirector = new CompanionDirector(_radioCommsView);
+            _companionDirector = new CompanionDirector(
+                _radioCommsView,
+                (speaker, msg) =>
+                {
+                    if (_hudView != null)
+                    {
+                        _hudView.AppendKaiLog(speaker, msg);
+                    }
+                });
 
             _targetPingVfx = GetComponentInChildren<CompanionTargetPingVfx>(includeInactive: true);
             if (_targetPingVfx == null)
@@ -1769,6 +2572,7 @@ namespace EscapeRoom.App.Bridge
         {
             _levelLoader = new JsonLevelLoader(GameLaunchContext.LevelsDirectory, GameLaunchContext.ConfigFilePath);
             _saveManager = new JsonSaveManager(GameLaunchContext.SavesDirectory);
+            _slotRegistry = new SaveSlotRegistry(GameLaunchContext.SavesDirectory);
             _availableLevelIds = _levelLoader.GetAvailableLevelIds();
 
             _session = new GameSession(_inputAdapter, _levelLoader, _saveManager, highScoreStorage: null);
@@ -1809,10 +2613,41 @@ namespace EscapeRoom.App.Bridge
                 _hudView.OnToggleDroneAiClicked += HandleToggleDroneAiClicked;
                 _hudView.OnToggleScoringClicked += HandleToggleScoringClicked;
                 _hudView.OnCloseJournalClicked += CloseJournalFromButton;
+                _hudView.OnSaveNewSlotRequested += HandleSaveNewSlotRequested;
+                _hudView.OnOverwriteSlotRequested += HandleOverwriteSlotRequested;
+                _hudView.OnLoadSlotRequested += HandleLoadSlotRequested;
+                _hudView.OnDeleteSlotRequested += HandleDeleteSlotRequested;
 
                 if (_hudView.ClueInspectOverlay != null)
                 {
                     _hudView.ClueInspectOverlay.OnClosed += HandleInspectModalClosed;
+                }
+
+                if (_hudView.ComputerHologramModal != null)
+                {
+                    _hudView.ComputerHologramModal.OnClosed += HandleComputerHologramClosed;
+                }
+
+                if (_hudView.AdminConsoleOverlay != null)
+                {
+                    AdminConsoleOverlay admin = _hudView.AdminConsoleOverlay;
+                    admin.OnTeleportLevelRequested += HandleAdminTeleportLevel;
+                    admin.OnNextLevelRequested += HandleAdminNextLevel;
+                    admin.OnRestartLevelRequested += HandleAdminRestartLevel;
+                    admin.OnSolveAndUnlockDoorRequested += HandleAdminSolveAndUnlockDoor;
+                    admin.OnGiveAllKeycardsRequested += HandleAdminGiveAllKeycards;
+                    admin.OnUnlockAllDataRequested += HandleAdminUnlockAllData;
+                    admin.OnGodModeToggled += HandleAdminGodModeToggled;
+                    admin.OnFreezeTimerToggled += HandleAdminFreezeTimerToggled;
+                    admin.OnAddTimeRequested += HandleAdminAddTime;
+                    admin.OnToggleDroneStrategyRequested += HandleAdminToggleDroneStrategy;
+                    admin.OnToggleScoringStrategyRequested += HandleAdminToggleScoringStrategy;
+                    admin.OnNoClipToggled += HandleAdminNoClipToggled;
+                    admin.OnSpeedSelected += HandleAdminSpeedSelected;
+                    admin.OnHideHudToggled += HandleAdminHideHudToggled;
+                    admin.OnReloadLoreRequested += HandleAdminReloadLore;
+                    admin.OnTelemetryToggled += HandleAdminTelemetryToggled;
+                    admin.OnClosed += HandleAdminConsoleClosed;
                 }
             }
 
@@ -1836,10 +2671,41 @@ namespace EscapeRoom.App.Bridge
                 _hudView.OnToggleDroneAiClicked -= HandleToggleDroneAiClicked;
                 _hudView.OnToggleScoringClicked -= HandleToggleScoringClicked;
                 _hudView.OnCloseJournalClicked -= CloseJournalFromButton;
+                _hudView.OnSaveNewSlotRequested -= HandleSaveNewSlotRequested;
+                _hudView.OnOverwriteSlotRequested -= HandleOverwriteSlotRequested;
+                _hudView.OnLoadSlotRequested -= HandleLoadSlotRequested;
+                _hudView.OnDeleteSlotRequested -= HandleDeleteSlotRequested;
 
                 if (_hudView.ClueInspectOverlay != null)
                 {
                     _hudView.ClueInspectOverlay.OnClosed -= HandleInspectModalClosed;
+                }
+
+                if (_hudView.ComputerHologramModal != null)
+                {
+                    _hudView.ComputerHologramModal.OnClosed -= HandleComputerHologramClosed;
+                }
+
+                if (_hudView.AdminConsoleOverlay != null)
+                {
+                    AdminConsoleOverlay admin = _hudView.AdminConsoleOverlay;
+                    admin.OnTeleportLevelRequested -= HandleAdminTeleportLevel;
+                    admin.OnNextLevelRequested -= HandleAdminNextLevel;
+                    admin.OnRestartLevelRequested -= HandleAdminRestartLevel;
+                    admin.OnSolveAndUnlockDoorRequested -= HandleAdminSolveAndUnlockDoor;
+                    admin.OnGiveAllKeycardsRequested -= HandleAdminGiveAllKeycards;
+                    admin.OnUnlockAllDataRequested -= HandleAdminUnlockAllData;
+                    admin.OnGodModeToggled -= HandleAdminGodModeToggled;
+                    admin.OnFreezeTimerToggled -= HandleAdminFreezeTimerToggled;
+                    admin.OnAddTimeRequested -= HandleAdminAddTime;
+                    admin.OnToggleDroneStrategyRequested -= HandleAdminToggleDroneStrategy;
+                    admin.OnToggleScoringStrategyRequested -= HandleAdminToggleScoringStrategy;
+                    admin.OnNoClipToggled -= HandleAdminNoClipToggled;
+                    admin.OnSpeedSelected -= HandleAdminSpeedSelected;
+                    admin.OnHideHudToggled -= HandleAdminHideHudToggled;
+                    admin.OnReloadLoreRequested -= HandleAdminReloadLore;
+                    admin.OnTelemetryToggled -= HandleAdminTelemetryToggled;
+                    admin.OnClosed -= HandleAdminConsoleClosed;
                 }
             }
 
@@ -1863,6 +2729,390 @@ namespace EscapeRoom.App.Bridge
         private void HandleFlashlightToggled(bool isOn)
         {
             UpdateObjectiveTracker();
+        }
+
+        private void ShowHudToast(string message, ToastKind kind = ToastKind.Info, string replaceTag = null)
+        {
+            if (_toastView != null && !string.IsNullOrWhiteSpace(message))
+            {
+                _toastView.ShowToast(message, kind, replaceTag);
+            }
+        }
+
+        private string ResolveKeycardDisplayName(string keycardId)
+        {
+            if (string.IsNullOrWhiteSpace(keycardId))
+            {
+                return string.Empty;
+            }
+
+            if (_currentLevelDto != null && _currentLevelDto.Keycards != null)
+            {
+                for (int i = 0; i < _currentLevelDto.Keycards.Count; i++)
+                {
+                    KeycardConfigDto kc = _currentLevelDto.Keycards[i];
+                    if (kc != null &&
+                        string.Equals(kc.Id, keycardId, StringComparison.OrdinalIgnoreCase) &&
+                        !string.IsNullOrWhiteSpace(kc.DisplayName))
+                    {
+                        return $"{kc.DisplayName} ({kc.Id})";
+                    }
+                }
+            }
+
+            return keycardId;
+        }
+
+        private bool HandleAdminHotkeysAndPanel()
+        {
+            if (!AdminModeService.IsAdminEnabled || Keyboard.current == null || _hudView == null)
+            {
+                return false;
+            }
+
+            AdminConsoleOverlay admin = _hudView.AdminConsoleOverlay;
+            if (admin == null)
+            {
+                return false;
+            }
+
+            if (Keyboard.current.f1Key.wasPressedThisFrame)
+            {
+                if (admin.IsOpen)
+                {
+                    admin.Close();
+                }
+                else
+                {
+                    RefreshAdminConsole();
+                    admin.Open();
+                    ApplyCursorAndMovementState(false);
+                }
+                return true;
+            }
+
+            if (Keyboard.current.f2Key.wasPressedThisFrame)
+            {
+                HandleAdminNoClipToggled(!AdminModeService.IsNoClipEnabled);
+                return false;
+            }
+
+            if (Keyboard.current.f3Key.wasPressedThisFrame)
+            {
+                HandleAdminHideHudToggled(!AdminModeService.IsHudHiddenForCapture);
+                return false;
+            }
+
+            if (admin.IsOpen)
+            {
+                if (Keyboard.current.escapeKey.wasPressedThisFrame)
+                {
+                    admin.Close();
+                }
+                return true;
+            }
+
+            return false;
+        }
+
+        private void HandleAdminConsoleClosed()
+        {
+            bool isPlayingNow = !_isJournalOpen &&
+                                !_isInspectModalOpen &&
+                                !_isComputerHologramOpen &&
+                                ((_session != null && _session.CurrentStateType == GameStateType.Playing) ||
+                                 _isAwaitingAirlockWalkthrough ||
+                                 _isAwaitingFinalChamberEntry);
+            ApplyCursorAndMovementState(isPlayingNow);
+        }
+
+        private void RefreshAdminConsole()
+        {
+            if (_hudView == null || _hudView.AdminConsoleOverlay == null)
+            {
+                return;
+            }
+
+            string levelId = _currentLevelDto != null ? _currentLevelDto.LevelId : GameLaunchContext.SelectedLevelId;
+            string scoring = _session != null ? _session.ScoringStrategyName : "StandardScoringStrategy";
+            _hudView.AdminConsoleOverlay.RefreshStates(levelId, _currentDroneDifficulty.ToString(), scoring);
+        }
+
+        private void UpdateAdminTelemetry()
+        {
+            if (Time.unscaledDeltaTime > 0.0001f)
+            {
+                float instantFps = 1f / Time.unscaledDeltaTime;
+                _smoothedFps = Mathf.Lerp(_smoothedFps, instantFps, 0.12f);
+            }
+
+            if (!AdminModeService.IsTelemetryVisible || _hudView == null || _hudView.AdminConsoleOverlay == null)
+            {
+                return;
+            }
+
+            if (Time.unscaledTime < _nextTelemetryUpdateTime)
+            {
+                return;
+            }
+            _nextTelemetryUpdateTime = Time.unscaledTime + 0.2f;
+
+            Vector3 p = PlayerTransform != null ? PlayerTransform.position : Vector3.zero;
+            string sector = _currentLevelDto != null ? _currentLevelDto.LevelId : "--";
+            string state = _session != null ? _session.CurrentStateType.ToString() : "None";
+            string droneFsm = "None";
+            if (_session != null && _session.Drones.Count > 0)
+            {
+                droneFsm = _session.Drones[0].CurrentState.ToString();
+            }
+            string scoreShort = _session != null && string.Equals(_session.ScoringStrategyName, "TimeBonusScoringStrategy", StringComparison.Ordinal)
+                ? "TimeBonus"
+                : "Standard";
+
+            string text =
+                $"FPS: {Mathf.RoundToInt(_smoothedFps)}  |  Sector: {sector}\n" +
+                $"Pos: ({p.x:F1}, {p.y:F1}, {p.z:F1})\n" +
+                $"State: {state}  |  Drone: {droneFsm}\n" +
+                $"AI: {_currentDroneDifficulty}  |  Rule: {scoreShort}";
+            _hudView.AdminConsoleOverlay.UpdateTelemetry(text);
+        }
+
+        private void HandleAdminTeleportLevel(string levelId)
+        {
+            if (_hudView != null && _hudView.AdminConsoleOverlay != null && _hudView.AdminConsoleOverlay.IsOpen)
+            {
+                _hudView.AdminConsoleOverlay.Close();
+            }
+
+            StartLevel(levelId);
+            if (_playerRig != null)
+            {
+                _playerRig.SetNoClipEnabled(AdminModeService.IsNoClipEnabled);
+                _playerRig.SetAdminSpeedMultiplier(AdminModeService.SpeedMultiplier);
+            }
+            RefreshAdminConsole();
+            ShowHudToast($"[ADMIN] Dịch chuyển tới {levelId}", ToastKind.Info, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminNextLevel()
+        {
+            if (_hudView != null && _hudView.AdminConsoleOverlay != null && _hudView.AdminConsoleOverlay.IsOpen)
+            {
+                _hudView.AdminConsoleOverlay.Close();
+            }
+            LoadNextLevel();
+        }
+
+        private void HandleAdminRestartLevel()
+        {
+            if (_hudView != null && _hudView.AdminConsoleOverlay != null && _hudView.AdminConsoleOverlay.IsOpen)
+            {
+                _hudView.AdminConsoleOverlay.Close();
+            }
+            HandleRestartCurrentLevel();
+        }
+
+        private void HandleAdminSolveAndUnlockDoor()
+        {
+            RoomLevel room = _session != null ? _session.CurrentLevel : null;
+            if (room == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < room.ShapeSlots.Count; i++)
+            {
+                ShapeSlot slot = room.ShapeSlots[i];
+                int guard = 0;
+                while (!slot.IsMatched && guard < 6)
+                {
+                    slot.CycleNext();
+                    guard++;
+                }
+
+                if (i < _shapeViews.Count && _shapeViews[i] != null)
+                {
+                    _shapeViews[i].SetShape(slot.CurrentShape);
+                }
+            }
+
+            bool unlockedNow = room.Door.Unlock();
+            if (_levelBuilder != null)
+            {
+                _levelBuilder.RefreshLockMatchVisuals(room);
+            }
+
+            SyncShapeHoldersMatchState(room);
+            RefreshAllAtmLiveSlotReadouts(room);
+            UpdateObjectiveTracker();
+
+            if (unlockedNow || (_doorView != null && !_doorView.IsUnlocked))
+            {
+                if (_audioManager != null)
+                {
+                    _audioManager.OnPlayAudio(AudioEventType.DoorUnlocked);
+                }
+                OnDoorUnlocked();
+            }
+
+            ShowHudToast("[ADMIN] Đã khớp toàn bộ khóa & mở cửa thoát hiểm!", ToastKind.Success, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminGiveAllKeycards()
+        {
+            RoomLevel room = _session != null ? _session.CurrentLevel : null;
+            if (room == null)
+            {
+                return;
+            }
+
+            int added = 0;
+            for (int i = 0; i < room.Keycards.Count; i++)
+            {
+                KeycardItem kc = room.Keycards[i];
+                if (kc != null && room.TryCollectKeycard(kc.Id))
+                {
+                    added++;
+                }
+
+                if (kc != null && _keycardViews.TryGetValue(kc.Id, out KeycardView kv) && kv != null)
+                {
+                    kv.SetCollected(true);
+                }
+            }
+
+            if (_hudView != null)
+            {
+                _hudView.OnInventoryChanged(room.Inventory.GetOwnedKeycardIds());
+            }
+
+            UpdateObjectiveTracker();
+            ShowHudToast(
+                added > 0 ? $"[ADMIN] Đã cấp {added} thẻ từ của phân khu!" : "[ADMIN] Bạn đã sở hữu tất cả thẻ từ!",
+                ToastKind.Keycard,
+                "ADMIN_ACTION");
+        }
+
+        private void HandleAdminUnlockAllData()
+        {
+            GameLaunchContext.HasAcquiredRadio = true;
+            for (int i = 1; i <= 10; i++)
+            {
+                GameLaunchContext.MarkLevelHacked($"LV{i:00}");
+            }
+
+            if (_walkieTalkieView != null)
+            {
+                _walkieTalkieView.SetCollectedImmediate(true);
+            }
+
+            if (_hackableComputerView != null)
+            {
+                _hackableComputerView.SetHacked(true);
+            }
+
+            SyncRadioStateToSystems();
+            UpdateObjectiveTracker();
+            ShowHudToast("[ADMIN] Đã bật Bộ đàm + Hack toàn bộ 10/10 phân khu!", ToastKind.Success, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminGodModeToggled(bool enabled)
+        {
+            AdminModeService.IsGodModeEnabled = enabled;
+            RefreshAdminConsole();
+            ShowHudToast(enabled ? "[ADMIN] Bật Bất Tử (Laser + Drone)" : "[ADMIN] Tắt Bất Tử", ToastKind.Warning, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminFreezeTimerToggled(bool enabled)
+        {
+            AdminModeService.IsTimerFrozen = enabled;
+            RefreshAdminConsole();
+            ShowHudToast(enabled ? "[ADMIN] Đã đóng băng đồng hồ" : "[ADMIN] Đã tiếp tục đồng hồ", ToastKind.Info, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminAddTime(float seconds)
+        {
+            if (_session == null || _session.RuleEngine == null)
+            {
+                return;
+            }
+
+            _session.RuleEngine.RestoreState(_session.RemainingTime + seconds, _session.Score, _session.StepCount);
+            if (_hudView != null)
+            {
+                _hudView.OnTimerChanged(_session.RemainingTime);
+            }
+            ShowHudToast($"[ADMIN] Đã cộng thêm +{Mathf.RoundToInt(seconds)} giây!", ToastKind.Success, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminToggleDroneStrategy()
+        {
+            HandleToggleDroneAiClicked();
+            RefreshAdminConsole();
+            ShowHudToast($"[ADMIN] Drone AI → {_currentDroneDifficulty}", ToastKind.Info, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminToggleScoringStrategy()
+        {
+            HandleToggleScoringClicked();
+            RefreshAdminConsole();
+            string shortScore = _session != null && string.Equals(_session.ScoringStrategyName, "TimeBonusScoringStrategy", StringComparison.Ordinal)
+                ? "TimeBonus"
+                : "Standard";
+            ShowHudToast($"[ADMIN] Chế độ tính điểm → {shortScore}", ToastKind.Info, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminNoClipToggled(bool enabled)
+        {
+            AdminModeService.IsNoClipEnabled = enabled;
+            if (_playerRig != null)
+            {
+                _playerRig.SetNoClipEnabled(enabled);
+            }
+            RefreshAdminConsole();
+            ShowHudToast(enabled ? "[ADMIN] Bật NoClip / Bay Tự Do [F2]" : "[ADMIN] Tắt NoClip [F2]", ToastKind.Warning, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminSpeedSelected(float multiplier)
+        {
+            AdminModeService.SpeedMultiplier = multiplier;
+            if (_playerRig != null)
+            {
+                _playerRig.SetAdminSpeedMultiplier(multiplier);
+            }
+            RefreshAdminConsole();
+            ShowHudToast($"[ADMIN] Tốc độ di chuyển: {multiplier:0.#}×", ToastKind.Info, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminHideHudToggled(bool hidden)
+        {
+            if (_hudView != null)
+            {
+                _hudView.SetCaptureHideHud(hidden);
+            }
+            RefreshAdminConsole();
+            if (!hidden)
+            {
+                ShowHudToast("[ADMIN] Đã hiện lại HUD [F3]", ToastKind.Info, "ADMIN_ACTION");
+            }
+        }
+
+        private void HandleAdminReloadLore()
+        {
+            GameTextCatalog.ForceReload();
+            if (_currentLevelDto != null && _sceneContainer != null)
+            {
+                UpdateLoreAndJournal(_currentLevelDto, _sceneContainer);
+                UpdateHudHeaderAndStrategies();
+            }
+            ShowHudToast("Đã nạp lại GAME_LORE_AND_DIALOGUE.json!", ToastKind.Success, "ADMIN_ACTION");
+        }
+
+        private void HandleAdminTelemetryToggled(bool visible)
+        {
+            AdminModeService.IsTelemetryVisible = visible;
+            _nextTelemetryUpdateTime = 0f;
+            RefreshAdminConsole();
         }
     }
 }

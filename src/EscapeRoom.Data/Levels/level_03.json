@@ -1,138 +1,187 @@
 {
-    "LevelId":  "LV03",
-    "LevelName":  "Chương 3 - Phòng Máy Chủ",
-    "RoomPrefabName":  "Room_03",
-    "TimeLimitSeconds":  75.0,
-    "ShapeCount":  3,
-    "GridWidth":  6,
-    "GridHeight":  6,
-    "CellSize":  1.0,
-    "GridOrigin":  {
-                       "X":  0.0,
-                       "Y":  0.0,
-                       "Z":  0.0
-                   },
-    "PlayerSpawn":  {
-                        "X":  3.0,
-                        "Y":  0.2,
-                        "Z":  3.0
-                    },
-    "DoorPosition":  {
-                         "X":  3.0,
-                         "Y":  1.25,
-                         "Z":  5.6
-                     },
-    "DoorTriggerSize":  {
-                            "X":  2.0,
-                            "Y":  2.5,
-                            "Z":  1.5
-                        },
-    "ClueText":  "Bạn có 75 giây, và bốn cột trên cửa từ trái sang thuộc về Xanh lá, Đỏ, Tím, Vàng. Mã cửa: con mắt tròn, ống trụ, chiếc hộp vuông, ống trụ.",
-    "TargetShapes":  [
-                         "Sphere",
-                         "Cylinder",
-                         "Cube",
-                         "Cylinder"
-                     ],
-    "BlockedCells":  [
-
-                     ],
-    "Atms":  [
-                 {
-                     "Id":  "ATM_GREEN",
-                     "Color":  "Green",
-                     "Position":  {
-                                      "X":  1.1,
-                                      "Y":  0.0,
-                                      "Z":  1.2
-                                  },
-                     "RotationY":  45.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  0,
-                     "InitialShape":  "Cube",
-                     "RequiredKeycardId":  "",
-                     "LinkedSlotIndices":  [
-
-                                           ]
-                 },
-                 {
-                     "Id":  "ATM_RED",
-                     "Color":  "Red",
-                     "Position":  {
-                                      "X":  4.9,
-                                      "Y":  0.0,
-                                      "Z":  1.2
-                                  },
-                     "RotationY":  -45.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  1,
-                     "InitialShape":  "Sphere",
-                     "RequiredKeycardId":  "",
-                     "LinkedSlotIndices":  [
-
-                                           ]
-                 },
-                 {
-                     "Id":  "ATM_PURPLE",
-                     "Color":  "Purple",
-                     "Position":  {
-                                      "X":  1.1,
-                                      "Y":  0.0,
-                                      "Z":  4.6
-                                  },
-                     "RotationY":  135.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  2,
-                     "InitialShape":  "Cylinder",
-                     "RequiredKeycardId":  "",
-                     "LinkedSlotIndices":  [
-
-                                           ]
-                 },
-                 {
-                     "Id":  "ATM_YELLOW",
-                     "Color":  "Yellow",
-                     "Position":  {
-                                      "X":  4.9,
-                                      "Y":  0.0,
-                                      "Z":  4.6
-                                  },
-                     "RotationY":  -135.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  3,
-                     "InitialShape":  "Cube",
-                     "RequiredKeycardId":  "",
-                     "LinkedSlotIndices":  [
-
-                                           ]
-                 }
-             ],
-    "Keycards":  [
-
-                 ],
-    "Lasers":  [
-
-               ],
-    "Drones":  [
-
-               ],
-    "LoreTitle":  "MNEMOS bắt đầu đếm ngược",
-    "LoreText":  "Đèn đỏ bật sáng, một giọng máy vang lên: “Phát hiện đối tượng 07. Khởi động quy trình khôi phục ký ức.”\nTờ giấy dưới chân bạn chỉ có một dòng: “Đừng để nó làm cậu nhớ ra.” — K.",
-    "RadioIntro":  "Phòng máy chủ bật đồng hồ phong tỏa rồi! Có 75 giây thôi, cậu đọc nhanh mã trên giấy bên tường rồi chạy thẳng tới các trạm khóa nhé."
+    "LevelId": "LV03",
+    "LevelName": "Phân Khu B1 - Phòng Máy Chủ",
+    "RoomPrefabName": "Room_03",
+    "TimeLimitSeconds": 105.0,
+    "ShapeCount": 3,
+    "GridWidth": 12,
+    "GridHeight": 12,
+    "CellSize": 1.0,
+    "GridOrigin": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+    },
+    "PlayerSpawn": {
+        "X": 3.0,
+        "Y": 0.05,
+        "Z": 2.2
+    },
+    "DoorPosition": {
+        "X": 3.0,
+        "Y": 1.25,
+        "Z": 11.6
+    },
+    "DoorTriggerSize": {
+        "X": 2.4,
+        "Y": 2.8,
+        "Z": 1.6
+    },
+    "ClueText": "Bạn có 105 giây. Cửa có bốn cột, từ trái sang phải thuộc về bốn màu: Xanh lá, Đỏ, Tím, Vàng. Mã cửa: Khối Cầu, Khối Trụ, Khối Vuông, Khối Trụ.",
+    "TargetShapes": [
+        "Sphere",
+        "Cylinder",
+        "Cube",
+        "Cylinder"
+    ],
+    "BlockedCells": [
+        {
+            "X": 4,
+            "Z": 4
+        },
+        {
+            "X": 4,
+            "Z": 5
+        },
+        {
+            "X": 4,
+            "Z": 6
+        },
+        {
+            "X": 4,
+            "Z": 7
+        },
+        {
+            "X": 5,
+            "Z": 4
+        },
+        {
+            "X": 5,
+            "Z": 5
+        },
+        {
+            "X": 5,
+            "Z": 6
+        },
+        {
+            "X": 5,
+            "Z": 7
+        },
+        {
+            "X": 6,
+            "Z": 4
+        },
+        {
+            "X": 6,
+            "Z": 5
+        },
+        {
+            "X": 6,
+            "Z": 6
+        },
+        {
+            "X": 6,
+            "Z": 7
+        },
+        {
+            "X": 7,
+            "Z": 4
+        },
+        {
+            "X": 7,
+            "Z": 5
+        },
+        {
+            "X": 7,
+            "Z": 6
+        },
+        {
+            "X": 7,
+            "Z": 7
+        }
+    ],
+    "Atms": [
+        {
+            "Id": "ATM_GREEN",
+            "Color": "Green",
+            "Position": {
+                "X": 0.48,
+                "Y": 0.0,
+                "Z": 8.5
+            },
+            "RotationY": 90.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 0,
+            "InitialShape": "Cube",
+            "RequiredKeycardId": "",
+            "LinkedSlotIndices": []
+        },
+        {
+            "Id": "ATM_RED",
+            "Color": "Red",
+            "Position": {
+                "X": 9.0,
+                "Y": 0.0,
+                "Z": 0.48
+            },
+            "RotationY": 0.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 1,
+            "InitialShape": "Sphere",
+            "RequiredKeycardId": "",
+            "LinkedSlotIndices": []
+        },
+        {
+            "Id": "ATM_PURPLE",
+            "Color": "Purple",
+            "Position": {
+                "X": 11.52,
+                "Y": 0.0,
+                "Z": 6.0
+            },
+            "RotationY": -90.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 2,
+            "InitialShape": "Cylinder",
+            "RequiredKeycardId": "",
+            "LinkedSlotIndices": []
+        },
+        {
+            "Id": "ATM_YELLOW",
+            "Color": "Yellow",
+            "Position": {
+                "X": 9.0,
+                "Y": 0.0,
+                "Z": 11.52
+            },
+            "RotationY": 180.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 3,
+            "InitialShape": "Cube",
+            "RequiredKeycardId": "",
+            "LinkedSlotIndices": []
+        }
+    ],
+    "Keycards": [],
+    "Lasers": [],
+    "Drones": [],
+    "LoreTitle": "MNEMOS bắt đầu đếm ngược",
+    "LoreText": "Đèn đỏ bật sáng, rồi một giọng máy vang lên: “Phát hiện đối tượng 07. Bắt đầu quy trình khôi phục ký ức.”\nTờ giấy dưới chân bạn chỉ có một dòng: “Đừng để nó làm cậu nhớ ra.” — K.",
+    "RadioIntro": "Phòng máy chủ vừa bật đồng hồ phong tỏa, cậu chỉ có 105 giây thôi. Cậu đọc nhanh mã trên máy tính cạnh tường, rồi giữ [Shift] chạy vòng quanh khối lõi ở giữa phòng để xoay đủ 4 bảng khóa."
 }

@@ -25,6 +25,7 @@ namespace EscapeRoom.App.Audio
         [SerializeField] private AudioSource _bgmSourceB;
         [SerializeField] private AudioSource _ambienceSource;
         [SerializeField] private AudioSource _sfxSource;
+        [SerializeField] private AudioSource _sfxLoopSource;
         [SerializeField] private AudioSource _heartbeatSource;
 
         [Header("Nhac nen (BGM & Tension)")]
@@ -58,11 +59,23 @@ namespace EscapeRoom.App.Audio
         [SerializeField] private AudioClip _flashlightToggleClip;
         [SerializeField] private AudioClip _heartbeatClip;
 
+        [Header("Hieu ung Cua")]
+        [SerializeField] private AudioClip _doorUnlockBeepClip;
+        [SerializeField] private AudioClip _doorThudClip;
+
+        [Header("Hieu ung Hologram / Hack / Walkie-Phone (Stage 3A)")]
+        [SerializeField] private AudioClip _hologramOpenClip;
+        [SerializeField] private AudioClip _hologramCloseClip;
+        [SerializeField] private AudioClip _hackDecryptLoopClip;
+        [SerializeField] private AudioClip _hackSuccessClip;
+        [SerializeField] private AudioClip _phoneToggleClip;
+
         public event Action OnVolumeChanged;
 
         private readonly Dictionary<AudioEventType, AudioClip> _sfxMap = new Dictionary<AudioEventType, AudioClip>();
         private float _bgmVolume = 0.5f;
         private float _sfxVolume = 0.8f;
+        private float _sfxLoopVolumeScale = 0.55f;
         private bool _isMuted;
 
         private bool _usingBgmA = true;
@@ -103,6 +116,7 @@ namespace EscapeRoom.App.Audio
 
         private void OnDestroy()
         {
+            StopHackDecryptLoop();
             if (Instance == this)
             {
                 Instance = null;
@@ -233,6 +247,96 @@ namespace EscapeRoom.App.Audio
         public void PlayViewToggle() => PlayClip(_viewToggleClip != null ? _viewToggleClip : _uiClickClip, 0.75f);
         public void PlayFlashlightToggle() => PlayClip(_flashlightToggleClip != null ? _flashlightToggleClip : _viewToggleClip, 0.8f);
 
+        public void PlayDoorUnlockSequenceBeep()
+        {
+            AudioClip clip = _doorUnlockBeepClip != null ? _doorUnlockBeepClip
+                : (_atmUnlockedClip != null ? _atmUnlockedClip
+                : (_toastClip != null ? _toastClip : _uiClickClip));
+            PlayClip(clip, 0.78f);
+        }
+
+        public void PlayDoorThud()
+        {
+            AudioClip clip = _doorThudClip != null ? _doorThudClip
+                : (_doorUnlockedClip != null ? _doorUnlockedClip : _atmLockedClip);
+            PlayClip(clip, 0.85f);
+        }
+
+        public void PlayHologramOpen()
+        {
+            AudioClip clip = _hologramOpenClip != null ? _hologramOpenClip
+                : (_radioOpenClip != null ? _radioOpenClip
+                : (_viewToggleClip != null ? _viewToggleClip : _uiClickClip));
+            PlayClip(clip, 0.78f);
+        }
+
+        public void PlayHologramClose()
+        {
+            AudioClip clip = _hologramCloseClip != null ? _hologramCloseClip
+                : (_radioCloseClip != null ? _radioCloseClip
+                : (_viewToggleClip != null ? _viewToggleClip : _uiClickClip));
+            PlayClip(clip, 0.72f);
+        }
+
+        public void StartHackDecryptLoop()
+        {
+            if (_sfxLoopSource == null)
+            {
+                _sfxLoopSource = EnsureChildAudioSource(_sfxLoopSource, "Bus_SFX_Loop", loop: true);
+            }
+
+            if (_sfxLoopSource == null)
+            {
+                return;
+            }
+
+            AudioClip clip = _hackDecryptLoopClip != null ? _hackDecryptLoopClip : _typewriterBlipClip;
+            if (clip == null)
+            {
+                return;
+            }
+
+            _sfxLoopVolumeScale = _hackDecryptLoopClip != null ? 0.55f : 0.32f;
+            if (_sfxLoopSource.clip != clip)
+            {
+                _sfxLoopSource.clip = clip;
+            }
+
+            _sfxLoopSource.loop = true;
+            _sfxLoopSource.mute = _isMuted;
+            _sfxLoopSource.volume = _isMuted ? 0f : _sfxVolume * _sfxLoopVolumeScale;
+
+            if (!_isMuted && !_sfxLoopSource.isPlaying)
+            {
+                _sfxLoopSource.Play();
+            }
+        }
+
+        public void StopHackDecryptLoop()
+        {
+            if (_sfxLoopSource != null && _sfxLoopSource.isPlaying)
+            {
+                _sfxLoopSource.Stop();
+            }
+        }
+
+        public void PlayHackSuccess()
+        {
+            AudioClip clip = _hackSuccessClip != null ? _hackSuccessClip
+                : (_atmUnlockedClip != null ? _atmUnlockedClip
+                : (_toastClip != null ? _toastClip : _uiClickClip));
+            PlayClip(clip, 0.85f);
+        }
+
+        public void PlayPhoneToggle(bool opening)
+        {
+            AudioClip clip = _phoneToggleClip != null ? _phoneToggleClip
+                : (opening
+                    ? (_radioOpenClip != null ? _radioOpenClip : _uiClickClip)
+                    : (_radioCloseClip != null ? _radioCloseClip : _uiClickClip));
+            PlayClip(clip, opening ? 0.75f : 0.65f);
+        }
+
         public void PlayClip(AudioClip clip, float volumeScale = 1f)
         {
             if (_isMuted || _sfxSource == null || clip == null)
@@ -291,9 +395,18 @@ namespace EscapeRoom.App.Audio
             AudioSource outgoing = _usingBgmA ? _bgmSourceA : _bgmSourceB;
             _usingBgmA = !_usingBgmA;
 
+            float startWeightA = _bgmWeightA;
+            float startWeightB = _bgmWeightB;
+            float targetWeightA = _usingBgmA ? 1f : 0f;
+            float targetWeightB = _usingBgmA ? 0f : 1f;
+
             if (incoming != null)
             {
-                incoming.clip = nextClip;
+                if (incoming.clip != nextClip)
+                {
+                    incoming.clip = nextClip;
+                }
+
                 incoming.loop = true;
                 if (!incoming.isPlaying)
                 {
@@ -306,14 +419,14 @@ namespace EscapeRoom.App.Audio
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / duration);
-                _bgmWeightA = _usingBgmA ? t : 1f - t;
-                _bgmWeightB = _usingBgmA ? 1f - t : t;
+                _bgmWeightA = Mathf.Lerp(startWeightA, targetWeightA, t);
+                _bgmWeightB = Mathf.Lerp(startWeightB, targetWeightB, t);
                 ApplyBgmVolumes();
                 yield return null;
             }
 
-            _bgmWeightA = _usingBgmA ? 1f : 0f;
-            _bgmWeightB = _usingBgmA ? 0f : 1f;
+            _bgmWeightA = targetWeightA;
+            _bgmWeightB = targetWeightB;
             ApplyBgmVolumes();
 
             if (outgoing != null && outgoing.isPlaying)
@@ -355,6 +468,7 @@ namespace EscapeRoom.App.Audio
             _bgmSourceB = EnsureChildAudioSource(_bgmSourceB, "Bus_BGM_B", loop: true);
             _ambienceSource = EnsureChildAudioSource(_ambienceSource, "Bus_Ambience", loop: true);
             _sfxSource = EnsureChildAudioSource(_sfxSource, "Bus_SFX", loop: false);
+            _sfxLoopSource = EnsureChildAudioSource(_sfxLoopSource, "Bus_SFX_Loop", loop: true);
             _heartbeatSource = EnsureChildAudioSource(_heartbeatSource, "Bus_Heartbeat", loop: true);
         }
 
@@ -426,6 +540,12 @@ namespace EscapeRoom.App.Audio
                 _sfxSource.mute = _isMuted;
             }
 
+            if (_sfxLoopSource != null)
+            {
+                _sfxLoopSource.volume = _isMuted ? 0f : _sfxVolume * _sfxLoopVolumeScale;
+                _sfxLoopSource.mute = _isMuted;
+            }
+
             if (_heartbeatSource != null)
             {
                 _heartbeatSource.mute = _isMuted;
@@ -487,6 +607,13 @@ namespace EscapeRoom.App.Audio
             if (_viewToggleClip == null) _viewToggleClip = source._viewToggleClip;
             if (_flashlightToggleClip == null) _flashlightToggleClip = source._flashlightToggleClip;
             if (_heartbeatClip == null) _heartbeatClip = source._heartbeatClip;
+            if (_doorUnlockBeepClip == null) _doorUnlockBeepClip = source._doorUnlockBeepClip;
+            if (_doorThudClip == null) _doorThudClip = source._doorThudClip;
+            if (_hologramOpenClip == null) _hologramOpenClip = source._hologramOpenClip;
+            if (_hologramCloseClip == null) _hologramCloseClip = source._hologramCloseClip;
+            if (_hackDecryptLoopClip == null) _hackDecryptLoopClip = source._hackDecryptLoopClip;
+            if (_hackSuccessClip == null) _hackSuccessClip = source._hackSuccessClip;
+            if (_phoneToggleClip == null) _phoneToggleClip = source._phoneToggleClip;
 
             BuildSfxLookup();
             PlayBackgroundMusic();

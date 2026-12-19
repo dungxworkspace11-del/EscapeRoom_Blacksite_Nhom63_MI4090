@@ -53,6 +53,7 @@ MonoBehaviour:
   _cylinderObject: {fileID: 3961333703758648487}
   _capsuleObject: {fileID: 2831586963594386315}
   _idleRotateSpeed: 35
+  _shapeSwapPopDuration: 0.18
 --- !u!1 &2831586963594386315
 GameObject:
   m_ObjectHideFlags: 0

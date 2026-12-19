@@ -20,10 +20,15 @@ namespace EscapeRoom.App.UI
 
         private GameObject _root;
         private UiPanelAnimator _animator;
+        private ScrollRect _scrollRect;
+        private GameObject _clueBox;
+        private TMP_Text _windowTitleText;
         private TMP_Text _titleText;
         private TMP_Text _subtitleText;
         private TMP_Text _bodyText;
         private TMP_Text _clueText;
+        private TMP_Text _autoSaveNoteHintText;
+        private TMP_Text _closeButtonLabelText;
         private bool _isOpen;
 
         public bool IsOpen => _isOpen;
@@ -84,11 +89,21 @@ namespace EscapeRoom.App.UI
 
                 if (_clueText != null)
                 {
-                    _clueText.text = string.IsNullOrWhiteSpace(context.ClueText)
-                        ? string.Empty
-                        : $"<b>[MANH MỐI GIẢI MÃ]</b>\n{context.ClueText}";
-                    _clueText.gameObject.SetActive(!string.IsNullOrWhiteSpace(context.ClueText));
+                    bool hasClue = !string.IsNullOrWhiteSpace(context.ClueText);
+                    _clueText.text = hasClue
+                        ? $"<b>[MANH MỐI GIẢI MÃ]</b>\n{context.ClueText}"
+                        : string.Empty;
+                    _clueText.gameObject.SetActive(hasClue);
+                    if (_clueBox != null)
+                    {
+                        _clueBox.SetActive(hasClue);
+                    }
                 }
+            }
+
+            if (_scrollRect != null)
+            {
+                _scrollRect.verticalNormalizedPosition = 1f;
             }
 
             _isOpen = true;
@@ -178,6 +193,11 @@ namespace EscapeRoom.App.UI
                 _titleFont,
                 UiElementFactory.CyanAccentColor);
             _animator = animator;
+            Transform winTitleTf = frameGo.transform.Find("TopBar/WindowTitle");
+            if (winTitleTf != null)
+            {
+                _windowTitleText = winTitleTf.GetComponent<TMP_Text>();
+            }
 
             UiElementFactory.AddVerticalLayout(bodyRoot.gameObject, 12f, 4);
 
@@ -193,6 +213,7 @@ namespace EscapeRoom.App.UI
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 32f;
+            _scrollRect = scroll;
 
             GameObject viewportObj = new GameObject("Viewport");
             viewportObj.transform.SetParent(screenBox.transform, false);
@@ -257,6 +278,7 @@ namespace EscapeRoom.App.UI
 
             // Auto-sizing Cyber Callout Box for Door Cipher Data
             GameObject clueStamp = UiElementFactory.CreateCrtInsetBox(contentObj.transform, "ClueDataBox");
+            _clueBox = clueStamp;
             clueStamp.GetComponent<Image>().color = new Color(0.10f, 0.28f, 0.34f, 0.92f);
 
             VerticalLayoutGroup clueV = clueStamp.AddComponent<VerticalLayoutGroup>();
@@ -279,7 +301,7 @@ namespace EscapeRoom.App.UI
                 UiElementFactory.PhosphorAmberColor,
                 _bodyFont);
 
-            UiElementFactory.CreateText(
+            _autoSaveNoteHintText = UiElementFactory.CreateText(
                 bodyRoot,
                 "AutoSaveNoteHint",
                 "Dữ liệu đã tự động lưu vào Sổ tay [J]  •  Bấm [E] hoặc [Esc] để rời máy trạm",
@@ -289,7 +311,7 @@ namespace EscapeRoom.App.UI
                 22f,
                 _bodyFont);
 
-            UiElementFactory.CreateButton(
+            Button closeBtn = UiElementFactory.CreateButton(
                 bodyRoot,
                 "BtnCloseInspect",
                 "Rời máy trạm ([Esc] / [E])",
@@ -298,18 +320,26 @@ namespace EscapeRoom.App.UI
                 height: 46f,
                 fontSize: 18f,
                 font: _bodyFont);
+            _closeButtonLabelText = closeBtn.GetComponentInChildren<TMP_Text>(includeInactive: true);
 
             ApplyFontsToTexts();
         }
 
         private void ApplyFontsToTexts()
         {
-            if (_titleFont != null && _titleText != null) _titleText.font = _titleFont;
+            if (_titleFont != null)
+            {
+                if (_windowTitleText != null) _windowTitleText.font = _titleFont;
+                if (_titleText != null) _titleText.font = _titleFont;
+            }
+
             if (_bodyFont != null)
             {
                 if (_subtitleText != null) _subtitleText.font = _bodyFont;
                 if (_bodyText != null) _bodyText.font = _bodyFont;
                 if (_clueText != null) _clueText.font = _bodyFont;
+                if (_autoSaveNoteHintText != null) _autoSaveNoteHintText.font = _bodyFont;
+                if (_closeButtonLabelText != null) _closeButtonLabelText.font = _bodyFont;
             }
         }
     }

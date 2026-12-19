@@ -24,15 +24,24 @@ namespace EscapeRoom.App.Views
         public event Action<DroneStateType, DroneStateType> OnStateChanged;
 
         private Material _eyeMaterialInstance;
+        private Material _radarMaterialInstance;
+        private LineRenderer _alertRingRenderer;
+        private LineRenderer _catchRingRenderer;
         private DroneStateType _lastState = DroneStateType.Patrol;
+        private DroneDifficulty _difficulty = DroneDifficulty.Easy;
+        private float _alertRadius = 3.8f;
+        private float _catchRadius = 1.2f;
         private Vector3 _visualBaseLocalPos;
+        private float _floorY;
         private float _phaseOffset;
+        private bool _isAudioSilenced;
 
         public DroneStateType CurrentState => _lastState;
 
         private void Awake()
         {
             _phaseOffset = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            _floorY = transform.parent != null ? transform.parent.position.y : 0f;
 
             if (_eyeRenderer == null)
             {
@@ -63,15 +72,50 @@ namespace EscapeRoom.App.Views
                 _eyeMaterialInstance = _eyeRenderer.material;
             }
 
+            EnsureRadarRings();
             ApplyStateVisualsAndAudio(DroneStateType.Patrol);
+        }
+
+        public void ConfigureRadar(float alertRadius, float catchRadius, DroneDifficulty difficulty)
+        {
+            _alertRadius = Mathf.Max(0.5f, alertRadius);
+            _catchRadius = Mathf.Clamp(catchRadius, 0.4f, _alertRadius);
+            _difficulty = difficulty;
+            EnsureRadarRings();
+            RebuildRingGeometry(_alertRingRenderer, _alertRadius, 0.06f);
+            RebuildRingGeometry(_catchRingRenderer, _catchRadius, 0.045f);
+            ApplyRadarColors(_lastState);
+        }
+
+        private void OnDisable()
+        {
+            if (_audioEmitter != null)
+            {
+                _audioEmitter.StopLoop();
+            }
         }
 
         private void OnDestroy()
         {
+            if (_audioEmitter != null)
+            {
+                _audioEmitter.StopLoop();
+            }
+
             if (_eyeMaterialInstance != null)
             {
                 Destroy(_eyeMaterialInstance);
             }
+
+            if (_radarMaterialInstance != null)
+            {
+                Destroy(_radarMaterialInstance);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            PinRadarRingsToFloor();
         }
 
         public void SyncState(Vector3 targetWorldPosition, DroneStateType state, float deltaTime)
@@ -79,7 +123,7 @@ namespace EscapeRoom.App.Views
             float bobOffset = Mathf.Sin(Time.time * _hoverFrequency + _phaseOffset) * _hoverAmplitude;
             Vector3 flatTarget = new Vector3(
                 targetWorldPosition.x,
-                _visualRoot != null ? 0f : Mathf.Max(0f, bobOffset),
+                _visualRoot != null ? _floorY : _floorY + Mathf.Max(0f, bobOffset),
                 targetWorldPosition.z);
 
             Vector3 moveDirection = flatTarget - transform.position;
@@ -105,6 +149,33 @@ namespace EscapeRoom.App.Views
                 ApplyStateVisualsAndAudio(state);
                 OnStateChanged?.Invoke(prev, state);
             }
+
+            PinRadarRingsToFloor();
+            UpdateRadarPulse();
+        }
+
+        public void SetAudioSilenced(bool silenced)
+        {
+            _isAudioSilenced = silenced;
+
+            if (_audioEmitter == null)
+            {
+                _audioEmitter = GetComponent<SpatialAudioEmitter>();
+            }
+
+            if (_audioEmitter == null)
+            {
+                return;
+            }
+
+            if (silenced)
+            {
+                _audioEmitter.StopLoop();
+            }
+            else if (_fanLoopClip != null)
+            {
+                _audioEmitter.SetLoopClip(_fanLoopClip, shouldPlay: true, volumeScale: 0.55f, pitch: ResolveFanPitch(_lastState));
+            }
         }
 
         private void ApplyStateVisualsAndAudio(DroneStateType state)
@@ -113,6 +184,11 @@ namespace EscapeRoom.App.Views
 
             if (_eyeMaterialInstance != null)
             {
+                if (_eyeMaterialInstance.HasProperty("_BaseColor"))
+                {
+                    _eyeMaterialInstance.SetColor("_BaseColor", color);
+                }
+
                 _eyeMaterialInstance.color = color;
                 if (_eyeMaterialInstance.HasProperty("_EmissionColor"))
                 {
@@ -127,10 +203,135 @@ namespace EscapeRoom.App.Views
                 _scanSpotLight.intensity = state == DroneStateType.Chase ? 4.5f : 2.8f;
             }
 
-            if (_audioEmitter != null && _fanLoopClip != null)
+            if (!_isAudioSilenced && _audioEmitter != null && _fanLoopClip != null)
             {
                 float pitch = ResolveFanPitch(state);
                 _audioEmitter.SetLoopClip(_fanLoopClip, shouldPlay: true, volumeScale: 0.55f, pitch: pitch);
+            }
+
+            ApplyRadarColors(state);
+        }
+
+        private void EnsureRadarRings()
+        {
+            if (_radarMaterialInstance == null)
+            {
+                Shader shader = Shader.Find("Sprites/Default");
+                if (shader == null)
+                {
+                    shader = Shader.Find("Universal Render Pipeline/Unlit");
+                }
+
+                if (shader != null)
+                {
+                    _radarMaterialInstance = new Material(shader);
+                }
+            }
+
+            if (_alertRingRenderer == null)
+            {
+                _alertRingRenderer = CreateRingChild("RadarAlertRing", _alertRadius, 0.06f);
+            }
+
+            if (_catchRingRenderer == null)
+            {
+                _catchRingRenderer = CreateRingChild("RadarCatchRing", _catchRadius, 0.045f);
+            }
+
+            PinRadarRingsToFloor();
+        }
+
+        private void PinRadarRingsToFloor()
+        {
+            float ringLocalY = (_floorY + 0.04f) - transform.position.y;
+            if (_alertRingRenderer != null)
+            {
+                _alertRingRenderer.transform.localPosition = new Vector3(0f, ringLocalY, 0f);
+            }
+
+            if (_catchRingRenderer != null)
+            {
+                _catchRingRenderer.transform.localPosition = new Vector3(0f, ringLocalY, 0f);
+            }
+        }
+
+        private LineRenderer CreateRingChild(string childName, float radius, float width)
+        {
+            Transform existing = transform.Find(childName);
+            GameObject ringObj = existing != null ? existing.gameObject : new GameObject(childName);
+            if (existing == null)
+            {
+                ringObj.transform.SetParent(transform, false);
+            }
+
+            ringObj.transform.localPosition = new Vector3(0f, (_floorY + 0.04f) - transform.position.y, 0f);
+            ringObj.transform.localRotation = Quaternion.identity;
+
+            LineRenderer lr = ringObj.GetComponent<LineRenderer>();
+            if (lr == null)
+            {
+                lr = ringObj.AddComponent<LineRenderer>();
+            }
+
+            lr.useWorldSpace = false;
+            lr.loop = true;
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.receiveShadows = false;
+            lr.alignment = LineAlignment.View;
+            lr.numCapVertices = 2;
+            lr.numCornerVertices = 2;
+            if (_radarMaterialInstance != null)
+            {
+                lr.sharedMaterial = _radarMaterialInstance;
+            }
+
+            RebuildRingGeometry(lr, radius, width);
+            return lr;
+        }
+
+        private static void RebuildRingGeometry(LineRenderer lr, float radius, float width)
+        {
+            if (lr == null) return;
+            const int segments = 48;
+            lr.positionCount = segments;
+            lr.startWidth = width;
+            lr.endWidth = width;
+            for (int i = 0; i < segments; i++)
+            {
+                float angle = (i / (float)segments) * Mathf.PI * 2f;
+                lr.SetPosition(i, new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius));
+            }
+        }
+
+        private void ApplyRadarColors(DroneStateType state)
+        {
+            Color baseCol = ResolveStateColor(state);
+            if (_alertRingRenderer != null)
+            {
+                float alpha = state == DroneStateType.Chase ? 0.85f : (state == DroneStateType.Alert ? 0.72f : (_difficulty == DroneDifficulty.Hard ? 0.55f : 0.42f));
+                Color ringCol = new Color(baseCol.r, baseCol.g, baseCol.b, alpha);
+                _alertRingRenderer.startColor = ringCol;
+                _alertRingRenderer.endColor = ringCol;
+            }
+
+            if (_catchRingRenderer != null)
+            {
+                Color catchCol = new Color(1f, 0.18f, 0.18f, state == DroneStateType.Chase ? 0.90f : 0.58f);
+                _catchRingRenderer.startColor = catchCol;
+                _catchRingRenderer.endColor = catchCol;
+            }
+        }
+
+        private void UpdateRadarPulse()
+        {
+            if (_alertRingRenderer == null) return;
+            if (_lastState == DroneStateType.Chase || _lastState == DroneStateType.Alert)
+            {
+                float pulse = 0.55f + 0.45f * Mathf.Sin(Time.time * (_lastState == DroneStateType.Chase ? 10f : 5.5f));
+                Color c = ResolveStateColor(_lastState);
+                Color pulsed = new Color(c.r, c.g, c.b, Mathf.Lerp(0.35f, 0.92f, pulse));
+                _alertRingRenderer.startColor = pulsed;
+                _alertRingRenderer.endColor = pulsed;
             }
         }
 

@@ -28,6 +28,65 @@ namespace EscapeRoom.App.UI
         public static readonly Color ParchmentInkMutedColor = new Color(0.32f, 0.26f, 0.21f, 1f);
 
         private static Sprite _cachedHorizontalGradient;
+        private static Sprite _cachedWhiteSprite;
+
+        /// <summary>
+        /// Sprite trắng 2x2 dùng cho Image.Type.Filled (Unity yêu cầu có sprite để fillAmount hoạt động).
+        /// </summary>
+        public static Sprite WhiteSprite
+        {
+            get
+            {
+                if (_cachedWhiteSprite != null)
+                {
+                    return _cachedWhiteSprite;
+                }
+
+                Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: false);
+                tex.wrapMode = TextureWrapMode.Clamp;
+                Color[] pixels = { Color.white, Color.white, Color.white, Color.white };
+                tex.SetPixels(pixels);
+                tex.Apply();
+                _cachedWhiteSprite = Sprite.Create(tex, new Rect(0f, 0f, 2f, 2f), new Vector2(0.5f, 0.5f));
+                return _cachedWhiteSprite;
+            }
+        }
+
+        private static TMP_FontAsset ResolveFont(TMP_FontAsset font)
+        {
+            return font != null ? font : TMP_Settings.defaultFontAsset;
+        }
+
+        /// <summary>
+        /// Đồng bộ giá trị Slider mà không kích hoạt event, đồng thời cập nhật nhãn phần trăm kế bên.
+        /// </summary>
+        public static void SyncSliderVisual(Slider slider, float value)
+        {
+            if (slider == null)
+            {
+                return;
+            }
+
+            float clamped = Mathf.Clamp(value, slider.minValue, slider.maxValue);
+            slider.SetValueWithoutNotify(clamped);
+
+            Transform row = slider.transform.parent;
+            if (row != null)
+            {
+                Transform pctTf = row.Find("PercentValue");
+                if (pctTf != null)
+                {
+                    TMP_Text pctTmp = pctTf.GetComponent<TMP_Text>();
+                    if (pctTmp != null)
+                    {
+                        float norm = Mathf.Approximately(slider.maxValue, slider.minValue)
+                            ? 0f
+                            : (clamped - slider.minValue) / (slider.maxValue - slider.minValue);
+                        pctTmp.text = $"{Mathf.RoundToInt(Mathf.Clamp01(norm) * 100f)}%";
+                    }
+                }
+            }
+        }
 
         public static Canvas CreateOverlayCanvas(string canvasName, int sortingOrder = 10)
         {
@@ -497,9 +556,10 @@ namespace EscapeRoom.App.UI
             labelTmp.textWrappingMode = TextWrappingModes.NoWrap;
             labelTmp.overflowMode = TextOverflowModes.Ellipsis;
             labelTmp.raycastTarget = false;
-            if (font != null)
+            TMP_FontAsset resolvedFont = ResolveFont(font);
+            if (resolvedFont != null)
             {
-                labelTmp.font = font;
+                labelTmp.font = resolvedFont;
             }
 
             MenuButtonHoverFx hoverFx = rowObj.AddComponent<MenuButtonHoverFx>();
@@ -560,6 +620,10 @@ namespace EscapeRoom.App.UI
             HorizontalLayoutGroup capPad = keyCap.AddComponent<HorizontalLayoutGroup>();
             capPad.padding = new RectOffset(8, 8, 3, 3);
             capPad.childAlignment = TextAnchor.MiddleCenter;
+            capPad.childControlWidth = true;
+            capPad.childControlHeight = true;
+            capPad.childForceExpandWidth = false;
+            capPad.childForceExpandHeight = false;
 
             TMP_Text keyTmp = CreateText(keyCap.transform, "Key", keyText, 13f, TextAlignmentOptions.Center, CyanAccentColor, 18f, monoFont);
             keyTmp.fontStyle = FontStyles.Bold;
@@ -593,9 +657,10 @@ namespace EscapeRoom.App.UI
             tmp.alignment = alignment;
             tmp.color = color;
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            if (font != null)
+            TMP_FontAsset resolvedFont = ResolveFont(font);
+            if (resolvedFont != null)
             {
-                tmp.font = font;
+                tmp.font = resolvedFont;
             }
 
             ContentSizeFitter fitter = obj.AddComponent<ContentSizeFitter>();
@@ -626,9 +691,10 @@ namespace EscapeRoom.App.UI
             tmp.alignment = alignment;
             tmp.color = color;
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            if (font != null)
+            TMP_FontAsset resolvedFont = ResolveFont(font);
+            if (resolvedFont != null)
             {
-                tmp.font = font;
+                tmp.font = resolvedFont;
             }
 
             LayoutElement layout = obj.AddComponent<LayoutElement>();
@@ -699,9 +765,10 @@ namespace EscapeRoom.App.UI
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = BoneCreamColor;
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            if (font != null)
+            TMP_FontAsset resolvedFont = ResolveFont(font);
+            if (resolvedFont != null)
             {
-                tmp.font = font;
+                tmp.font = resolvedFont;
             }
 
             return button;
@@ -721,6 +788,8 @@ namespace EscapeRoom.App.UI
             HorizontalLayoutGroup hLayout = row.AddComponent<HorizontalLayoutGroup>();
             hLayout.spacing = 14f;
             hLayout.childAlignment = TextAnchor.MiddleLeft;
+            hLayout.childControlWidth = true;
+            hLayout.childControlHeight = true;
             hLayout.childForceExpandWidth = false;
             hLayout.childForceExpandHeight = false;
 
@@ -837,6 +906,8 @@ namespace EscapeRoom.App.UI
             HorizontalLayoutGroup hLayout = row.AddComponent<HorizontalLayoutGroup>();
             hLayout.spacing = 14f;
             hLayout.childAlignment = TextAnchor.MiddleLeft;
+            hLayout.childControlWidth = true;
+            hLayout.childControlHeight = true;
             hLayout.childForceExpandWidth = false;
             hLayout.childForceExpandHeight = false;
 
@@ -929,9 +1000,10 @@ namespace EscapeRoom.App.UI
             placeholderTmp.fontSize = 20f;
             placeholderTmp.alignment = TextAlignmentOptions.MidlineLeft;
             placeholderTmp.color = new Color(0.65f, 0.68f, 0.75f, 0.7f);
-            if (font != null)
+            TMP_FontAsset resolvedPlaceholderFont = ResolveFont(font);
+            if (resolvedPlaceholderFont != null)
             {
-                placeholderTmp.font = font;
+                placeholderTmp.font = resolvedPlaceholderFont;
             }
 
             GameObject textObj = new GameObject("Text");
@@ -946,9 +1018,10 @@ namespace EscapeRoom.App.UI
             textTmp.fontSize = 20f;
             textTmp.alignment = TextAlignmentOptions.MidlineLeft;
             textTmp.color = BoneCreamColor;
-            if (font != null)
+            TMP_FontAsset resolvedTextFont = ResolveFont(font);
+            if (resolvedTextFont != null)
             {
-                textTmp.font = font;
+                textTmp.font = resolvedTextFont;
             }
 
             TMP_InputField inputField = inputObj.AddComponent<TMP_InputField>();

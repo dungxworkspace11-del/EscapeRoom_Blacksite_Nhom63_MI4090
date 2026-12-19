@@ -40,6 +40,8 @@ namespace EscapeRoom.App.UI
 
         private JsonLevelLoader _levelLoader;
         private JsonSaveManager _saveManager;
+        private SaveSlotRegistry _slotRegistry;
+        private SaveSlotMenuModal _saveSlotModal;
 
         private CanvasGroup _uiCollapseGroup;
         private GameObject _mainPanel;
@@ -62,11 +64,14 @@ namespace EscapeRoom.App.UI
         private TMP_Text _previewHeaderText;
         private TMP_Text _previewLoreText;
         private TMP_Text _previewMetaText;
+        private ScrollRect _previewLoreScroll;
         private Button _deploySelectedButton;
 
         private Button _continueButton;
         private TMP_Text _statusText;
         private TMP_Text _rebindStatusText;
+        private Toggle _muteToggle;
+        private Toggle _adminModeToggle;
         private readonly Dictionary<InputActionType, TMP_Text> _keyLabels = new Dictionary<InputActionType, TMP_Text>();
         private InputActionType? _listeningAction;
 
@@ -104,9 +109,14 @@ namespace EscapeRoom.App.UI
 
             _levelLoader = new JsonLevelLoader(GameLaunchContext.LevelsDirectory, GameLaunchContext.ConfigFilePath);
             _saveManager = new JsonSaveManager(GameLaunchContext.SavesDirectory);
+            _slotRegistry = new SaveSlotRegistry(GameLaunchContext.SavesDirectory);
 
             BuildMenuCanvas();
-            ShowOnlyPanel(_mainPanel, _mainAnim, "▾ TRẠM CHỈ HUY");
+            if (LoadingScreenOverlay.Instance != null)
+            {
+                LoadingScreenOverlay.Instance.SetFonts(_titleFont, _bodyFont, _monoFont);
+            }
+            ShowOnlyPanel(_mainPanel, _mainAnim, "> TRẠM CHỈ HUY");
         }
 
         private void Update()
@@ -114,6 +124,23 @@ namespace EscapeRoom.App.UI
             if (_listeningAction.HasValue)
             {
                 PollKeyRebind();
+            }
+            else if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                if (_saveSlotModal != null && _saveSlotModal.IsOpen)
+                {
+                    return;
+                }
+
+                if (_settingsPanel != null && _settingsPanel.activeSelf)
+                {
+                    CloseSettings();
+                }
+                else if (_levelSelectPanel != null && _levelSelectPanel.activeSelf)
+                {
+                    if (ActiveAudio != null) ActiveAudio.PlayUiClick();
+                    ShowOnlyPanel(_mainPanel, _mainAnim, "> TRẠM CHỈ HUY");
+                }
             }
 
             if (_signalDotImage != null)
@@ -144,6 +171,27 @@ namespace EscapeRoom.App.UI
             BuildMainPanel(collapseRoot.transform);
             BuildLevelSelectPanel(collapseRoot.transform);
             BuildSettingsPanel(collapseRoot.transform);
+            BuildSaveSlotModal(collapseRoot.transform);
+        }
+
+        private void BuildSaveSlotModal(Transform parent)
+        {
+            _saveSlotModal = GetComponentInChildren<SaveSlotMenuModal>(includeInactive: true);
+            if (_saveSlotModal == null)
+            {
+                _saveSlotModal = gameObject.AddComponent<SaveSlotMenuModal>();
+            }
+
+            _saveSlotModal.SetFonts(_titleFont, _bodyFont, _monoFont);
+            _saveSlotModal.BuildIntoParent(parent);
+            _saveSlotModal.OnLoadRequested += LaunchSavedSlot;
+            _saveSlotModal.OnDeleteRequested += slotId =>
+            {
+                _slotRegistry.DeleteSlot(slotId);
+                _saveSlotModal.RefreshList();
+                _saveSlotModal.ShowStatusMessage($"Đã xóa bản lưu '{slotId}'.", isError: false);
+                RefreshContinueButtonState();
+            };
         }
 
         private void BuildGradientScrim(Transform parent)
@@ -224,7 +272,7 @@ namespace EscapeRoom.App.UI
             pageRect.localRotation = Quaternion.Euler(0f, 0f, 90f);
 
             TextMeshProUGUI pageTmp = pageObj.AddComponent<TextMeshProUGUI>();
-            pageTmp.text = "▾ TRẠM CHỈ HUY";
+            pageTmp.text = "> TRẠM CHỈ HUY";
             pageTmp.fontSize = 14f;
             pageTmp.fontStyle = FontStyles.Bold;
             pageTmp.alignment = TextAlignmentOptions.Center;
@@ -243,13 +291,13 @@ namespace EscapeRoom.App.UI
             rect.anchorMin = new Vector2(0f, 0.5f);
             rect.anchorMax = new Vector2(0f, 0.5f);
             rect.pivot = new Vector2(0f, 0.5f);
-            rect.sizeDelta = new Vector2(490f, 670f);
+            rect.sizeDelta = new Vector2(490f, 710f);
             rect.anchoredPosition = new Vector2(118f, 0f);
 
             _mainAnim = _mainPanel.AddComponent<UiPanelAnimator>();
             _mainAnim.Configure(UiPanelAnimator.TransitionStyle.CrtPowerOn, rect, _mainPanel.transform);
 
-            UiElementFactory.AddVerticalLayout(_mainPanel, 10f, 8);
+            UiElementFactory.AddVerticalLayout(_mainPanel, 8f, 8);
 
             // Mini CRT Telemetry Header Badge (Ảnh 8)
             GameObject headerBox = UiElementFactory.CreateCrtInsetBox(_mainPanel.transform, "SignalStatusInset", 72f);
@@ -333,31 +381,31 @@ namespace EscapeRoom.App.UI
                 "KHỞI CHẠY CHIẾN DỊCH",
                 LaunchCampaign,
                 _titleFont,
-                height: 52f,
-                fontSize: 20f,
+                height: 46f,
+                fontSize: 19f,
                 onHoverEnter: () => SetTooltip("CHIẾN DỊCH PHÂN KHU A1 -> LÕI MNEMOS", "Bắt đầu từ Phòng Buồng Giam 09 cùng sự dẫn đường trực tiếp của trợ lý K.A.I."));
 
             _continueButton = UiElementFactory.CreateRpgButton(
                 _mainPanel.transform,
                 "BtnContinue",
-                "TIẾP TỤC PHIÊN LƯU",
-                LaunchSavedGame,
+                "CHƠI TIẾP",
+                LaunchMostRecentSavedGame,
                 _titleFont,
-                height: 52f,
-                fontSize: 20f,
-                onHoverEnter: () => SetTooltip("KHÔI PHỤC HỒ SƠ ĐÃ LƯU", "Tải lại đúng phân khu, thẻ từ và trạng thái mở khóa từ tệp lưu gần nhất."));
+                height: 46f,
+                fontSize: 19f,
+                onHoverEnter: () => SetTooltip("TIẾP TỤC HỒ SƠ GẦN NHẤT", "Tải ngay bản lưu hợp lệ mới nhất (tự động lưu hoặc bản lưu tùy chỉnh)."));
 
-            bool hasSave = _saveManager.Exists(GameLaunchContext.DefaultSaveSlotName);
-            _continueButton.interactable = hasSave;
-            if (!hasSave)
-            {
-                Transform lblTr = _continueButton.transform.Find("Label");
-                if (lblTr != null)
-                {
-                    TMP_Text t = lblTr.GetComponent<TMP_Text>();
-                    if (t != null) t.color = new Color(0.55f, 0.56f, 0.58f, 0.48f);
-                }
-            }
+            RefreshContinueButtonState();
+
+            UiElementFactory.CreateRpgButton(
+                _mainPanel.transform,
+                "BtnSaveSlots",
+                "QUẢN LÝ FILE LƯU",
+                OpenSaveSlotMenu,
+                _titleFont,
+                height: 46f,
+                fontSize: 19f,
+                onHoverEnter: () => SetTooltip("QUẢN LÝ HỒ SƠ LƯU", "Xem toàn bộ tệp lưu tùy chỉnh & autosave, chọn tải hoặc xóa bản lưu cũ."));
 
             UiElementFactory.CreateRpgButton(
                 _mainPanel.transform,
@@ -366,11 +414,11 @@ namespace EscapeRoom.App.UI
                 () =>
                 {
                     if (ActiveAudio != null) ActiveAudio.PlayUiClick();
-                    ShowOnlyPanel(_levelSelectPanel, _levelAnim, "▾ INTEL LEDGER");
+                    ShowOnlyPanel(_levelSelectPanel, _levelAnim, "> INTEL LEDGER");
                 },
                 _titleFont,
-                height: 52f,
-                fontSize: 20f,
+                height: 46f,
+                fontSize: 19f,
                 onHoverEnter: () => SetTooltip("BẢNG INTEL PHÂN KHU", "Xem trước hồ sơ từng phân khu, thời gian giới hạn và triển khai trực tiếp."));
 
             UiElementFactory.CreateRpgButton(
@@ -379,8 +427,8 @@ namespace EscapeRoom.App.UI
                 "CẤU HÌNH HỆ THỐNG",
                 OpenSettings,
                 _titleFont,
-                height: 52f,
-                fontSize: 20f,
+                height: 46f,
+                fontSize: 19f,
                 onHoverEnter: () => SetTooltip("BẢNG ĐIỀU KHIỂN ÂM THANH & PHÍM", "Điều chỉnh âm lượng bộ đàm, nhạc nền và gán lại các phím tương tác."));
 
             UiElementFactory.CreateRpgButton(
@@ -389,8 +437,8 @@ namespace EscapeRoom.App.UI
                 "NGẮT KẾT NỐI",
                 QuitGame,
                 _titleFont,
-                height: 52f,
-                fontSize: 20f,
+                height: 46f,
+                fontSize: 19f,
                 onHoverEnter: () => SetTooltip("THOÁT CHƯƠNG TRÌNH", "Đóng trạm điều khiển BLACKSITE-09 và trở về màn hình desktop."));
 
             // Contextual RPG Tooltip Inset Box
@@ -446,7 +494,7 @@ namespace EscapeRoom.App.UI
                 () =>
                 {
                     if (ActiveAudio != null) ActiveAudio.PlayUiClick();
-                    ShowOnlyPanel(_mainPanel, _mainAnim, "▾ TRẠM CHỈ HUY");
+                    ShowOnlyPanel(_mainPanel, _mainAnim, "> TRẠM CHỈ HUY");
                 },
                 _titleFont);
 
@@ -501,19 +549,52 @@ namespace EscapeRoom.App.UI
 
             _previewMetaText = UiElementFactory.CreateText(previewBox.transform, "Meta", string.Empty, 16f, TextAlignmentOptions.MidlineLeft, UiElementFactory.EmeraldPhosphorColor, 38f, _monoFont);
 
-            // Spiral paper snippet inside preview (giống quote note đính kèm TV Ảnh 8!)
-            GameObject quoteNote = UiElementFactory.CreateSpiralNoteSurface(previewBox.transform, "BriefingNote");
-            LayoutElement qLayout = quoteNote.AddComponent<LayoutElement>();
-            qLayout.minHeight = 250f;
-            qLayout.preferredHeight = 260f;
-            qLayout.flexibleHeight = 1f;
+            // Scrollable Cyber-Cyan Intel Briefing box (Note paper reserved strictly for Journal [J])
+            GameObject loreBox = UiElementFactory.CreateCrtInsetBox(previewBox.transform, "BriefingScrollInset");
+            LayoutElement loreBoxLayout = loreBox.AddComponent<LayoutElement>();
+            loreBoxLayout.minHeight = 250f;
+            loreBoxLayout.preferredHeight = 260f;
+            loreBoxLayout.flexibleHeight = 1f;
 
-            VerticalLayoutGroup qV = quoteNote.AddComponent<VerticalLayoutGroup>();
-            qV.padding = new RectOffset(44, 18, 16, 16);
-            qV.childControlWidth = true;
-            qV.childControlHeight = true;
+            ScrollRect loreScroll = loreBox.AddComponent<ScrollRect>();
+            loreScroll.horizontal = false;
+            loreScroll.vertical = true;
+            loreScroll.movementType = ScrollRect.MovementType.Clamped;
+            loreScroll.scrollSensitivity = 32f;
+            _previewLoreScroll = loreScroll;
 
-            _previewLoreText = UiElementFactory.CreateText(quoteNote.transform, "LoreBody", string.Empty, 17f, TextAlignmentOptions.TopLeft, UiElementFactory.ParchmentInkColor, 220f, _bodyFont);
+            GameObject loreViewport = new GameObject("Viewport");
+            loreViewport.transform.SetParent(loreBox.transform, false);
+            RectTransform loreVpRect = loreViewport.AddComponent<RectTransform>();
+            loreVpRect.anchorMin = Vector2.zero;
+            loreVpRect.anchorMax = Vector2.one;
+            loreVpRect.offsetMin = new Vector2(14f, 12f);
+            loreVpRect.offsetMax = new Vector2(-14f, -12f);
+            loreViewport.AddComponent<RectMask2D>();
+            loreScroll.viewport = loreVpRect;
+
+            GameObject loreContent = new GameObject("Content");
+            loreContent.transform.SetParent(loreViewport.transform, false);
+            RectTransform loreContentRect = loreContent.AddComponent<RectTransform>();
+            loreContentRect.anchorMin = new Vector2(0f, 1f);
+            loreContentRect.anchorMax = new Vector2(1f, 1f);
+            loreContentRect.pivot = new Vector2(0.5f, 1f);
+            loreContentRect.anchoredPosition = Vector2.zero;
+            loreContentRect.sizeDelta = new Vector2(0f, 200f);
+
+            VerticalLayoutGroup loreContentV = loreContent.AddComponent<VerticalLayoutGroup>();
+            loreContentV.padding = new RectOffset(4, 4, 2, 6);
+            loreContentV.childControlWidth = true;
+            loreContentV.childControlHeight = true;
+            loreContentV.childForceExpandWidth = true;
+            loreContentV.childForceExpandHeight = false;
+
+            ContentSizeFitter loreFitter = loreContent.AddComponent<ContentSizeFitter>();
+            loreFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            loreFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            loreScroll.content = loreContentRect;
+
+            _previewLoreText = UiElementFactory.CreateAutoHeightText(loreContent.transform, "LoreBody", string.Empty, 17f, TextAlignmentOptions.TopLeft, UiElementFactory.BoneCreamColor, _bodyFont);
 
             _deploySelectedButton = UiElementFactory.CreateRpgButton(
                 rightCol.transform,
@@ -535,7 +616,7 @@ namespace EscapeRoom.App.UI
                 "SettingsPanel",
                 "CẤU HÌNH HỆ THỐNG // CONSOLE",
                 760f,
-                620f,
+                692f,
                 CloseSettings,
                 _titleFont);
 
@@ -544,16 +625,16 @@ namespace EscapeRoom.App.UI
             _settingsAnim = anim;
 
             VerticalLayoutGroup mainV = body.gameObject.AddComponent<VerticalLayoutGroup>();
-            mainV.spacing = 12f;
+            mainV.spacing = 10f;
             mainV.childControlWidth = true;
             mainV.childControlHeight = true;
             mainV.childForceExpandWidth = true;
             mainV.childForceExpandHeight = false;
 
             // Section 1: Audio CRT Inset
-            GameObject audioBox = UiElementFactory.CreateCrtInsetBox(body, "AudioConsoleInset", 190f);
+            GameObject audioBox = UiElementFactory.CreateCrtInsetBox(body, "AudioConsoleInset", 216f);
             UiElementFactory.AddVerticalLayout(audioBox, 8f, 16);
-            UiElementFactory.CreateText(audioBox.transform, "SecAudio", "◆ ÂM THANH & BỘ ĐÀM", 15f, TextAlignmentOptions.MidlineLeft, UiElementFactory.PhosphorAmberColor, 24f, _monoFont);
+            UiElementFactory.CreateText(audioBox.transform, "SecAudio", "> ÂM THANH & BỘ ĐÀM", 15f, TextAlignmentOptions.MidlineLeft, UiElementFactory.PhosphorAmberColor, 24f, _monoFont);
             UiElementFactory.CreateLabeledSlider(audioBox.transform, "BgmSlider", "Âm lượng Nhạc nền", 0.5f, v =>
             {
                 if (ActiveAudio != null) ActiveAudio.SetBgmVolume(v);
@@ -562,19 +643,30 @@ namespace EscapeRoom.App.UI
             {
                 if (ActiveAudio != null) ActiveAudio.SetSfxVolume(v);
             }, _bodyFont);
-            UiElementFactory.CreateLabeledToggle(audioBox.transform, "MuteToggle", "Tắt toàn bộ tiếng (Mute)", false, m =>
+            _muteToggle = UiElementFactory.CreateLabeledToggle(audioBox.transform, "MuteToggle", "Tắt toàn bộ tiếng (Mute)", false, m =>
             {
                 if (ActiveAudio != null) ActiveAudio.SetMuted(m);
             }, _bodyFont);
 
             // Section 2: Keybind CRT Inset
-            GameObject keysBox = UiElementFactory.CreateCrtInsetBox(body, "KeysConsoleInset", 225f);
+            GameObject keysBox = UiElementFactory.CreateCrtInsetBox(body, "KeysConsoleInset", 244f);
             UiElementFactory.AddVerticalLayout(keysBox, 8f, 16);
-            UiElementFactory.CreateText(keysBox.transform, "SecKeys", "◆ PHÍM ĐIỀU KHIỂN", 15f, TextAlignmentOptions.MidlineLeft, UiElementFactory.PhosphorAmberColor, 24f, _monoFont);
+            UiElementFactory.CreateText(keysBox.transform, "SecKeys", "> PHÍM ĐIỀU KHIỂN", 15f, TextAlignmentOptions.MidlineLeft, UiElementFactory.PhosphorAmberColor, 24f, _monoFont);
             AddKeybindRow(keysBox.transform, InputActionType.Interact, "Tương tác Khóa / Hồ sơ");
             AddKeybindRow(keysBox.transform, InputActionType.Hint, "Hỏi gợi ý Trợ lý K.A.I");
             AddKeybindRow(keysBox.transform, InputActionType.Pause, "Mở bảng Tạm dừng");
             _rebindStatusText = UiElementFactory.CreateText(keysBox.transform, "RebindStatus", "Bấm vào ô phím bên phải để gán lại phím mới.", 15f, TextAlignmentOptions.MidlineLeft, UiElementFactory.EmeraldPhosphorColor, 24f, _bodyFont);
+
+            // Section 3: Admin Mode Toggle
+            GameObject adminBox = UiElementFactory.CreateCrtInsetBox(body, "AdminToggleInset", 60f);
+            UiElementFactory.AddVerticalLayout(adminBox, 4f, 8);
+            _adminModeToggle = UiElementFactory.CreateLabeledToggle(
+                adminBox.transform,
+                "AdminModeToggle",
+                "Bật phím tắt Chế độ Admin [F1]",
+                AdminModeService.IsAdminEnabled,
+                enabled => AdminModeService.IsAdminEnabled = enabled,
+                _bodyFont);
 
             // Bottom action strip
             GameObject footerRow = new GameObject("SettingsFooter");
@@ -606,11 +698,7 @@ namespace EscapeRoom.App.UI
                     LevelDataDto dto = _levelLoader.LoadLevel(levelId);
                     _cachedLevels.Add(dto);
                     string capturedId = dto.LevelId;
-                    bool isUpgradedSector = string.Equals(capturedId, "LV01", StringComparison.OrdinalIgnoreCase)
-                        || string.Equals(capturedId, "LV07", StringComparison.OrdinalIgnoreCase);
-
-                    string tag = isUpgradedSector ? " [3D MỚI]" : string.Empty;
-                    string caption = $"{dto.LevelId}{tag} — {dto.LevelName}";
+                    string caption = $"{dto.LevelId} — {dto.LevelName}";
 
                     Button btn = UiElementFactory.CreateRpgButton(
                         listParent,
@@ -692,12 +780,17 @@ namespace EscapeRoom.App.UI
                 string titleLine = string.IsNullOrWhiteSpace(lore.LoreTitle) ? string.Empty : $"<b>{lore.LoreTitle}</b>\n\n";
                 _previewLoreText.text = $"{titleLine}{lore.LoreText}";
             }
+
+            if (_previewLoreScroll != null)
+            {
+                _previewLoreScroll.verticalNormalizedPosition = 1f;
+            }
         }
 
         private void OpenSettings()
         {
             if (ActiveAudio != null) ActiveAudio.PlayUiClick();
-            ShowOnlyPanel(_settingsPanel, _settingsAnim, "▾ CẤU HÌNH");
+            ShowOnlyPanel(_settingsPanel, _settingsAnim, "> CẤU HÌNH");
             RefreshSettingsControls();
         }
 
@@ -705,7 +798,7 @@ namespace EscapeRoom.App.UI
         {
             if (ActiveAudio != null) ActiveAudio.PlayUiClick();
             _listeningAction = null;
-            ShowOnlyPanel(_mainPanel, _mainAnim, "▾ TRẠM CHỈ HUY");
+            ShowOnlyPanel(_mainPanel, _mainAnim, "> TRẠM CHỈ HUY");
         }
 
         private void LaunchCampaign()
@@ -722,18 +815,68 @@ namespace EscapeRoom.App.UI
             StartPortalTransition(LoadIntent.SessionStart, info);
         }
 
-        private void LaunchSavedGame()
+        private void RefreshContinueButtonState()
         {
-            if (!_saveManager.Exists(GameLaunchContext.DefaultSaveSlotName))
+            if (_continueButton == null)
             {
-                if (_statusText != null) _statusText.text = "Chưa có tệp lưu save_slot_1.json!";
+                return;
+            }
+
+            bool hasSave = _slotRegistry != null && _slotRegistry.GetMostRecentValidSlot() != null;
+            _continueButton.interactable = hasSave;
+
+            Transform lblTr = _continueButton.transform.Find("Label");
+            if (lblTr != null)
+            {
+                TMP_Text t = lblTr.GetComponent<TMP_Text>();
+                if (t != null)
+                {
+                    t.color = hasSave
+                        ? UiElementFactory.BoneCreamColor
+                        : new Color(0.55f, 0.56f, 0.58f, 0.48f);
+                }
+            }
+        }
+
+        private void OpenSaveSlotMenu()
+        {
+            if (ActiveAudio != null) ActiveAudio.PlayUiClick();
+            if (_saveSlotModal != null)
+            {
+                _saveSlotModal.Open(SaveSlotMenuMode.LoadOnly);
+            }
+        }
+
+        private void LaunchMostRecentSavedGame()
+        {
+            SaveSlotEntry latest = _slotRegistry != null ? _slotRegistry.GetMostRecentValidSlot() : null;
+            if (latest == null)
+            {
+                if (_statusText != null) _statusText.text = "Chưa có tệp lưu hợp lệ nào!";
+                RefreshContinueButtonState();
+                return;
+            }
+
+            LaunchSavedSlot(latest.SlotId);
+        }
+
+        private void LaunchSavedSlot(string slotId)
+        {
+            if (string.IsNullOrWhiteSpace(slotId) || !_saveManager.Exists(slotId))
+            {
+                if (_statusText != null) _statusText.text = $"Không tìm thấy tệp lưu '{slotId}'!";
                 return;
             }
 
             try
             {
-                GameSaveDto preview = _saveManager.Load(GameLaunchContext.DefaultSaveSlotName);
-                GameLaunchContext.PrepareLoadFromSave(GameLaunchContext.DefaultSaveSlotName);
+                GameSaveDto preview = _saveManager.Load(slotId);
+                if (_saveSlotModal != null && _saveSlotModal.IsOpen)
+                {
+                    _saveSlotModal.Close();
+                }
+
+                GameLaunchContext.PrepareLoadFromSave(slotId);
                 string saveSummary = $"Khôi phục bản lưu {preview.LevelId}  |  Còn {Mathf.CeilToInt(preview.RemainingTime)}s";
                 LoadingInfo info = BuildLoadingInfo(preview.LevelId, saveSummary);
                 StartPortalTransition(LoadIntent.SaveRestore, info);
@@ -741,11 +884,17 @@ namespace EscapeRoom.App.UI
             catch (SaveCorruptedException ex)
             {
                 if (_statusText != null) _statusText.text = $"Lỗi tệp lưu: {ex.Message}";
+                if (_saveSlotModal != null && _saveSlotModal.IsOpen)
+                {
+                    _saveSlotModal.ShowStatusMessage($"Tệp lưu bị hỏng: {ex.Message}", isError: true);
+                }
             }
         }
 
         private void StartPortalTransition(LoadIntent intent, LoadingInfo info)
         {
+            LoadingScreenOverlay.EnsureInstance().SetFonts(_titleFont, _bodyFont, _monoFont);
+
             if (_portalTransition != null)
             {
                 _portalTransition.PlaySequenceAndLoad(
@@ -811,7 +960,10 @@ namespace EscapeRoom.App.UI
             HorizontalLayoutGroup hLayout = row.AddComponent<HorizontalLayoutGroup>();
             hLayout.spacing = 14f;
             hLayout.childAlignment = TextAnchor.MiddleLeft;
+            hLayout.childControlWidth = true;
+            hLayout.childControlHeight = true;
             hLayout.childForceExpandWidth = false;
+            hLayout.childForceExpandHeight = false;
 
             LayoutElement rowLayout = row.AddComponent<LayoutElement>();
             rowLayout.minHeight = 42f;
@@ -892,15 +1044,19 @@ namespace EscapeRoom.App.UI
                 Slider[] sliders = _settingsPanel.GetComponentsInChildren<Slider>(includeInactive: true);
                 if (sliders.Length >= 2)
                 {
-                    sliders[0].SetValueWithoutNotify(audio.BgmVolume);
-                    sliders[1].SetValueWithoutNotify(audio.SfxVolume);
+                    UiElementFactory.SyncSliderVisual(sliders[0], audio.BgmVolume);
+                    UiElementFactory.SyncSliderVisual(sliders[1], audio.SfxVolume);
                 }
 
-                Toggle muteToggle = _settingsPanel.GetComponentInChildren<Toggle>(includeInactive: true);
-                if (muteToggle != null)
+                if (_muteToggle != null)
                 {
-                    muteToggle.SetIsOnWithoutNotify(audio.IsMuted);
+                    _muteToggle.SetIsOnWithoutNotify(audio.IsMuted);
                 }
+            }
+
+            if (_adminModeToggle != null)
+            {
+                _adminModeToggle.SetIsOnWithoutNotify(AdminModeService.IsAdminEnabled);
             }
 
             if (_inputAdapter != null)

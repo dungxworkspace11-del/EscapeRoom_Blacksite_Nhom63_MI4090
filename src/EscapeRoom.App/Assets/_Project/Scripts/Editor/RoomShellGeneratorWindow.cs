@@ -359,9 +359,13 @@ namespace EscapeRoom.App.EditorTools
                 GameObject lightFbx = LoadModularFbx("Props/Prop_Light_Wide.fbx");
 
                 // Tự động đo hướng mặt hiển thị của tường FBX để luôn quay vào trong phòng!
+                GameObject effectivePartitionFbx = partitionFbx != null ? partitionFbx : wallFbx;
+                GameObject effectiveBackDoorFbx = backDoorFbx != null ? backDoorFbx : wallFbx;
+                GameObject effectiveRoofFbx = roofFbx != null ? roofFbx : floorFbx;
+
                 float wallFrontOffset = DetectMeshFrontYawOffset(wallFbx);
-                float partFrontOffset = DetectMeshFrontYawOffset(partitionFbx ?? wallFbx);
-                float backDoorFrontOffset = DetectMeshFrontYawOffset(backDoorFbx ?? wallFbx);
+                float partFrontOffset = DetectMeshFrontYawOffset(effectivePartitionFbx);
+                float backDoorFrontOffset = DetectMeshFrontYawOffset(effectiveBackDoorFbx);
 
                 // 1. Sàn kín + gạch Modular (mặt trên Y = 0)
                 CreateSolidBlock(
@@ -381,7 +385,7 @@ namespace EscapeRoom.App.EditorTools
                     new Vector3(width + 0.6f, FloorThickness, depth + 0.6f),
                     ceilingCoreMat,
                     addCollider: true);
-                BuildTiledHorizontalSurface(roofFbx ?? floorFbx, ceilingGroup, "CeilingTile", width, depth, yCenter: RoomHeight + FloorThickness * 0.5f, thickness: FloorThickness, flipUpsideDown: true);
+                BuildTiledHorizontalSurface(effectiveRoofFbx, ceilingGroup, "CeilingTile", width, depth, yCenter: RoomHeight + FloorThickness * 0.5f, thickness: FloorThickness, flipUpsideDown: true);
 
                 // 3. Tường Tây (X = 0, mặt hướng +X: yaw = 90 + offset) & Tường Đông (X = width, mặt hướng -X: yaw = -90 + offset)
                 BuildSolidWallSpanZ(wallFbx, wallsGroup, "Wall_West", shellCoreMat, xCenter: -WallThickness * 0.5f, zStart: 0f, zEnd: depth, yBottom: 0f, height: RoomHeight, yRot: 90f + wallFrontOffset);
@@ -401,7 +405,7 @@ namespace EscapeRoom.App.EditorTools
                 BuildWallWithDoorwayX(wallFbx, doorFrameFbx, wallsGroup, "Wall_North", shellCoreMat, zCenter: depth + WallThickness * 0.5f, width: width, doorCenterX: exitX, yRot: 180f + wallFrontOffset);
 
                 // 6. Vách ngăn bên trong (LV07..10): gom các BlockedCells liền nhau thành tường 2 mặt dày 0.36m!
-                BuildGroupedPartitions(dto, partitionFbx ?? wallFbx, partFrontOffset, shellCoreMat, partitionsGroup);
+                BuildGroupedPartitions(dto, effectivePartitionFbx, partFrontOffset, shellCoreMat, partitionsGroup);
 
                 // 7. Cột góc kiến trúc
                 if (_includeCornerColumns && columnFbx != null)
@@ -441,7 +445,7 @@ namespace EscapeRoom.App.EditorTools
 
                     CreateSolidBlock(backEntryDoor.transform, "DoorCore", Vector3.zero, backDoorSize, shellCoreMat, addCollider: true);
                     InstantiateFittedTile(
-                        backDoorFbx ?? wallFbx,
+                        effectiveBackDoorFbx,
                         backEntryDoor.transform,
                         "DoorVisual",
                         Vector3.zero,
@@ -813,7 +817,11 @@ namespace EscapeRoom.App.EditorTools
         {
             string assetPath = $"{MaterialsOutputDir}/{matName}.mat";
             Material existing = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
-            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+            if (urpLit == null)
+            {
+                urpLit = Shader.Find("Standard");
+            }
 
             if (existing == null)
             {

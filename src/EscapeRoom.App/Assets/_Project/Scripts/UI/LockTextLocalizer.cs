@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using EscapeRoom.App.Bridge;
 using EscapeRoom.Core.Enums;
 
 namespace EscapeRoom.App.UI
@@ -51,15 +52,15 @@ namespace EscapeRoom.App.UI
             switch (color)
             {
                 case AtmColor.Green:
-                    return "Xanh lá";
+                    return GameTextCatalog.GetGlobalUi("ColorGreen", "Xanh lá");
                 case AtmColor.Red:
-                    return "Đỏ";
+                    return GameTextCatalog.GetGlobalUi("ColorRed", "Đỏ");
                 case AtmColor.Purple:
-                    return "Tím";
+                    return GameTextCatalog.GetGlobalUi("ColorPurple", "Tím");
                 case AtmColor.Yellow:
-                    return "Vàng";
+                    return GameTextCatalog.GetGlobalUi("ColorYellow", "Vàng");
                 case AtmColor.Cyan:
-                    return "Xanh lam";
+                    return GameTextCatalog.GetGlobalUi("ColorCyan", "Xanh lam");
                 default:
                     return color.ToString();
             }
@@ -73,13 +74,13 @@ namespace EscapeRoom.App.UI
             switch (shape)
             {
                 case ShapeType.Cube:
-                    return "Khối Vuông (Cube)";
+                    return GameTextCatalog.GetGlobalUi("ShapeCube", "Khối Vuông (Cube)");
                 case ShapeType.Sphere:
-                    return "Khối Cầu (Sphere)";
+                    return GameTextCatalog.GetGlobalUi("ShapeSphere", "Khối Cầu (Sphere)");
                 case ShapeType.Cylinder:
-                    return "Khối Trụ (Cylinder)";
+                    return GameTextCatalog.GetGlobalUi("ShapeCylinder", "Khối Trụ (Cylinder)");
                 case ShapeType.Capsule:
-                    return "Viên Nhộng (Capsule)";
+                    return GameTextCatalog.GetGlobalUi("ShapeCapsule", "Viên Nhộng (Capsule)");
                 default:
                     return shape.ToString();
             }

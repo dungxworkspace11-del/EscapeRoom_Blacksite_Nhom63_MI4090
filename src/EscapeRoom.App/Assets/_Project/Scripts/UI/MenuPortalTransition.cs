@@ -155,6 +155,10 @@ namespace EscapeRoom.App.UI
                 yield return null;
             }
 
+            // Bắt đầu tải cảnh TRƯỚC khi hủy lớp flash (sortingOrder 100 phủ lên 90) để tránh nháy khung hình
+            SceneTransitionService.EnsureInstance().LoadSceneWithOverlay(targetScene, intent, info);
+            yield return new WaitForSecondsRealtime(0.28f);
+
             if (flashGroup != null)
             {
                 Destroy(flashGroup.transform.root.gameObject);
@@ -165,7 +169,6 @@ namespace EscapeRoom.App.UI
                 Destroy(tempLightObj);
             }
 
-            SceneTransitionService.EnsureInstance().LoadSceneWithOverlay(targetScene, intent, info);
             _isPlaying = false;
         }
 

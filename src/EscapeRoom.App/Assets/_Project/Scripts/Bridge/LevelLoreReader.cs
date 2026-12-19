@@ -92,6 +92,8 @@ namespace EscapeRoom.App.Bridge
                 Debug.LogWarning($"[LevelLoreReader] Khong doc duoc Lore cho '{levelDto.LevelId}': {ex.Message}");
             }
 
+            // Ghi đè từ file tập trung GAME_LORE_AND_DIALOGUE.json / game_text_vn.json (hot-reload trong Editor)
+            GameTextCatalog.TryApplyLevelOverride(entry.LevelId, entry);
             return entry;
         }
     }

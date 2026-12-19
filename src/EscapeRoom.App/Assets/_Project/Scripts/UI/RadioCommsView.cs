@@ -69,6 +69,24 @@ namespace EscapeRoom.App.UI
             ShowIdleChipImmediate();
         }
 
+        private void OnEnable()
+        {
+            if (_queue.Count > 0 && _playbackCoroutine == null && isActiveAndEnabled)
+            {
+                _playbackCoroutine = StartCoroutine(ProcessQueueCoroutine());
+            }
+        }
+
+        private void OnDisable()
+        {
+            CancelDialogTweens();
+            if (_playbackCoroutine != null)
+            {
+                StopCoroutine(_playbackCoroutine);
+                _playbackCoroutine = null;
+            }
+        }
+
         public void SetFonts(TMP_FontAsset titleFont, TMP_FontAsset bodyFont, TMP_FontAsset monoFont)
         {
             if (titleFont != null) _titleFont = titleFont;
@@ -157,7 +175,7 @@ namespace EscapeRoom.App.UI
             string cleanSpeaker = string.IsNullOrWhiteSpace(speaker) ? "K.A.I // TRỢ LÝ" : speaker.Trim();
             _queue.Enqueue(new ChatMessage(cleanSpeaker, message.Trim(), mood));
 
-            if (_playbackCoroutine == null)
+            if (_playbackCoroutine == null && isActiveAndEnabled)
             {
                 _playbackCoroutine = StartCoroutine(ProcessQueueCoroutine());
             }
@@ -182,6 +200,12 @@ namespace EscapeRoom.App.UI
 
             while (_queue.Count > 0)
             {
+                yield return new WaitUntil(() => _commsRoot != null && _commsRoot.activeInHierarchy);
+                if (_queue.Count == 0)
+                {
+                    break;
+                }
+
                 ChatMessage msg = _queue.Dequeue();
                 ShowDialogAnimated(msg.Mood, msg.Speaker);
 
@@ -231,6 +255,11 @@ namespace EscapeRoom.App.UI
 
                 for (int i = 1; i <= totalChars; i++)
                 {
+                    while (_commsRoot == null || !_commsRoot.activeInHierarchy)
+                    {
+                        yield return null;
+                    }
+
                     if (_currentBubbleText != null)
                     {
                         _currentBubbleText.maxVisibleCharacters = i;
@@ -247,7 +276,15 @@ namespace EscapeRoom.App.UI
                 _lastCommittedMessage = msg.Text;
 
                 float waitTime = _queue.Count > 0 ? 1.15f : _autoHideDelay;
-                yield return new WaitForSecondsRealtime(waitTime);
+                float waited = 0f;
+                while (waited < waitTime)
+                {
+                    if (_commsRoot != null && _commsRoot.activeInHierarchy)
+                    {
+                        waited += Time.unscaledDeltaTime;
+                    }
+                    yield return null;
+                }
             }
 
             if (AudioManager.Instance != null)
@@ -525,8 +562,9 @@ namespace EscapeRoom.App.UI
             _tabHintText = UiElementFactory.CreateText(hdrRow.transform, "TabHint", " | [Tab] Ẩn", 13f, TextAlignmentOptions.MidlineRight, UiElementFactory.PhosphorAmberColor, 20f, _monoFont);
             _tabHintText.textWrappingMode = TextWrappingModes.NoWrap;
 
-            // Chat Feed Inset Box
+            // Chat Feed Inset Box (with RectMask2D so 2 lines + previous bubble never overflow 176px frame)
             GameObject feedBox = UiElementFactory.CreateCrtInsetBox(rightCol.transform, "ChatFeedInset");
+            feedBox.AddComponent<RectMask2D>();
             LayoutElement feedL = feedBox.AddComponent<LayoutElement>();
             feedL.flexibleHeight = 1f;
 
@@ -543,8 +581,11 @@ namespace EscapeRoom.App.UI
             _previousBubbleText.overflowMode = TextOverflowModes.Ellipsis;
             _previousBubbleText.gameObject.SetActive(false);
 
-            _currentBubbleText = UiElementFactory.CreateText(feedBox.transform, "CurrentBubble", string.Empty, 20f, TextAlignmentOptions.TopLeft, UiElementFactory.BoneCreamColor, 84f, _bodyFont);
+            _currentBubbleText = UiElementFactory.CreateText(feedBox.transform, "CurrentBubble", string.Empty, 20f, TextAlignmentOptions.TopLeft, UiElementFactory.BoneCreamColor, 64f, _bodyFont);
             _currentBubbleText.textWrappingMode = TextWrappingModes.Normal;
+            _currentBubbleText.enableAutoSizing = true;
+            _currentBubbleText.fontSizeMin = 15f;
+            _currentBubbleText.fontSizeMax = 20f;
             _currentBubbleText.GetComponent<LayoutElement>().flexibleHeight = 1f;
 
             ApplyFonts();

@@ -13,6 +13,9 @@ namespace EscapeRoom.App.UI
     {
         public static LoadingScreenOverlay Instance { get; private set; }
 
+        [SerializeField] private TMP_FontAsset _titleFont;
+        [SerializeField] private TMP_FontAsset _bodyFont;
+        [SerializeField] private TMP_FontAsset _monoFont;
         [SerializeField] private Canvas _canvas;
         [SerializeField] private CanvasGroup _canvasGroup;
         [SerializeField] private TMP_Text _chapterTitleText;
@@ -25,6 +28,7 @@ namespace EscapeRoom.App.UI
         private GameObject _fullCardRoot;
         private GameObject _sectorBannerRoot;
         private TMP_Text _sectorBannerText;
+        private ScrollRect _loreScroll;
 
         private void Awake()
         {
@@ -55,6 +59,14 @@ namespace EscapeRoom.App.UI
 
             GameObject obj = new GameObject("LoadingScreenOverlay");
             return obj.AddComponent<LoadingScreenOverlay>();
+        }
+
+        public void SetFonts(TMP_FontAsset titleFont, TMP_FontAsset bodyFont, TMP_FontAsset monoFont)
+        {
+            if (titleFont != null) _titleFont = titleFont;
+            if (bodyFont != null) _bodyFont = bodyFont;
+            if (monoFont != null) _monoFont = monoFont;
+            ApplyFonts();
         }
 
         public void ShowForIntent(LoadIntent intent, LoadingInfo info)
@@ -116,6 +128,11 @@ namespace EscapeRoom.App.UI
                         : (info?.MetaSummary ?? string.Empty);
                     _metaSummaryText.text = meta;
                     _metaSummaryText.gameObject.SetActive(!string.IsNullOrWhiteSpace(meta));
+                }
+
+                if (_loreScroll != null)
+                {
+                    _loreScroll.verticalNormalizedPosition = 1f;
                 }
             }
 
@@ -221,6 +238,11 @@ namespace EscapeRoom.App.UI
             _canvasGroup.alpha = 0f;
             _canvasGroup.blocksRaycasts = false;
 
+            TMP_FontAsset defaultFont = TMP_Settings.defaultFontAsset;
+            TMP_FontAsset titleFont = _titleFont != null ? _titleFont : defaultFont;
+            TMP_FontAsset bodyFont = _bodyFont != null ? _bodyFont : defaultFont;
+            TMP_FontAsset monoFont = _monoFont != null ? _monoFont : bodyFont;
+
             _fullCardRoot = UiElementFactory.CreateGlassCard(rootPanel.transform, "LoadingCard", 860f, 520f, UiElementFactory.CyanAccentColor);
             UiElementFactory.AddVerticalLayout(_fullCardRoot, 14f, 34);
 
@@ -231,7 +253,8 @@ namespace EscapeRoom.App.UI
                 26f,
                 TextAlignmentOptions.Center,
                 UiElementFactory.CyanAccentColor,
-                40f);
+                40f,
+                titleFont);
 
             _loreTitleText = UiElementFactory.CreateText(
                 _fullCardRoot.transform,
@@ -240,31 +263,60 @@ namespace EscapeRoom.App.UI
                 21f,
                 TextAlignmentOptions.Center,
                 UiElementFactory.AmberAccentColor,
-                34f);
+                34f,
+                titleFont);
 
-            GameObject loreBox = UiElementFactory.CreatePanel(
-                _fullCardRoot.transform,
-                "LoreBox",
-                new Color(0.03f, 0.05f, 0.08f, 0.90f),
-                Vector2.zero,
-                Vector2.one,
-                Vector2.zero,
-                Vector2.zero);
+            GameObject loreBox = UiElementFactory.CreateCrtInsetBox(_fullCardRoot.transform, "LoreBox");
             LayoutElement loreLayout = loreBox.AddComponent<LayoutElement>();
             loreLayout.minHeight = 200f;
             loreLayout.preferredHeight = 200f;
             loreLayout.flexibleHeight = 1f;
-            UiElementFactory.AddVerticalLayout(loreBox, 8f, 20);
 
-            _loreBodyText = UiElementFactory.CreateText(
-                loreBox.transform,
+            ScrollRect loreScroll = loreBox.AddComponent<ScrollRect>();
+            loreScroll.horizontal = false;
+            loreScroll.vertical = true;
+            loreScroll.movementType = ScrollRect.MovementType.Clamped;
+            loreScroll.scrollSensitivity = 30f;
+            _loreScroll = loreScroll;
+
+            GameObject loreViewport = new GameObject("Viewport");
+            loreViewport.transform.SetParent(loreBox.transform, false);
+            RectTransform vpRect = loreViewport.AddComponent<RectTransform>();
+            vpRect.anchorMin = Vector2.zero;
+            vpRect.anchorMax = Vector2.one;
+            vpRect.offsetMin = new Vector2(20f, 16f);
+            vpRect.offsetMax = new Vector2(-20f, -16f);
+            loreViewport.AddComponent<RectMask2D>();
+            loreScroll.viewport = vpRect;
+
+            GameObject loreContent = new GameObject("Content");
+            loreContent.transform.SetParent(loreViewport.transform, false);
+            RectTransform contentRect = loreContent.AddComponent<RectTransform>();
+            contentRect.anchorMin = new Vector2(0f, 1f);
+            contentRect.anchorMax = new Vector2(1f, 1f);
+            contentRect.pivot = new Vector2(0.5f, 1f);
+            contentRect.anchoredPosition = Vector2.zero;
+            contentRect.sizeDelta = new Vector2(0f, 160f);
+
+            VerticalLayoutGroup contentV = loreContent.AddComponent<VerticalLayoutGroup>();
+            contentV.childControlWidth = true;
+            contentV.childControlHeight = true;
+            contentV.childForceExpandWidth = true;
+            contentV.childForceExpandHeight = false;
+
+            ContentSizeFitter contentFitter = loreContent.AddComponent<ContentSizeFitter>();
+            contentFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            contentFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            loreScroll.content = contentRect;
+
+            _loreBodyText = UiElementFactory.CreateAutoHeightText(
+                loreContent.transform,
                 "LoreBody",
                 string.Empty,
                 19f,
                 TextAlignmentOptions.TopLeft,
                 new Color(0.88f, 0.91f, 0.96f, 1f),
-                156f);
-            _loreBodyText.textWrappingMode = TextWrappingModes.Normal;
+                bodyFont);
 
             _metaSummaryText = UiElementFactory.CreateText(
                 _fullCardRoot.transform,
@@ -273,9 +325,10 @@ namespace EscapeRoom.App.UI
                 17f,
                 TextAlignmentOptions.Center,
                 new Color(0.28f, 0.95f, 0.65f, 1f),
-                28f);
+                28f,
+                monoFont);
 
-            BuildProgressBar(_fullCardRoot.transform);
+            BuildProgressBar(_fullCardRoot.transform, monoFont);
 
             _sectorBannerRoot = UiElementFactory.CreateGlassCard(rootPanel.transform, "SectorBanner", 680f, 120f, UiElementFactory.CyanAccentColor);
             UiElementFactory.AddVerticalLayout(_sectorBannerRoot, 8f, 24);
@@ -286,18 +339,49 @@ namespace EscapeRoom.App.UI
                 25f,
                 TextAlignmentOptions.Center,
                 UiElementFactory.CyanAccentColor,
-                60f);
+                60f,
+                titleFont);
+
+            ApplyFonts();
         }
 
-        private void BuildProgressBar(Transform parent)
+        private void ApplyFonts()
+        {
+            TMP_FontAsset defaultFont = TMP_Settings.defaultFontAsset;
+            TMP_FontAsset titleFont = _titleFont != null ? _titleFont : defaultFont;
+            TMP_FontAsset bodyFont = _bodyFont != null ? _bodyFont : defaultFont;
+            TMP_FontAsset monoFont = _monoFont != null ? _monoFont : bodyFont;
+
+            if (titleFont != null)
+            {
+                if (_chapterTitleText != null) _chapterTitleText.font = titleFont;
+                if (_loreTitleText != null) _loreTitleText.font = titleFont;
+                if (_sectorBannerText != null) _sectorBannerText.font = titleFont;
+            }
+
+            if (bodyFont != null)
+            {
+                if (_loreBodyText != null) _loreBodyText.font = bodyFont;
+            }
+
+            if (monoFont != null)
+            {
+                if (_metaSummaryText != null) _metaSummaryText.font = monoFont;
+                if (_progressPercentText != null) _progressPercentText.font = monoFont;
+            }
+        }
+
+        private void BuildProgressBar(Transform parent, TMP_FontAsset monoFont)
         {
             GameObject barRow = new GameObject("ProgressRow");
             barRow.transform.SetParent(parent, false);
             HorizontalLayoutGroup hLayout = barRow.AddComponent<HorizontalLayoutGroup>();
             hLayout.spacing = 14f;
             hLayout.childAlignment = TextAnchor.MiddleCenter;
-            hLayout.childControlWidth = false;
+            hLayout.childControlWidth = true;
+            hLayout.childControlHeight = true;
             hLayout.childForceExpandWidth = false;
+            hLayout.childForceExpandHeight = false;
 
             LayoutElement rowLayout = barRow.AddComponent<LayoutElement>();
             rowLayout.minHeight = 28f;
@@ -312,8 +396,9 @@ namespace EscapeRoom.App.UI
                 Vector2.zero,
                 Vector2.zero);
             LayoutElement bgLayout = barBg.AddComponent<LayoutElement>();
-            bgLayout.minWidth = 680f;
+            bgLayout.minWidth = 500f;
             bgLayout.preferredWidth = 680f;
+            bgLayout.flexibleWidth = 1f;
             bgLayout.minHeight = 14f;
             bgLayout.preferredHeight = 14f;
 
@@ -326,6 +411,7 @@ namespace EscapeRoom.App.UI
                 Vector2.zero,
                 Vector2.zero);
             _progressFillBar = fillObj.GetComponent<Image>();
+            _progressFillBar.sprite = UiElementFactory.WhiteSprite;
             _progressFillBar.type = Image.Type.Filled;
             _progressFillBar.fillMethod = Image.FillMethod.Horizontal;
             _progressFillBar.fillAmount = 0f;
@@ -337,7 +423,8 @@ namespace EscapeRoom.App.UI
                 18f,
                 TextAlignmentOptions.MidlineRight,
                 Color.white,
-                28f);
+                28f,
+                monoFont);
             LayoutElement pctLayout = _progressPercentText.GetComponent<LayoutElement>();
             pctLayout.minWidth = 72f;
             pctLayout.preferredWidth = 72f;

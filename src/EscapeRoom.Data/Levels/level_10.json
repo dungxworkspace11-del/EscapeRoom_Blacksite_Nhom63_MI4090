@@ -1,299 +1,390 @@
 {
-    "LevelId":  "LV10",
-    "LevelName":  "Chương 10 - Lõi MNEMOS",
-    "RoomPrefabName":  "Room_10",
-    "TimeLimitSeconds":  150.0,
-    "ShapeCount":  4,
-    "GridWidth":  9,
-    "GridHeight":  9,
-    "CellSize":  1.0,
-    "GridOrigin":  {
-                       "X":  0.0,
-                       "Y":  0.0,
-                       "Z":  0.0
-                   },
-    "PlayerSpawn":  {
-                        "X":  1.5,
-                        "Y":  0.2,
-                        "Z":  1.5
-                    },
-    "DoorPosition":  {
-                         "X":  7.5,
-                         "Y":  1.25,
-                         "Z":  8.6
-                     },
-    "DoorTriggerSize":  {
-                            "X":  2.0,
-                            "Y":  2.5,
-                            "Z":  1.5
-                        },
-    "ClueText":  "KEY_01 mở trụ Xanh lá, KEY_02 mở trụ Xanh lam; Xanh lá nối dây với Đỏ, Tím nối dây với Vàng.\nMã cuối từ trái sang: con mắt tròn, viên nhộng, ống trụ, chiếc hộp vuông, rồi lại con mắt.",
-    "TargetShapes":  [
-                         "Sphere",
-                         "Capsule",
-                         "Cylinder",
-                         "Cube",
-                         "Sphere"
-                     ],
-    "BlockedCells":  [
-                         {
-                             "X":  3,
-                             "Z":  1
-                         },
-                         {
-                             "X":  3,
-                             "Z":  2
-                         },
-                         {
-                             "X":  3,
-                             "Z":  3
-                         },
-                         {
-                             "X":  3,
-                             "Z":  4
-                         },
-                         {
-                             "X":  3,
-                             "Z":  5
-                         },
-                         {
-                             "X":  6,
-                             "Z":  3
-                         },
-                         {
-                             "X":  6,
-                             "Z":  4
-                         },
-                         {
-                             "X":  6,
-                             "Z":  5
-                         },
-                         {
-                             "X":  6,
-                             "Z":  6
-                         },
-                         {
-                             "X":  6,
-                             "Z":  7
-                         }
-                     ],
-    "Atms":  [
-                 {
-                     "Id":  "ATM_GREEN",
-                     "Color":  "Green",
-                     "Position":  {
-                                      "X":  1.2,
-                                      "Y":  0.0,
-                                      "Z":  7.5
-                                  },
-                     "RotationY":  90.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  0,
-                     "InitialShape":  "Cube",
-                     "RequiredKeycardId":  "KEY_01",
-                     "LinkedSlotIndices":  [
-                                               1
-                                           ]
-                 },
-                 {
-                     "Id":  "ATM_RED",
-                     "Color":  "Red",
-                     "Position":  {
-                                      "X":  4.5,
-                                      "Y":  0.0,
-                                      "Z":  7.8
-                                  },
-                     "RotationY":  180.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  1,
-                     "InitialShape":  "Cube",
-                     "RequiredKeycardId":  "",
-                     "LinkedSlotIndices":  [
-
-                                           ]
-                 },
-                 {
-                     "Id":  "ATM_PURPLE",
-                     "Color":  "Purple",
-                     "Position":  {
-                                      "X":  4.5,
-                                      "Y":  0.0,
-                                      "Z":  4.5
-                                  },
-                     "RotationY":  180.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  2,
-                     "InitialShape":  "Sphere",
-                     "RequiredKeycardId":  "",
-                     "LinkedSlotIndices":  [
-                                               3
-                                           ]
-                 },
-                 {
-                     "Id":  "ATM_YELLOW",
-                     "Color":  "Yellow",
-                     "Position":  {
-                                      "X":  4.5,
-                                      "Y":  0.0,
-                                      "Z":  1.2
-                                  },
-                     "RotationY":  0.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  3,
-                     "InitialShape":  "Cube",
-                     "RequiredKeycardId":  "",
-                     "LinkedSlotIndices":  [
-
-                                           ]
-                 },
-                 {
-                     "Id":  "ATM_CYAN",
-                     "Color":  "Cyan",
-                     "Position":  {
-                                      "X":  7.8,
-                                      "Y":  0.0,
-                                      "Z":  4.5
-                                  },
-                     "RotationY":  -90.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  4,
-                     "InitialShape":  "Cylinder",
-                     "RequiredKeycardId":  "KEY_02",
-                     "LinkedSlotIndices":  [
-
-                                           ]
-                 }
-             ],
-    "Keycards":  [
-                     {
-                         "Id":  "KEY_01",
-                         "DisplayName":  "The Bao Mat 01",
-                         "Position":  {
-                                          "X":  1.5,
-                                          "Y":  0.8,
-                                          "Z":  5.5
-                                      },
-                         "PickupSize":  {
-                                            "X":  1.2,
-                                            "Y":  1.5,
-                                            "Z":  1.2
-                                        }
-                     },
-                     {
-                         "Id":  "KEY_02",
-                         "DisplayName":  "The Bao Mat 02",
-                         "Position":  {
-                                          "X":  7.5,
-                                          "Y":  0.8,
-                                          "Z":  1.5
-                                      },
-                         "PickupSize":  {
-                                            "X":  1.2,
-                                            "Y":  1.5,
-                                            "Z":  1.2
-                                        }
-                     }
-                 ],
-    "Lasers":  [
-                   {
-                       "Id":  "LASER_01",
-                       "Position":  {
-                                        "X":  1.5,
-                                        "Y":  1.2,
-                                        "Z":  3.5
-                                    },
-                       "Size":  {
-                                    "X":  2.8,
-                                    "Y":  2.4,
-                                    "Z":  0.5
-                                },
-                       "ActiveDuration":  2.4,
-                       "InactiveDuration":  1.8,
-                       "InitialPhaseOffset":  0.0
-                   },
-                   {
-                       "Id":  "LASER_02",
-                       "Position":  {
-                                        "X":  7.5,
-                                        "Y":  1.2,
-                                        "Z":  6.2
-                                    },
-                       "Size":  {
-                                    "X":  2.8,
-                                    "Y":  2.4,
-                                    "Z":  0.5
-                                },
-                       "ActiveDuration":  2.0,
-                       "InactiveDuration":  1.8,
-                       "InitialPhaseOffset":  1.2
-                   }
-               ],
-    "Drones":  [
-                   {
-                       "Id":  "DRONE_PATROL",
-                       "Difficulty":  "Easy",
-                       "Speed":  2.3,
-                       "AlertRadius":  4.5,
-                       "CatchRadius":  1.2,
-                       "Waypoints":  [
-                                         {
-                                             "X":  4.5,
-                                             "Y":  1.6,
-                                             "Z":  1.5
-                                         },
-                                         {
-                                             "X":  4.5,
-                                             "Y":  1.6,
-                                             "Z":  7.5
-                                         }
-                                     ]
-                   },
-                   {
-                       "Id":  "DRONE_CHASE",
-                       "Difficulty":  "Hard",
-                       "Speed":  2.9,
-                       "AlertRadius":  5.5,
-                       "CatchRadius":  1.2,
-                       "Waypoints":  [
-                                         {
-                                             "X":  7.5,
-                                             "Y":  1.6,
-                                             "Z":  1.5
-                                         },
-                                         {
-                                             "X":  7.5,
-                                             "Y":  1.6,
-                                             "Z":  7.5
-                                         },
-                                         {
-                                             "X":  4.5,
-                                             "Y":  1.6,
-                                             "Z":  7.5
-                                         }
-                                     ]
-                   }
-               ],
-    "LoreTitle":  "Người viết những trang giấy",
-    "LoreText":  "Bảng tên trước lõi ghi: “Khải. Kỹ sư trưởng. Đối tượng 07.”\nTrang giấy cuối cùng là nét chữ của bạn: “Nếu cậu tới được đây, máy đã gần thắng. Đừng nhớ lại. Tắt nó đi.” — K.",
-    "RadioIntro":  "Lõi MNEMOS đây rồi. Hai thẻ từ KEY_01, KEY_02 mở hai khóa xanh, hai cặp trụ còn lại nối dây với nhau. Bình tĩnh gỡ từng bước, tôi đi cùng cậu tới cuối luôn."
+    "LevelId": "LV10",
+    "LevelName": "Phân Khu E2 - Lõi MNEMOS",
+    "RoomPrefabName": "Room_10",
+    "TimeLimitSeconds": 240.0,
+    "ShapeCount": 4,
+    "GridWidth": 18,
+    "GridHeight": 18,
+    "CellSize": 1.0,
+    "GridOrigin": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+    },
+    "PlayerSpawn": {
+        "X": 9.0,
+        "Y": 0.05,
+        "Z": 2.2
+    },
+    "DoorPosition": {
+        "X": 9.0,
+        "Y": 1.25,
+        "Z": 17.6
+    },
+    "DoorTriggerSize": {
+        "X": 2.4,
+        "Y": 2.8,
+        "Z": 1.6
+    },
+    "ClueText": "Thẻ KEY_01 mở bảng khóa Xanh lá, thẻ KEY_02 mở bảng khóa Xanh lam. Bảng Xanh lá nối dây với bảng Đỏ, bảng Tím nối dây với bảng Vàng.\nMã cuối từ trái sang phải: Khối Cầu, Viên Nhộng, Khối Trụ, Khối Vuông, rồi lại Khối Cầu.",
+    "TargetShapes": [
+        "Sphere",
+        "Capsule",
+        "Cylinder",
+        "Cube",
+        "Sphere"
+    ],
+    "BlockedCells": [
+        {
+            "X": 6,
+            "Z": 0
+        },
+        {
+            "X": 6,
+            "Z": 1
+        },
+        {
+            "X": 6,
+            "Z": 2
+        },
+        {
+            "X": 6,
+            "Z": 3
+        },
+        {
+            "X": 6,
+            "Z": 4
+        },
+        {
+            "X": 6,
+            "Z": 5
+        },
+        {
+            "X": 6,
+            "Z": 6
+        },
+        {
+            "X": 6,
+            "Z": 11
+        },
+        {
+            "X": 6,
+            "Z": 12
+        },
+        {
+            "X": 6,
+            "Z": 13
+        },
+        {
+            "X": 6,
+            "Z": 14
+        },
+        {
+            "X": 6,
+            "Z": 15
+        },
+        {
+            "X": 6,
+            "Z": 16
+        },
+        {
+            "X": 6,
+            "Z": 17
+        },
+        {
+            "X": 12,
+            "Z": 0
+        },
+        {
+            "X": 12,
+            "Z": 1
+        },
+        {
+            "X": 12,
+            "Z": 2
+        },
+        {
+            "X": 12,
+            "Z": 3
+        },
+        {
+            "X": 12,
+            "Z": 4
+        },
+        {
+            "X": 12,
+            "Z": 5
+        },
+        {
+            "X": 12,
+            "Z": 6
+        },
+        {
+            "X": 12,
+            "Z": 11
+        },
+        {
+            "X": 12,
+            "Z": 12
+        },
+        {
+            "X": 12,
+            "Z": 13
+        },
+        {
+            "X": 12,
+            "Z": 14
+        },
+        {
+            "X": 12,
+            "Z": 15
+        },
+        {
+            "X": 12,
+            "Z": 16
+        },
+        {
+            "X": 12,
+            "Z": 17
+        }
+    ],
+    "Atms": [
+        {
+            "Id": "ATM_GREEN",
+            "Color": "Green",
+            "Position": {
+                "X": 0.48,
+                "Y": 0.0,
+                "Z": 15.5
+            },
+            "RotationY": 90.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 0,
+            "InitialShape": "Cube",
+            "RequiredKeycardId": "KEY_01",
+            "LinkedSlotIndices": [
+                1
+            ]
+        },
+        {
+            "Id": "ATM_RED",
+            "Color": "Red",
+            "Position": {
+                "X": 0.48,
+                "Y": 0.0,
+                "Z": 9.0
+            },
+            "RotationY": 90.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 1,
+            "InitialShape": "Cube",
+            "RequiredKeycardId": "",
+            "LinkedSlotIndices": []
+        },
+        {
+            "Id": "ATM_PURPLE",
+            "Color": "Purple",
+            "Position": {
+                "X": 11.52,
+                "Y": 0.0,
+                "Z": 15.0
+            },
+            "RotationY": -90.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 2,
+            "InitialShape": "Sphere",
+            "RequiredKeycardId": "",
+            "LinkedSlotIndices": [
+                3
+            ]
+        },
+        {
+            "Id": "ATM_YELLOW",
+            "Color": "Yellow",
+            "Position": {
+                "X": 17.52,
+                "Y": 0.0,
+                "Z": 9.0
+            },
+            "RotationY": -90.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 3,
+            "InitialShape": "Cube",
+            "RequiredKeycardId": "",
+            "LinkedSlotIndices": []
+        },
+        {
+            "Id": "ATM_CYAN",
+            "Color": "Cyan",
+            "Position": {
+                "X": 17.52,
+                "Y": 0.0,
+                "Z": 15.5
+            },
+            "RotationY": -90.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 4,
+            "InitialShape": "Cylinder",
+            "RequiredKeycardId": "KEY_02",
+            "LinkedSlotIndices": []
+        }
+    ],
+    "Keycards": [
+        {
+            "Id": "KEY_01",
+            "DisplayName": "Thẻ Bảo Mật 01",
+            "Position": {
+                "X": 3.0,
+                "Y": 0.8,
+                "Z": 2.2
+            },
+            "PickupSize": {
+                "X": 1.4,
+                "Y": 1.6,
+                "Z": 1.4
+            }
+        },
+        {
+            "Id": "KEY_02",
+            "DisplayName": "Thẻ Bảo Mật 02",
+            "Position": {
+                "X": 15.5,
+                "Y": 0.8,
+                "Z": 2.2
+            },
+            "PickupSize": {
+                "X": 1.4,
+                "Y": 1.6,
+                "Z": 1.4
+            }
+        }
+    ],
+    "Lasers": [
+        {
+            "Id": "LASER_01",
+            "Position": {
+                "X": 3.0,
+                "Y": 1.2,
+                "Z": 5.5
+            },
+            "Size": {
+                "X": 5.4,
+                "Y": 2.4,
+                "Z": 0.15
+            },
+            "ActiveDuration": 2.4,
+            "InactiveDuration": 1.8,
+            "InitialPhaseOffset": 0.0
+        },
+        {
+            "Id": "LASER_02",
+            "Position": {
+                "X": 15.0,
+                "Y": 1.2,
+                "Z": 12.5
+            },
+            "Size": {
+                "X": 5.4,
+                "Y": 2.4,
+                "Z": 0.15
+            },
+            "ActiveDuration": 2.0,
+            "InactiveDuration": 1.8,
+            "InitialPhaseOffset": 1.2
+        }
+    ],
+    "Drones": [
+        {
+            "Id": "DRONE_PATROL",
+            "Difficulty": "Easy",
+            "Speed": 2.2,
+            "AlertRadius": 1.9,
+            "CatchRadius": 1.2,
+            "Waypoints": [
+                {
+                    "X": 9.0,
+                    "Y": 1.6,
+                    "Z": 15.0
+                },
+                {
+                    "X": 9.0,
+                    "Y": 1.6,
+                    "Z": 8.5
+                },
+                {
+                    "X": 3.0,
+                    "Y": 1.6,
+                    "Z": 9.0
+                },
+                {
+                    "X": 3.0,
+                    "Y": 1.6,
+                    "Z": 15.0
+                },
+                {
+                    "X": 3.0,
+                    "Y": 1.6,
+                    "Z": 9.0
+                },
+                {
+                    "X": 9.0,
+                    "Y": 1.6,
+                    "Z": 8.5
+                }
+            ]
+        },
+        {
+            "Id": "DRONE_CHASE",
+            "Difficulty": "Hard",
+            "Speed": 2.5,
+            "AlertRadius": 2.2,
+            "CatchRadius": 1.2,
+            "Waypoints": [
+                {
+                    "X": 15.0,
+                    "Y": 1.6,
+                    "Z": 9.0
+                },
+                {
+                    "X": 15.0,
+                    "Y": 1.6,
+                    "Z": 5.5
+                },
+                {
+                    "X": 15.0,
+                    "Y": 1.6,
+                    "Z": 9.0
+                },
+                {
+                    "X": 9.0,
+                    "Y": 1.6,
+                    "Z": 9.0
+                }
+            ]
+        }
+    ],
+    "LoreTitle": "Người viết những trang giấy",
+    "LoreText": "Tấm bảng tên trước lõi ghi: “Khải. Kỹ sư trưởng. Đối tượng 07.”\nTrang giấy cuối cùng là chữ viết của chính bạn: “Nếu cậu đến được đây thì cái máy gần thắng rồi. Đừng nhớ lại. Hãy tắt nó đi.” — K.",
+    "RadioIntro": "Lõi MNEMOS ở ngay trước mặt rồi. Có 5 khóa, 2 tia laser, 2 Drone, và 2 thẻ từ KEY_01, KEY_02 nằm ở hai cánh Tây và Đông. Cậu cứ gỡ từng phần một, tôi sẽ đi cùng cậu tới khi ra ngoài."
 }

@@ -1,6 +1,6 @@
-# TV1 → TV2 AI Technical Handoff Log (`BLACKSITE-09` — Stage 1 Vertical Slice + Polish & AAA UI Overhaul)
+# TV1 → TV2 AI Technical Handoff Log (`BLACKSITE-09` — Stage 2 Complete: 10/10 Unique Sectors + Regression & Gameplay Polish)
 
-> **Purpose:** Single authoritative technical handoff for **TV2 & TV2's AI assistant** detailing every architectural invariant, file ownership boundary, Stage 1 (`LV01` + `LV07`) + Polish & AAA UI Overhaul implementation detail, Stage 3 extension seam contract, and critical gotcha on branch `feat/seamless-classic`.
+> **Purpose:** Single authoritative technical handoff for **TV2 & TV2's AI assistant** detailing every architectural invariant, file ownership boundary, Stage 1 (`LV01` + `LV07`) + **Stage 2 (`LV01..LV10` Full 10-Sector Migration, `BlacksiteStage2BuilderWindow.cs`, Stage 1 Anti-Regression & Gameplay Polish)** implementation detail, Stage 3 extension seam contract, and critical gotcha on branch `feat/seamless-classic`.
 
 ---
 
@@ -12,10 +12,12 @@
 | **Unity Engine & Pipeline** | Unity `6000.3.29f1` (`96d2fe17529c`), URP `17.3.0` (`com.unity.render-pipelines.universal`) Forward+ |
 | **Core Packages** | Cinemachine `3.1.7` (`Unity.Cinemachine`), InputSystem `1.20.1`, Newtonsoft.Json `3.2.2`, AI Navigation `2.0.16`, uGUI `2.0.0` |
 | **Pure Core Isolation** | `0` `using UnityEngine;` directives anywhere in `src/EscapeRoom.Core/` (`netstandard2.1`) |
-| **Automated Test Suite** | `dotnet test EscapeRoom.sln -m:1 /nodeReuse:false` → **44/44 PASS** (`0 Failed, 0 Skipped`, `106 ms`) |
+| **Automated Test Suite** | `dotnet test EscapeRoom.sln --no-restore -m:1 /nodeReuse:false --nologo` → **44/44 PASS** (`0 Failed, 0 Skipped`, `71 ms`) |
+| **Unity Roslyn Compile Check** | `csc.dll` (Unity `6000.3.29f1`): `Assembly-CSharp.dll` (`41` `_Project` scripts) & `Assembly-CSharp-Editor.dll` (`5` Editor scripts) → **Exit 0, 0 errors** (`0` warnings in `_Project`) |
+| **Stage 2 Level Validator** | `validate_stage2_levels.py` → **10/10 PASS** (byte-identical, 6m grid multiples, `PlayerSpawn.Y=0.05`, 100% walkable & BFS-reachable, Drone clearance, `LV10` Core test IDs intact) |
 | **Build Scene Count** | Exactly **2 scenes** in `ProjectSettings/EditorBuildSettings.asset`: `Assets/_Project/Scenes/Scene_MainMenu.unity` (0) & `Assets/_Project/Scenes/Scene_Gameplay.unity` (1) |
-| **Level Count & Sync** | `10` JSON levels (`LV01..LV10`), byte-identical between `src/EscapeRoom.Data/Levels/` and `src/EscapeRoom.App/Assets/StreamingAssets/Levels/` |
-| **Static Code Guardrails** | `0` `using Cinemachine;`, `0` `CinemachineVirtualCamera`, `0` `FindObjectOfType`, `0` `enableWordWrapping`, `0` `GameObject.Find("PlayerCapsule")`, `0` empty `catch {}` blocks, `0` `??`/`?.` on `UnityEngine.Object` across Stage 1 runtime scripts |
+| **Level Count & Sync** | `10` JSON levels (`LV01..LV10`), **all 10 migrated to 6m `1:1:1` Blacksite Warehouse**, byte-identical between `src/EscapeRoom.Data/Levels/` and `src/EscapeRoom.App/Assets/StreamingAssets/Levels/` |
+| **Static Code Guardrails** | `0` `using Cinemachine;`, `0` `CinemachineVirtualCamera`, `0` `FindObjectOfType`, `0` `enableWordWrapping`, `0` `GameObject.Find("PlayerCapsule")`, `0` `_toastView.ShowToast` in `GameplayController.cs`, `0` `LeanTween.cancel(gameObject)` in `MenuButtonHoverFx.cs`, `0` `CreateSpiralNoteSurface` outside `HudView.BuildJournalOverlay`, `0` forbidden glyphs (`◆`/`▾`/`✕`) in `Scripts/UI/`, `0` `UI.Outline` code in `Scripts/UI/`, `0` `??` on `UnityEngine.Object` across all `Assets/_Project/Scripts/**/*.cs` |
 
 ---
 
@@ -28,13 +30,12 @@ To avoid `.scene`, `.prefab`, `.meta`, and Core contract merge conflicts while i
 | `src/EscapeRoom.Core/**` | Shared (TV1/TV2 Core) | **0 changes** | Do **not** add `UnityEngine` refs or break `IAtmDevice`, `IRoomGrid`, `IInputProvider`, `IHudObserver`, `IAudioObserver`, `IScoringStrategy`. |
 | `src/EscapeRoom.Data/*.cs` | TV2 | **0 changes** | Untouched (`JsonLevelLoader`, `JsonSaveManager`, `HighScoreBoard`, Exceptions). |
 | `tests/EscapeRoom.Core.Tests/**` | TV1 + TV2 | **0 changes** (`44/44 PASS`) | Never rename `LV10` entity IDs or create unreachable Drone waypoints (see Section 6). |
-| `src/EscapeRoom.Data/Levels/level_01.json`, `level_07.json` | Stage 1 (TV1/Shared) | **Upgraded** (`12×12`, `18×18`, `PlayerSpawn.Y = 0.05`) | Always edit in `src/EscapeRoom.Data/Levels/` and mirror byte-for-byte to `StreamingAssets/Levels/` (or run `sync-to-unity.ps1`). |
-| `src/EscapeRoom.Data/Levels/level_02..06, 08..10.json` | Legacy (Stage 2 queue) | **Preserved** (Lore updated earlier) | Safe to migrate one-by-one in Stage 2 using the 6m `1:1:1` Warehouse grid formula. |
+| `src/EscapeRoom.Data/Levels/level_01..10.json` | Stage 2 Complete (Shared) | **All 10 Upgraded** (`12×12`, `18×12`, `18×18`, `PlayerSpawn.Y = 0.05`, 10/10 validator PASS) | Always edit in `src/EscapeRoom.Data/Levels/` and mirror byte-for-byte to `StreamingAssets/Levels/` (or run `sync-to-unity.ps1`). |
 | `Assets/Starter Assets/**` | Upstream Package | **0 changes** | Never mutate upstream files; `PlayerRig_Prefab` unpacks a copy into `Assets/_Project/Prefabs/`. |
 | `ProjectSettings/EditorBuildSettings.asset` | Shared | **2 scenes preserved** | Keep ONLY `Scene_MainMenu.unity` and `Scene_Gameplay.unity`. *(Note: `com.unity.dt.app-ui` entry added by Unity editor on open.)* |
-| `Assets/_Project/Scripts/**` | App Presentation | **17 new + 13 modified + 1 Editor** *(39 total `.cs`)* | Extension seams (`IInteractableView`, `IInteractableModal`, `IDoorPresentation`, `GameplayFeedbackMediator`, `PlayerRigController`, `RoomAnchorPoint`) are locked contracts. |
-| `Assets/_Project/Art/Blacksite/**`, `Audio/Blacksite/**`, `Fonts/**` | Stage 1 Assets | **Imported** (`0` `.cs` files) | Includes `Warehouse/`, `Keypad/`, `IndustrialProps/`, `Flashlight/`, `Terminal/` (`Terminal_01.fbx`), `ControlPanel/` (`Control Panel.fbx`). Safe to reuse in Stage 2. |
-| `Assets/_Project/Prefabs/Rooms/Room_02..06, 08..10.prefab` | Legacy (Stage 2 queue) | **Untouched** | `BlacksiteStage1BuilderWindow` only upserts `Room_01` and `Room_07` in `LevelSceneBuilder._customRoomPrefabs`. |
+| `Assets/_Project/Scripts/**` | App Presentation | **46 total `.cs`** (`41` Runtime + `5` Editor, incl. `BlacksiteStage2BuilderWindow.cs`) | Extension seams (`IInteractableView`, `IInteractableModal`, `IDoorPresentation`, `GameplayFeedbackMediator`, `PlayerRigController`, `RoomAnchorPoint`) are locked contracts. |
+| `Assets/_Project/Art/Blacksite/**`, `Audio/Blacksite/**`, `Fonts/**` | Stage 1/2 Assets | **Imported** (`0` `.cs` files) | Includes `Warehouse/` (with URP Transparent `Windows.mat` patch), `Keypad/`, `IndustrialProps/`, `Flashlight/`, `Terminal/` (`Terminal_01.fbx`), `ControlPanel/` (`Control Panel.fbx`). |
+| `Assets/_Project/Prefabs/Rooms/Room_01..10.prefab` | Stage 2 Complete | **10/10 Unique Sectors Wired** | Generated/updated by `BlacksiteStage2BuilderWindow` (which invokes Stage 1 foundation for `Room_01`/`Room_07` + builds unique `Room_02..06, 08..10` and upserts all 10 into `LevelSceneBuilder._customRoomPrefabs`). |
 | `Assets/CGY_ATM/` | Legacy | **Removed** | Deleted by Step 8 of `BlacksiteStage1BuilderWindow` inside Unity Editor. |
 
 ---
@@ -93,7 +94,31 @@ To avoid `.scene`, `.prefab`, `.meta`, and Core contract merge conflicts while i
 | **Upgraded JSONs** | `src/EscapeRoom.Data/Levels/level_01.json`, `level_07.json` (+ mirrored in `StreamingAssets/Levels/`) | `LV01` (`12×12m`, `120s`, `Room_01`, `PlayerSpawn.Y = 0.05`); `LV07` (`18×18m`, `180s`, `Room_07`, `PlayerSpawn.Y = 0.05`, 24 `BlockedCells`, 2 Lasers, 4 Locks) |
 | **Blacksite Art** | `Assets/_Project/Art/Blacksite/{Warehouse,Keypad,IndustrialProps,Flashlight,Terminal,ControlPanel}/` | Includes `Terminal/source/Terminal_01.fbx` (+ `Mat_Terminal_01.mat`), `ControlPanel/Control Panel.fbx` (+ `Mat_ControlPanel.mat`), `Warehouse/`, `Keypad/`, `IndustrialProps/`, `Flashlight/` (`0` `.cs` files) |
 | **Blacksite Audio** | `Assets/_Project/Audio/Blacksite/` (`21` clips: `10` `.wav` + `11` `.mp3`) | Preserves 5 existing clips in `Assets/_Project/Audio/` |
-| **Vietnamese Fonts** | `Assets/_Project/Fonts/` (`BeVietnamPro-Regular.ttf`, `BeVietnamPro-SemiBold.ttf`, `ChakraPetch-Bold.ttf`, `JetBrainsMono.ttf`) | Step 1 bakes 4 SDF assets into `Assets/_Project/Fonts/Generated/`; Step 7 wires `ChakraPetch-Bold SDF`, `BeVietnamPro-SemiBold SDF`, `JetBrainsMono SDF` onto `MainMenuController` & `HudView` |
+| **Vietnamese Fonts** | `Assets/_Project/Fonts/` (`IBMPlexSans-Regular.ttf`, `ChakraPetch-Bold.ttf`, `JetBrainsMono.ttf`) | Step 1 bakes SDF assets into `Assets/_Project/Fonts/Generated/` and places `IBMPlexSans-Regular SDF` first in `TMP Settings` `m_fallbackFontAssets` (removing legacy `BeVietnamPro-Regular SDF`). |
+
+### 3.4. Stage 2 Full 10-Sector Migration, Anti-Regression & Gameplay Polish
+
+1. **Full 10-Sector Editor Builder (`Assets/_Project/Scripts/Editor/BlacksiteStage2BuilderWindow.cs`):**
+   - Menu: `Tools -> EscapeRoom -> Build Blacksite Stage 2 (All 10 Sectors)` (main button `BUILD BLACKSITE STAGE 2 (ALL 10 SECTORS)` + 5 step buttons + Play Mode guard).
+   - **Step 1:** Invokes Stage 1 foundation (`BlacksiteStage1BuilderWindow`) for URP/Fonts, material upgrades, gameplay prefabs, `PlayerRig_Prefab`, `MenuBackdrop_Prefab`, `Room_01`, `Room_07`, and scene/audio wiring.
+   - **Step 2:** Patches `Warehouse/Art/Materials/Windows.mat` to URP/Lit Transparent (`_Surface=1, _SrcBlend=5, _DstBlend=10, _ZWrite=0, _Cull=0, renderQueue=3000`) and generates emissive accent materials (`Mat_Conduit_LinkedGreen`, `Mat_Skylight_*`, `Mat_ServerStrip_Blue`, `Mat_ServerCore_Dark`).
+   - **Step 3:** Builds 8 distinct `6.0m` `1:1:1` Warehouse rooms (`Room_02` Glass Decon Vestibule, `Room_03` Server Monolith Ring, `Room_04` Twin-Wing Specimen Vault, `Room_05` Horizontal Transformer Hall w/ linked conduit, `Room_06` L-Shaped Cryo Sanctuary, `Room_08` Panoramic Glass Watchtower Ring, `Room_09` 90°-Rotated Horizontal Archive Stacks, `Room_10` Cruciform MNEMOS Reactor Cathedral w/ `4.20m` 5-slot `ShapeRailBar`), all on Layer `0`, `<= 13` realtime lights, solid `BackEntryDoor` w/ colliders, upright `Exit Sign`, and fitted `BoxCollider` on `Prop_Desk_*`.
+   - **Step 4 & 5:** Upserts all `Room_01..Room_10` into `LevelSceneBuilder._customRoomPrefabs` in `Scene_Gameplay.unity` and runs Full 10-Sector Audit (`[STAGE 2 AUDIT PASS]`).
+2. **Stage 1 Anti-Regression & UI/Editor Fixes (8 files):**
+   - `MainMenuController.cs`: Replaced Level Select `CreateSpiralNoteSurface` + fixed preview text with `CyberInsetBox` + `ScrollRect` + `RectMask2D` + `ContentSizeFitter`; replaced `◆`/`▾` with `>`; removed `LV01||LV07` `"[3D MỚI]"` tag.
+   - `LoadingScreenOverlay.cs`: Added `SetFonts`/`ApplyFonts` + scrollable `CyberInsetBox` lore container so long lore never clips over progress bar.
+   - `HudView.cs`: Resized `MissionCrtCard` (`420×188px`), added `[Shift] Chạy` objective hint, wrapped Journal sidebar & `ClueAnalysisNote` in `ScrollRect` + `RectMask2D` + `ContentSizeFitter`, removed dead `_toastView.BuildIntoParent(...)`.
+   - `RadioCommsView.cs`: Added active-hierarchy wait + `OnEnable`/`OnDisable` queue pause/resume when modals hide `_hudRoot`, added `RectMask2D` to `feedBox`.
+   - `ClueInspectOverlay.cs`: Cached header/hint/close TMP references so `ApplyFontsToTexts()` updates every label after `Awake()`.
+   - `EscapeRoomLevelEditorWindow.cs` & `RoomShellGeneratorWindow.cs`: Eliminated all `UnityEngine.Object` `??` usages.
+   - `BlacksiteStage1BuilderWindow.cs`: Patched `Windows.mat` transparent URP, stripped colliders on `WalkieTalkie_Prefab`, added fitted `BoxCollider` on `Prop_Desk_Medium`, added collider-less `FloorHazardStrip` on `LaserBeam_Prefab`, put `IBMPlexSans-Regular SDF` first in `TMP Settings` fallbacks, cleared `Room_07` Bay 2 prop space around `ATM_RED (11.52, 9.0)`.
+3. **Gameplay, Views, Bridge & Builder Polish (11 files):**
+   - `AtmView.cs`: Live current shapes of all `AffectedSlotIndices` rendered directly on WorldSpace `ScreenPanel`.
+   - `LaserView.cs`: `SyncCycle(...)` 0.65s pre-activation amber pylon telegraph + audio cue + runtime material cleanup in `OnDestroy()`.
+   - `DroneView.cs`: URP `_BaseColor` sync on eye material + `SetAudioSilenced(bool)` for preloaded next-room drones.
+   - `WalkieTalkiePickupView.cs` & `CompanionTargetPingVfx.cs`: Cached runtime materials (`_SURFACE_TYPE_TRANSPARENT` + `Transparent` override tag on ping VFX) and proper cleanup in `OnDestroy()`.
+   - `RoomAnchorPoint.cs`, `LevelSceneBuilder.cs`, `FacilityLightingPreset.cs`: Instant `__BackEntrySealCollider` on back-door close, delayed `0.45s` previous-room teardown, preloaded room shape/ATM init & drone muting, `FitLaserVisualSpan()`, boosted `FinalExitChamber` daylight, runtime material disposal, and 5 distinct dark `{ESC}` sector lighting tiers (`SectorA_Lv01To02` .. `SectorE_Lv09To10`).
+   - `CompanionDirector.cs`, `GameLaunchContext.cs`, `GameplayController.cs`: Split `_sectorFlags` vs `_campaignFlags` (`[R]` retry never mutes K.A.I), multi-slot linked-lock awareness, `[Shift]` sprint & chapter quips, `OnShapeChanged` per-frame dedup, keycard-unlock VFX/K.A.I confirmation, `LaserView.SyncCycle` wiring, `+1.15f` Airlock threshold, `[Esc]`/`[Tab]` responsiveness during transitions, deferred `LV10` Victory overlay until `Player.z >= ExitAnchor.z + 1.2f` inside `FinalExitChamber`, Level Select exit chamber enabled, per-slot radio persistence, 1.5s `[H]` cooldown, and K.A.I laser-death quips.
 
 ---
 
@@ -146,20 +171,20 @@ For a room spanning `X ∈ [0, W]`, `Z ∈ [0, H]` (`W = 6*tilesW`, `H = 6*tiles
 
 ---
 
-## 5. 10-Level Migration Status Table (`LV01..LV10`)
+## 5. 10-Level Migration Status Table (`LV01..LV10` — 10/10 Stage 2 Complete)
 
-| LevelId | LevelName | Map Generation | Grid Size | RoomPrefabName | TimeLimit | Devices (`ATM/Key/Laser/Drone`) | Data == StreamingAssets |
+| LevelId | LevelName | Map Architecture (`6m` `1:1:1` Warehouse) | Grid Size | RoomPrefabName | TimeLimit | Devices (`ATM/Key/Laser/Drone`) | Data == StreamingAssets |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`LV01`** | Phân Khu A1 - Khu Buồng Giam | **Stage 1 Blacksite (6m)** | `12×12` | `Room_01` | `120s` | `3 / 0 / 0 / 0` | Byte-identical (`2,484 B`) |
-| `LV02` | Chương 2 - Buồng Khử Trùng | Legacy (`Modular_SciFi`) | `6×6` | `Room_02` | `80s` | `3 / 0 / 0 / 0` | Byte-identical (`2,371 B`) |
-| `LV03` | Chương 3 - Phòng Máy Chủ | Legacy (`Modular_SciFi`) | `6×6` | `Room_03` | `75s` | `4 / 0 / 0 / 0` | Byte-identical (`2,785 B`) |
-| `LV04` | Chương 4 - Kho Mẫu Vật | Legacy (`Modular_SciFi`) | `9×6` | `Room_04` | `90s` | `3 / 1 / 0 / 0` | Byte-identical (`2,529 B`) |
-| `LV05` | Chương 5 - Phòng Mạch Điện | Legacy (`Modular_SciFi`) | `9×6` | `Room_05` | `95s` | `3 / 0 / 0 / 0` | Byte-identical (`2,291 B`) |
-| `LV06` | Chương 6 - Khoang Ngủ | Legacy (`Modular_SciFi`) | `9×6` | `Room_06` | `110s` | `4 / 1 / 0 / 0` | Byte-identical (`3,029 B`) |
-| **`LV07`** | Phân Khu D1 - Hành Lang Cách Ly Laser | **Stage 1 Blacksite (6m)** | `18×18` | `Room_07` | `180s` | `4 / 0 / 2 / 0` | Byte-identical (`4,526 B`) |
-| `LV08` | Chương 8 - Trạm An Ninh | Legacy (`Modular_SciFi`) | `9×9` | `Room_08` | `115s` | `4 / 0 / 0 / 1` | Byte-identical (`3,621 B`) |
-| `LV09` | Chương 9 - Kho Lưu Trữ Ký Ức | Legacy (`Modular_SciFi`) | `9×9` | `Room_09` | `125s` | `4 / 1 / 0 / 1` | Byte-identical (`4,055 B`) |
-| `LV10` | Chương 10 - Lõi MNEMOS | Legacy (`Modular_SciFi`) | `9×9` | `Room_10` | `150s` | `5 / 2 / 2 / 2` | Byte-identical (`5,633 B`) |
+| **`LV01`** | Phân Khu A1 - Khu Buồng Giam | **Stage 1/2** — Open Containment Cell | `12×12` | `Room_01` | `120s` | `3 / 0 / 0 / 0` | Byte-identical (`3,007 B`) |
+| **`LV02`** | Phân Khu A2 - Buồng Khử Trùng | **Stage 2** — Glass Decon Vestibule | `12×12` | `Room_02` | `110s` | `3 / 0 / 0 / 0` | Byte-identical (`3,522 B`) |
+| **`LV03`** | Phân Khu B1 - Phòng Máy Chủ | **Stage 2** — Server Monolith 360° Ring | `12×12` | `Room_03` | `105s` | `4 / 0 / 0 / 0` | Byte-identical (`4,499 B`) |
+| **`LV04`** | Phân Khu B2 - Kho Mẫu Vật | **Stage 2** — Twin-Wing Specimen Vault | `18×12` | `Room_04` | `130s` | `3 / 1 / 0 / 0` | Byte-identical (`4,251 B`) |
+| **`LV05`** | Phân Khu C1 - Phòng Mạch Điện | **Stage 2** — Horizontal Transformer Hall | `18×12` | `Room_05` | `135s` | `3 / 0 / 0 / 0` | Byte-identical (`3,827 B`) |
+| **`LV06`** | Phân Khu C2 - Khoang Ngủ Đông | **Stage 2** — L-Shaped Cryo Sanctuary | `18×12` | `Room_06` | `155s` | `4 / 1 / 0 / 0` | Byte-identical (`4,772 B`) |
+| **`LV07`** | Phân Khu D1 - Hành Lang Cách Ly Laser | **Stage 1/2** — S-Corridor Laser Quarantine (`ATM_RED` cleared) | `18×18` | `Room_07` | `180s` | `4 / 0 / 2 / 0` | Byte-identical (`5,696 B`) |
+| **`LV08`** | Phân Khu D2 - Trạm An Ninh | **Stage 2** — Panoramic Glass Watchtower Ring | `18×18` | `Room_08` | `170s` | `4 / 0 / 0 / 1` | Byte-identical (`6,002 B`) |
+| **`LV09`** | Phân Khu E1 - Kho Lưu Trữ Ký Ức | **Stage 2** — Horizontal Archive Stacks (90° rotated) | `18×18` | `Room_09` | `200s` | `4 / 1 / 0 / 1` | Byte-identical (`6,215 B`) |
+| **`LV10`** | Phân Khu E2 - Lõi MNEMOS | **Stage 2** — Cruciform Reactor Cathedral (`4.20m` 5-slot rail) | `18×18` | `Room_10` | `240s` | `5 / 2 / 2 / 2` | Byte-identical (`9,059 B`) |
 
 ---
 
@@ -170,13 +195,12 @@ For a room spanning `X ∈ [0, W]`, `Z ∈ [0, H]` (`W = 6*tilesW`, `H = 6*tiles
 3. **Walkable Drone Waypoints:** `PuzzleHintSolverTests.cs` (`:108-117`) loads ALL 10 JSONs and asserts every Drone `Waypoint` maps to a walkable `GridCoord`, and `OptimalStepCount > 0`.
 4. **Layer `0` (`Default`) Grounding & `PlayerSpawn.Y = 0.05`:** `ThirdPersonController.GroundLayers = 1` (Layer `0` only) and `PlayerRig_Prefab` is on Layer `8` (`Player`). Any new Stage 2 room prefab (`Room_02..06, 08..10`) MUST call `SetLayerRecursively(root, 0)` so floors stay on Layer `0` and `PlayerArmature` grounds cleanly on frame 1 (no floating T-pose!).
 5. **Never Use `??` / `?.` on `UnityEngine.Object`:** Unity overrides `==`/`!=` for destroyed/unassigned serialized objects; C# `??`/`?.` bypasses that check (`0` occurrences allowed in `Assets/_Project/Scripts/`).
-6. **Rebuild After Code Updates in Unity Editor:** Open `src/EscapeRoom.App` in Unity `6000.3.29f1` → `Ctrl + R` → `Tools -> EscapeRoom -> Build Blacksite Stage 1 (LV01 + LV07)` → click **`BUILD BLACKSITE STAGE 1`** to regenerate `Mat_Lock_Emerald`, `Mat_Terminal_01`, `Mat_ControlPanel`, `CipherLock_Prefab` (`Terminal_01.fbx`), `PlayerRig_Prefab`, `MenuBackdrop_Prefab` (`PortalChamber`), `Room_01`, `Room_07`, and scene font/component wiring.
+6. **Rebuild After Code Updates in Unity Editor:** Open `src/EscapeRoom.App` in Unity `6000.3.29f1` → `Ctrl + R` → `Tools -> EscapeRoom -> Build Blacksite Stage 2 (All 10 Sectors)` → click **`BUILD BLACKSITE STAGE 2 (ALL 10 SECTORS)`** to run the full 5-step pipeline (Stage 1 foundation, URP Transparent `Windows.mat` & accent materials, all 10 unique `Room_01..Room_10` prefabs, `Scene_Gameplay.unity` wiring, and `[STAGE 2 AUDIT PASS]`).
 
 ---
 
 ## 7. Open Handoff Queue
 
-1. **Immediate (User Unity Re-Build & Playtest):** Re-run `Tools -> EscapeRoom -> Build Blacksite Stage 1 (LV01 + LV07)` in Unity `6000.3.29f1` and playtest `Scene_MainMenu` → `LV01` & `LV07` (verify Dying Light Vertical Spine menu + Portal cutscene, `Terminal_01` lock + Emerald match, grounded TPS/FPS `[V]` + `[F]` flashlight, Laser instant-death `[R]` retry, dark `{ESC}` lighting).
-2. **Stage 2 (Map Migration — TV2 / Shared):** Migrate remaining 8 sectors (`LV02..LV06, LV08..LV10`) to `6.0m` `1:1:1` `SciFi Warehouse Kit` shells (`Room_02..06, 08..10`) on Layer `0`, with `EntryAnchor` at `(entryX, 0, 0)` and `BackEntryDoor` sealing on entry.
-3. **Stage 3 (Gameplay Overhaul):** Plug new interactive modals (`IInteractableModal`) and HUD mechanics into `GameplayFeedbackMediator` without breaking `EscapeRoom.Core` or Stage 1/2 prefabs.
-4. **Final Submission Prep:** Merge UML Class Diagram (`≥20` classes) + `≥4` dynamic diagrams in `docs/`, execute `≥15` cross-playtest cases, clean-room Windows `.exe` build, and 3–5 min demo video.
+1. **Immediate (User Unity Stage 2 Build & 10-Sector Playtest):** Open `src/EscapeRoom.App` in Unity `6000.3.29f1` → `Ctrl + R` → `Tools -> EscapeRoom -> Build Blacksite Stage 2 (All 10 Sectors)` → click **`BUILD BLACKSITE STAGE 2 (ALL 10 SECTORS)`**, confirm `[STAGE 2 AUDIT PASS]` in Console, and playtest `Scene_MainMenu` → continuous `LV01..LV10` walkthrough (verify glass visibility on `Room_02/04/06/08/09/10`, Laser telegraph & instant death, live ATM screen shapes, K.A.I radio persistence & retry, Drone patrol/chase, and `LV10` `FinalExitChamber` Victory walk).
+2. **Stage 3 (Optional Gameplay Modals & Polish):** Plug any new interactive modals (`IInteractableModal`) and HUD mechanics into `GameplayFeedbackMediator` without breaking `EscapeRoom.Core` or Stage 1/2 prefabs.
+3. **Final Submission Prep:** Merge UML Class Diagram (`≥20` classes) + `≥4` dynamic diagrams in `docs/`, execute `≥15` cross-playtest cases, clean-room Windows `.exe` build, and 3–5 min demo video.

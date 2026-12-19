@@ -34,7 +34,6 @@ MonoBehaviour:
   m_autoSizeTextContainer: 0
   m_IsTextObjectScaleStatic: 0
   m_fallbackFontAssets:
-  - {fileID: 11400000, guid: cef104adab19ea04ba861bd2d36918f6, type: 2}
   - {fileID: 11400000, guid: 64d779854d53b2e40b5b3082132aef47, type: 2}
   m_matchMaterialPreset: 1
   m_HideSubTextObjects: 0

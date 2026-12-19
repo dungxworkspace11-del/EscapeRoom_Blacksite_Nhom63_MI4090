@@ -41,6 +41,8 @@ namespace EscapeRoom.App.Editor
         private const string FontsSourceRoot = "Assets/_Project/Fonts";
         private const string FontsGeneratedRoot = "Assets/_Project/Fonts/Generated";
         private const string AudioBlacksiteRoot = "Assets/_Project/Audio/Blacksite";
+        private const string AudioSciFiUiRoot = "Assets/_Project/Audio/SciFiUi";
+        private const string StarterFootstepRoot = "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx";
         private const string AudioRoot = "Assets/_Project/Audio";
         private const string WarehousePrefabsRoot = "Assets/_Project/Art/Blacksite/Warehouse/Prefabs";
         private const string IndustrialPropsRoot = "Assets/_Project/Art/Blacksite/IndustrialProps";
@@ -52,6 +54,10 @@ namespace EscapeRoom.App.Editor
         private const string SceneGameplayPath = "Assets/_Project/Scenes/Scene_Gameplay.unity";
         private const string SceneMainMenuPath = "Assets/_Project/Scenes/Scene_MainMenu.unity";
         private const string PcRpAssetPath = "Assets/Settings/PC_RPAsset.asset";
+        private const string PcRendererAssetPath = "Assets/Settings/PC_Renderer.asset";
+        private const string WalkieTalkieNewFbxPath = "Assets/_Project/Art/Blacksite/WalkieTalkie/source/working renders.fbx";
+        private const string SciFiComputerMainFbxPath = "Assets/_Project/Art/Models/Computers/SciFi_Computer_Main/source/scifi_computer.fbx";
+        private const string ComputersAndWalkieMaterialsRoot = MaterialsRoot + "/ComputersAndWalkie";
         private const string TagManagerPath = "ProjectSettings/TagManager.asset";
         private const string TmpSettingsPath = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
         private const string LiberationFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
@@ -69,6 +75,7 @@ namespace EscapeRoom.App.Editor
         private const string PrefabShapeHolderPath = PrefabsRoot + "/ShapeHolder_Prefab.prefab";
         private const string PrefabEmergencyBeaconPath = PrefabsRoot + "/EmergencyBeacon_Prefab.prefab";
         private const string PrefabWalkieTalkiePath = PrefabsRoot + "/WalkieTalkie_Prefab.prefab";
+        private const string PrefabHackableComputerPath = PrefabsRoot + "/HackableComputer_Prefab.prefab";
         private const string PrefabPlayerRigPath = PrefabsRoot + "/PlayerRig_Prefab.prefab";
         private const string PrefabMenuBackdropPath = PrefabsRoot + "/MenuBackdrop_Prefab.prefab";
         private const string PrefabRoom01Path = RoomsPrefabsRoot + "/Room_01.prefab";
@@ -78,14 +85,48 @@ namespace EscapeRoom.App.Editor
         private const string FontSemiBoldSdfPath = FontsGeneratedRoot + "/IBMPlexSans-SemiBold SDF.asset";
         private const string FontBoldSdfPath = FontsGeneratedRoot + "/IBMPlexSans-Bold SDF.asset";
         private const string FontMonoSdfPath = FontsGeneratedRoot + "/JetBrainsMono SDF.asset";
+        private const string WindowsMatPath = "Assets/_Project/Art/Blacksite/Warehouse/Art/Materials/Windows.mat";
+        private const string LegacyBeVietnamFontPath = FontsGeneratedRoot + "/BeVietnamPro-Regular SDF.asset";
 
         private const int PlayerLayerIndex = 8;
         private const string PlayerLayerName = "Player";
 
         private static readonly string VietnameseAndAsciiGlyphs = BuildGlyphSet();
 
+        private static bool _preserveExistingRoomPrefabs = true;
+        public static bool PreserveExistingRoomPrefabs
+        {
+            get => _preserveExistingRoomPrefabs;
+            set => _preserveExistingRoomPrefabs = value;
+        }
+
         private Vector2 _scrollPos;
         private readonly StringBuilder _logBuilder = new StringBuilder();
+
+        [MenuItem("Tools/EscapeRoom/Stage 1/Rebuild WalkieTalkie Prefab Only")]
+        public static void RebuildWalkieTalkiePrefabOnly()
+        {
+            BlacksiteStage1BuilderWindow window = CreateInstance<BlacksiteStage1BuilderWindow>();
+            try
+            {
+                EnsureFolder(PrefabsRoot);
+                EnsureFolder(MaterialsRoot);
+                Material darkSteelMat = CreateOrUpdateLitMaterial(MaterialsRoot + "/Mat_Blacksite_Steel.mat", ParseHex("#1E293B"), 0.75f, 0.52f);
+                Material darkSlateMat = CreateOrUpdateLitMaterial(MaterialsRoot + "/Mat_Blacksite_Slate.mat", ParseHex("#0F172A"), 0.20f, 0.35f);
+                Material keycardGlowMat = CreateOrUpdateEmissiveMaterial(MaterialsRoot + "/Mat_Keycard_Glow.mat", ParseHex("#F59E0B"), 1.8f, 0.4f, 0.85f);
+                Material matCyan = AssetDatabase.LoadAssetAtPath<Material>(MaterialsRoot + "/Mat_Lock_Cyan.mat");
+                if (matCyan == null) matCyan = CreateOrUpdateEmissiveMaterial(MaterialsRoot + "/Mat_Lock_Cyan.mat", ParseHex("#06B6D4"), 2.4f);
+
+                window.BuildWalkieTalkiePrefab(darkSteelMat, darkSlateMat, keycardGlowMat, matCyan);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                Debug.Log("[BlacksiteStage1Builder] Rebuilt WalkieTalkie_Prefab.prefab only (0 room prefabs touched).");
+            }
+            finally
+            {
+                DestroyImmediate(window);
+            }
+        }
 
         [MenuItem("Tools/EscapeRoom/Build Blacksite Stage 1 (LV01 + LV07)")]
         public static void ShowWindow()
@@ -105,6 +146,10 @@ namespace EscapeRoom.App.Editor
                 MessageType.Info);
 
             EditorGUILayout.Space(6f);
+            _preserveExistingRoomPrefabs = EditorGUILayout.ToggleLeft(
+                "Giữ nguyên Room_01..10.prefab đã chỉnh tay (Khuyên bật)",
+                _preserveExistingRoomPrefabs);
+            EditorGUILayout.Space(4f);
             GUI.backgroundColor = new Color(0.18f, 0.72f, 0.52f);
             if (GUILayout.Button("BUILD BLACKSITE STAGE 1", GUILayout.Height(40f)))
             {
@@ -247,21 +292,27 @@ namespace EscapeRoom.App.Editor
                 }
             }
 
-            // 1B. PC_RPAsset HDR + ColorGradingMode = HDR (1)
+            // 1B. PC_RPAsset HDR + Forward+ Shadow & Light Limits + PC_Renderer SSAO
             UniversalRenderPipelineAsset rpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PcRpAssetPath);
             if (rpAsset != null)
             {
                 SerializedObject rpSo = new SerializedObject(rpAsset);
                 SetIntIfFound(rpSo, "m_ColorGradingMode", 1);
                 SetBoolIfFound(rpSo, "m_SupportsHDR", true);
+                SetIntIfFound(rpSo, "m_AdditionalLightsPerObjectLimit", 8);
+                SetFloatIfFound(rpSo, "m_ShadowDepthBias", 0.05f);
+                SetFloatIfFound(rpSo, "m_ShadowNormalBias", 0.35f);
+                SetIntIfFound(rpSo, "m_SoftShadowQuality", 3);
                 rpSo.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(rpAsset);
-                AppendLog("[Step 1] PC_RPAsset HDR & ColorGradingMode = HDR configured.");
+                AppendLog("[Step 1] PC_RPAsset configured (HDR, AdditionalLightsPerObject=8, DepthBias=0.05, NormalBias=0.35, SoftShadow=3).");
             }
             else
             {
                 AppendLog("[WARN] PC_RPAsset.asset not found at " + PcRpAssetPath);
             }
+
+            ConfigurePcRendererSsao();
 
             // 1C. Volume Profiles
             CreateOrRebuildVolumeProfile(VolGameplayPath, isMainMenu: false);
@@ -292,6 +343,54 @@ namespace EscapeRoom.App.Editor
             AppendLog("[Step 1] Exported 9-slice UI sprites to " + UiSpriteGenerator.OutputFolder);
         }
 
+        private void ConfigurePcRendererSsao()
+        {
+            ScriptableRendererData rendererData = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(PcRendererAssetPath);
+            if (rendererData == null)
+            {
+                AppendLog("[WARN] PC_Renderer.asset not found at " + PcRendererAssetPath);
+                return;
+            }
+
+            bool updated = false;
+            if (rendererData.rendererFeatures != null)
+            {
+                foreach (ScriptableRendererFeature feature in rendererData.rendererFeatures)
+                {
+                    if (feature == null || !feature.GetType().Name.Contains("ScreenSpaceAmbientOcclusion"))
+                    {
+                        continue;
+                    }
+
+                    SerializedObject featSo = new SerializedObject(feature);
+                    SetBoolIfFound(featSo, "m_Active", true);
+                    SerializedProperty settings = featSo.FindProperty("m_Settings");
+                    if (settings != null)
+                    {
+                        SerializedProperty intProp = settings.FindPropertyRelative("Intensity");
+                        if (intProp != null) intProp.floatValue = 0.55f;
+                        SerializedProperty dirProp = settings.FindPropertyRelative("DirectLightingStrength");
+                        if (dirProp != null) dirProp.floatValue = 0.35f;
+                        SerializedProperty radProp = settings.FindPropertyRelative("Radius");
+                        if (radProp != null) radProp.floatValue = 0.35f;
+                    }
+                    featSo.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(feature);
+                    updated = true;
+                }
+            }
+
+            if (updated)
+            {
+                EditorUtility.SetDirty(rendererData);
+                AppendLog("[Step 1] PC_Renderer SSAO tuned (Intensity=0.55, DirectLightingStrength=0.35, Radius=0.35).");
+            }
+            else
+            {
+                AppendLog("[WARN] ScreenSpaceAmbientOcclusion feature not found on PC_Renderer.asset.");
+            }
+        }
+
         private static void CreateOrRebuildVolumeProfile(string assetPath, bool isMainMenu)
         {
             VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(assetPath);
@@ -318,28 +417,39 @@ namespace EscapeRoom.App.Editor
             tonemap.mode.Override(TonemappingMode.ACES);
 
             Bloom bloom = AddVolumeOverride<Bloom>(profile);
-            bloom.threshold.Override(0.9f);
-            bloom.intensity.Override(isMainMenu ? 0.55f : 0.45f);
-            bloom.scatter.Override(0.68f);
+            bloom.threshold.Override(isMainMenu ? 0.9f : 1.15f);
+            bloom.intensity.Override(isMainMenu ? 0.55f : 0.32f);
+            bloom.scatter.Override(isMainMenu ? 0.68f : 0.62f);
             bloom.highQualityFiltering.Override(true);
 
             Vignette vignette = AddVolumeOverride<Vignette>(profile);
+            if (!isMainMenu)
+            {
+                vignette.color.Override(ParseHex("#020408"));
+            }
             vignette.intensity.Override(isMainMenu ? 0.34f : 0.28f);
-            vignette.smoothness.Override(0.45f);
+            vignette.smoothness.Override(isMainMenu ? 0.45f : 0.48f);
 
             ColorAdjustments colorAdj = AddVolumeOverride<ColorAdjustments>(profile);
             colorAdj.postExposure.Override(isMainMenu ? 0.10f : 0.05f);
-            colorAdj.contrast.Override(12f);
-            colorAdj.saturation.Override(-8f);
-            colorAdj.colorFilter.Override(new Color(0.94f, 0.97f, 1.0f, 1f));
+            colorAdj.contrast.Override(isMainMenu ? 12f : 8f);
+            colorAdj.saturation.Override(isMainMenu ? -8f : -4f);
+            colorAdj.colorFilter.Override(isMainMenu ? new Color(0.94f, 0.97f, 1.0f, 1f) : new Color(0.93f, 0.98f, 1.00f, 1f));
 
             ChromaticAberration chroma = AddVolumeOverride<ChromaticAberration>(profile);
-            chroma.intensity.Override(0.06f);
+            chroma.intensity.Override(isMainMenu ? 0.06f : 0.04f);
 
             FilmGrain grain = AddVolumeOverride<FilmGrain>(profile);
             grain.type.Override(FilmGrainLookup.Medium3);
-            grain.intensity.Override(isMainMenu ? 0.18f : 0.14f);
-            grain.response.Override(0.6f);
+            grain.intensity.Override(isMainMenu ? 0.18f : 0.10f);
+            grain.response.Override(isMainMenu ? 0.6f : 0.65f);
+
+            if (!isMainMenu)
+            {
+                ShadowsMidtonesHighlights smh = AddVolumeOverride<ShadowsMidtonesHighlights>(profile);
+                smh.shadows.Override(new Vector4(0.92f, 0.96f, 1.02f, 1f));
+                smh.highlights.Override(new Vector4(1.03f, 1.00f, 0.96f, 1f));
+            }
 
             if (isMainMenu)
             {
@@ -425,13 +535,14 @@ namespace EscapeRoom.App.Editor
 
         private void RegisterTmpFallbackFont(TMP_FontAsset fallbackFont)
         {
+            TMP_FontAsset legacyBeVietnam = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(LegacyBeVietnamFontPath);
             TMP_Settings tmpSettings = AssetDatabase.LoadAssetAtPath<TMP_Settings>(TmpSettingsPath);
             if (tmpSettings != null)
             {
                 SerializedObject settingsSo = new SerializedObject(tmpSettings);
                 SetRef(settingsSo, "m_defaultFontAsset", fallbackFont);
                 SerializedProperty fallbackList = settingsSo.FindProperty("m_fallbackFontAssets");
-                AddFontToSerializedListIfMissing(fallbackList, fallbackFont);
+                EnsureFontFirstAndRemoveLegacy(fallbackList, fallbackFont, legacyBeVietnam);
                 settingsSo.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(tmpSettings);
             }
@@ -443,34 +554,36 @@ namespace EscapeRoom.App.Editor
                 {
                     liberation.fallbackFontAssetTable = new List<TMP_FontAsset>();
                 }
-                if (!liberation.fallbackFontAssetTable.Contains(fallbackFont))
+                if (legacyBeVietnam != null)
                 {
-                    liberation.fallbackFontAssetTable.Add(fallbackFont);
+                    liberation.fallbackFontAssetTable.Remove(legacyBeVietnam);
                 }
+                liberation.fallbackFontAssetTable.Remove(fallbackFont);
+                liberation.fallbackFontAssetTable.Insert(0, fallbackFont);
                 EditorUtility.SetDirty(liberation);
             }
 
-            AppendLog("[Step 1] Registered IBMPlexSans-Regular SDF as default & fallback font.");
+            AppendLog("[Step 1] Registered IBMPlexSans-Regular SDF as default & index-0 fallback font (removed legacy BeVietnamPro fallback).");
         }
 
-        private static void AddFontToSerializedListIfMissing(SerializedProperty listProp, TMP_FontAsset font)
+        private static void EnsureFontFirstAndRemoveLegacy(SerializedProperty listProp, TMP_FontAsset font, TMP_FontAsset legacyFont)
         {
             if (listProp == null || font == null)
             {
                 return;
             }
 
-            for (int i = 0; i < listProp.arraySize; i++)
+            for (int i = listProp.arraySize - 1; i >= 0; i--)
             {
-                if (listProp.GetArrayElementAtIndex(i).objectReferenceValue == font)
+                Object elem = listProp.GetArrayElementAtIndex(i).objectReferenceValue;
+                if (elem == null || elem == font || (legacyFont != null && elem == legacyFont))
                 {
-                    return;
+                    listProp.DeleteArrayElementAtIndex(i);
                 }
             }
 
-            int idx = listProp.arraySize;
-            listProp.InsertArrayElementAtIndex(idx);
-            listProp.GetArrayElementAtIndex(idx).objectReferenceValue = font;
+            listProp.InsertArrayElementAtIndex(0);
+            listProp.GetArrayElementAtIndex(0).objectReferenceValue = font;
         }
 
         // =====================================================================
@@ -526,8 +639,41 @@ namespace EscapeRoom.App.Editor
             CreateOrUpdateEmissiveMaterial(MaterialsRoot + "/Mat_Lock_Cyan.mat", ParseHex("#06B6D4"), 2.4f);
             CreateOrUpdateEmissiveMaterial(MaterialsRoot + "/Mat_Portal_Glow.mat", ParseHex("#E0F7FF"), 4.5f, 0f, 0.9f);
             EnsureTerminalAndControlPanelMaterials();
+            PatchWarehouseWindowsMaterialToTransparent(urpLit);
 
-            AppendLog($"[Step 2] Converted {convertedCount} materials to URP/Lit and verified Lock/Terminal/ControlPanel/Portal materials.");
+            AppendLog($"[Step 2] Converted {convertedCount} materials to URP/Lit, patched Windows.mat Transparent, and verified Lock/Terminal/ControlPanel/Portal materials.");
+        }
+
+        private void PatchWarehouseWindowsMaterialToTransparent(Shader urpLit)
+        {
+            Material winMat = AssetDatabase.LoadAssetAtPath<Material>(WindowsMatPath);
+            if (winMat == null)
+            {
+                AppendLog("[WARN] Windows.mat not found at " + WindowsMatPath);
+                return;
+            }
+
+            if (winMat.shader != urpLit)
+            {
+                winMat.shader = urpLit;
+            }
+
+            winMat.SetFloat("_Surface", 1f);
+            winMat.SetFloat("_Blend", 0f);
+            winMat.SetFloat("_AlphaClip", 0f);
+            winMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            winMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            winMat.SetFloat("_ZWrite", 0f);
+            winMat.SetFloat("_Cull", 0f);
+            winMat.SetOverrideTag("RenderType", "Transparent");
+            winMat.renderQueue = 3000;
+            winMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            winMat.DisableKeyword("_ALPHATEST_ON");
+            winMat.DisableKeyword("_ALPHABLEND_ON");
+            winMat.SetColor("_BaseColor", new Color(0.62f, 0.84f, 0.94f, 0.24f));
+            winMat.SetFloat("_Smoothness", 0.88f);
+            EditorUtility.SetDirty(winMat);
+            AppendLog("[Step 2] Patched Windows.mat to URP/Lit Transparent (double-sided glass sightlines).");
         }
 
         private static (Material terminalMat, Material controlPanelMat) EnsureTerminalAndControlPanelMaterials()
@@ -692,6 +838,7 @@ namespace EscapeRoom.App.Editor
             Material darkSteelMat = CreateOrUpdateLitMaterial(MaterialsRoot + "/Mat_Blacksite_Steel.mat", ParseHex("#1E293B"), 0.75f, 0.52f);
             Material darkSlateMat = CreateOrUpdateLitMaterial(MaterialsRoot + "/Mat_Blacksite_Slate.mat", ParseHex("#0F172A"), 0.20f, 0.35f);
             Material laserBeamMat = CreateOrUpdateEmissiveMaterial(MaterialsRoot + "/Mat_Blacksite_Laser.mat", ParseHex("#FF2233"), 4.2f, 0f, 0.9f);
+            Material hazardStripMat = CreateOrUpdateEmissiveMaterial(MaterialsRoot + "/Mat_Laser_HazardStrip.mat", ParseHex("#F59E0B"), 0.85f, 0.1f, 0.35f);
             Material shapeNeutralMat = CreateOrUpdateEmissiveMaterial(MaterialsRoot + "/Mat_Shape_Neutral.mat", ParseHex("#38BDF8"), 1.6f, 0.3f, 0.8f);
             Material keycardGlowMat = CreateOrUpdateEmissiveMaterial(MaterialsRoot + "/Mat_Keycard_Glow.mat", ParseHex("#F59E0B"), 1.8f, 0.4f, 0.85f);
 
@@ -707,14 +854,15 @@ namespace EscapeRoom.App.Editor
             BuildCipherLockPrefab(darkSteelMat, darkSlateMat, matCyan, fontMono);
             BuildDoorPrefab(darkSteelMat, matRed);
             BuildKeycardPrefab(darkSteelMat, keycardGlowMat);
-            BuildLaserBeamPrefab(darkSteelMat, laserBeamMat, matRed);
+            BuildLaserBeamPrefab(darkSteelMat, laserBeamMat, matRed, hazardStripMat);
             BuildDronePrefab(darkSteelMat, matRed);
             BuildClueBoardPrefab(darkSteelMat, darkSlateMat, matCyan, fontRegular);
             BuildShapeHolderPrefab(shapeNeutralMat);
             BuildEmergencyBeaconPrefab(darkSteelMat, matRed);
             BuildWalkieTalkiePrefab(darkSteelMat, darkSlateMat, keycardGlowMat, matCyan);
+            BuildHackableComputerPrefab(darkSteelMat);
 
-            AppendLog("[Step 3] Built all 9 gameplay prefabs in " + PrefabsRoot);
+            AppendLog("[Step 3] Built all 10 gameplay prefabs in " + PrefabsRoot);
         }
 
         private static Material CreateOrUpdateLitMaterial(string assetPath, Color baseColor, float metallic, float smoothness)
@@ -762,6 +910,18 @@ namespace EscapeRoom.App.Editor
                 GameObject beacon = CreatePrimitiveChild("ColorBeacon", PrimitiveType.Cube, root.transform,
                     new Vector3(0f, 1.72f, 0.18f), Vector3.zero, new Vector3(0.76f, 0.07f, 0.07f), cyanMat);
                 MeshRenderer beaconRenderer = beacon.GetComponent<MeshRenderer>();
+
+                // Mechanical rotary DialCore near keypad/screen for AtmView rotation feedback
+                GameObject dialCore = new GameObject("DialCore");
+                dialCore.transform.SetParent(root.transform, false);
+                dialCore.transform.localPosition = new Vector3(0.24f, 0.98f, 0.28f);
+                dialCore.transform.localRotation = Quaternion.identity;
+                GameObject dialRing = CreatePrimitiveChild("DialRing", PrimitiveType.Cylinder, dialCore.transform,
+                    Vector3.zero, new Vector3(90f, 0f, 0f), new Vector3(0.11f, 0.025f, 0.11f), steelMat);
+                StripAllColliders(dialRing);
+                GameObject dialNotch = CreatePrimitiveChild("DialNotch", PrimitiveType.Cube, dialCore.transform,
+                    new Vector3(0f, 0.036f, 0.015f), Vector3.zero, new Vector3(0.018f, 0.042f, 0.012f), cyanMat);
+                StripAllColliders(dialNotch);
 
                 // ScreenPanel (WorldSpace Canvas rotated 180 on Y so TMP -Z faces +Z inward toward player)
                 GameObject screenPanel = new GameObject("ScreenPanel", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
@@ -834,6 +994,7 @@ namespace EscapeRoom.App.Editor
                 SetRef(so, "_accentRenderer", beaconRenderer);
                 SetRef(so, "_matchBeaconLight", matchBeaconLight);
                 SetRef(so, "_chassisTransform", chassis.transform);
+                SetRef(so, "_dialTransform", dialCore.transform);
                 so.ApplyModifiedPropertiesWithoutUndo();
 
                 SavePrefab(root, PrefabCipherLockPath);
@@ -856,32 +1017,82 @@ namespace EscapeRoom.App.Editor
                 GameObject rightLeaf = CreatePrimitiveChild("DoorLeaf_R", PrimitiveType.Cube, root.transform,
                     new Vector3(0.465f, 1.20f, 0f), Vector3.zero, new Vector3(0.93f, 2.40f, 0.18f), steelMat);
 
+                Transform[] bolts =
+                {
+                    CreateDoorBolt(root.transform, "Bolt_TL", new Vector3(-0.95f, 1.95f, -0.12f), 0f, steelMat),
+                    CreateDoorBolt(root.transform, "Bolt_TR", new Vector3(0.95f, 1.95f, -0.12f), 180f, steelMat)
+                };
+
                 GameObject statusBar = CreatePrimitiveChild("StatusBar", PrimitiveType.Cube, root.transform,
                     new Vector3(0f, 2.46f, -0.11f), Vector3.zero, new Vector3(1.55f, 0.12f, 0.08f), redMat);
-
+                StripAllColliders(statusBar);
                 Light statusLight = CreatePointLight(root.transform, "StatusLight", new Vector3(0f, 2.50f, -0.25f), ParseHex("#EF4444"), 3.2f, 2.0f);
+                Light openSpillLight = CreateSpotLight(root.transform, "OpenSpillLight",
+                    new Vector3(0f, 2.40f, 0.45f), Quaternion.Euler(52f, 180f, 0f),
+                    ParseHex("#BAE6FD"), range: 7.0f, spotAngle: 68f, intensity: 0f, shadows: LightShadows.None);
+                openSpillLight.enabled = false;
 
-                AudioClip slideClip = LoadAudioClip(AudioBlacksiteRoot + "/enginestart.wav");
-                AudioClip lockedClip = LoadAudioClip(AudioBlacksiteRoot + "/incorrect-sfx.mp3");
-
-                DoorView doorView = root.AddComponent<DoorView>();
-                SerializedObject so = new SerializedObject(doorView);
-                SetRef(so, "_leftWing", leftLeaf.transform);
-                SetRef(so, "_rightWing", rightLeaf.transform);
-                SetFloatIfFound(so, "_wingSlideDistance", 0.95f);
-                SetRef(so, "_statusBarRenderer", statusBar.GetComponent<MeshRenderer>());
-                SetRef(so, "_statusLight", statusLight);
-                SetRef(so, "_audioEmitter", emitter);
-                SetRef(so, "_doorSlideClip", slideClip);
-                SetRef(so, "_doorLockedClip", lockedClip);
-                so.ApplyModifiedPropertiesWithoutUndo();
-
-                SavePrefab(root, PrefabDoorPath);
+                WireDoorViewAndSave(root, emitter, leftLeaf.transform, rightLeaf.transform, singleLeaf: null, bolts,
+                    statusBar.GetComponent<MeshRenderer>(), statusLight, openSpillLight, spillTargetIntensity: 2.4f);
             }
             finally
             {
                 DestroyImmediate(root);
             }
+        }
+
+        private static Transform CreateDoorBolt(Transform parent, string name, Vector3 localPos, float rotY, Material steelMat)
+        {
+            GameObject bolt = CreatePrimitiveChild(name, PrimitiveType.Cube, parent,
+                localPos, new Vector3(0f, rotY, 0f), new Vector3(0.24f, 0.07f, 0.06f), steelMat);
+            StripAllColliders(bolt);
+            return bolt.transform;
+        }
+
+        private void WireDoorViewAndSave(
+            GameObject root,
+            SpatialAudioEmitter emitter,
+            Transform leftWing,
+            Transform rightWing,
+            Transform singleLeaf,
+            Transform[] bolts,
+            MeshRenderer statusBarRenderer,
+            Light statusLight,
+            Light openSpillLight,
+            float spillTargetIntensity)
+        {
+            AudioClip unlockBeepClip = LoadAudioClip(AudioSciFiUiRoot + "/sfx_door_unlocked.wav");
+            AudioClip motorLoopClip = LoadAudioClip(AudioBlacksiteRoot + "/pressure_release_01.wav");
+            AudioClip slideClip = LoadAudioClip(AudioBlacksiteRoot + "/background_rumble.wav");
+            AudioClip thudClip = LoadAudioClip(AudioBlacksiteRoot + "/landing-sfx.mp3");
+            AudioClip closeClip = LoadAudioClip(AudioBlacksiteRoot + "/pressure_release_02.wav");
+            AudioClip lockedClip = LoadAudioClip(AudioBlacksiteRoot + "/incorrect-sfx.mp3");
+
+            DoorView doorView = root.AddComponent<DoorView>();
+            SerializedObject so = new SerializedObject(doorView);
+            SetRef(so, "_leftWing", leftWing);
+            SetRef(so, "_rightWing", rightWing);
+            SetFloatIfFound(so, "_wingSlideDistance", 0.95f);
+            SetRef(so, "_singleSlidingLeaf", singleLeaf);
+            SetVector3IfFound(so, "_singleSlideOffset", new Vector3(-1.55f, 0f, 0f));
+            SetBoolIfFound(so, "_autoComputeSlideFromBounds", true);
+            SetObjectArray(so, "_boltTransforms", bolts);
+            SetVector3IfFound(so, "_boltRetractLocalAxis", new Vector3(-1f, 0f, 0f));
+            SetFloatIfFound(so, "_boltRetractDistance", 0.16f);
+            SetRef(so, "_statusBarRenderer", statusBarRenderer);
+            SetRef(so, "_statusLight", statusLight);
+            SetRef(so, "_openSpillLight", openSpillLight);
+            SetFloatIfFound(so, "_spillLightTargetIntensity", spillTargetIntensity);
+            SetRef(so, "_audioEmitter", emitter);
+            SetRef(so, "_doorUnlockBeepClip", unlockBeepClip);
+            SetRef(so, "_doorMotorLoopClip", motorLoopClip);
+            SetRef(so, "_doorSlideClip", slideClip);
+            SetRef(so, "_doorThudClip", thudClip);
+            SetRef(so, "_doorCloseClip", closeClip);
+            SetRef(so, "_doorLockedClip", lockedClip);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            SavePrefab(root, PrefabDoorPath);
         }
 
         private void BuildKeycardPrefab(Material steelMat, Material glowMat)
@@ -925,16 +1136,20 @@ namespace EscapeRoom.App.Editor
             }
         }
 
-        private void BuildLaserBeamPrefab(Material steelMat, Material laserMat, Material redMat)
+        private void BuildLaserBeamPrefab(Material steelMat, Material laserMat, Material redMat, Material hazardStripMat)
         {
             GameObject root = new GameObject("LaserBeam_Prefab");
             try
             {
                 SpatialAudioEmitter emitter = ConfigureSpatialAudioEmitter(root, 1.8f, 14f, 0.55f);
 
-                // Pylons sit OUTSIDE BeamVisual so pylons remain visible when laser cycles OFF
+                // Pylons & FloorHazardStrip sit OUTSIDE BeamVisual so kill zone stays clearly marked even when OFF
                 BuildLaserPylon("Pylon_L", -2.68f, root.transform, steelMat, redMat);
                 BuildLaserPylon("Pylon_R", 2.68f, root.transform, steelMat, redMat);
+
+                GameObject hazardStrip = CreatePrimitiveChild("FloorHazardStrip", PrimitiveType.Cube, root.transform,
+                    new Vector3(0f, 0.012f, 0f), Vector3.zero, new Vector3(5.36f, 0.01f, 1.0f), hazardStripMat);
+                StripAllColliders(hazardStrip);
 
                 GameObject beamVisual = new GameObject("BeamVisual");
                 beamVisual.transform.SetParent(root.transform, false);
@@ -942,8 +1157,9 @@ namespace EscapeRoom.App.Editor
                 float[] beamHeights = { 0.45f, 0.95f, 1.45f, 1.95f };
                 for (int i = 0; i < beamHeights.Length; i++)
                 {
-                    CreatePrimitiveChild("Beam_" + i, PrimitiveType.Cube, beamVisual.transform,
+                    GameObject beam = CreatePrimitiveChild("Beam_" + i, PrimitiveType.Cube, beamVisual.transform,
                         new Vector3(0f, beamHeights[i], 0f), Vector3.zero, new Vector3(5.36f, 0.045f, 0.045f), laserMat);
+                    StripAllColliders(beam);
                 }
 
                 AudioClip humClip = LoadAudioClip(AudioBlacksiteRoot + "/background_rumble.wav");
@@ -1111,56 +1327,216 @@ namespace EscapeRoom.App.Editor
         private void BuildWalkieTalkiePrefab(Material steelMat, Material slateMat, Material amberMat, Material cyanMat)
         {
             GameObject root = new GameObject("WalkieTalkie_Root");
-            GameObject customModel = null;
-            if (AssetDatabase.IsValidFolder(RadioArtRoot))
+            try
             {
-                string[] guids = AssetDatabase.FindAssets("t:Model", new[] { RadioArtRoot });
-                if (guids != null && guids.Length > 0)
+                Material walkieMat = AssetDatabase.LoadAssetAtPath<Material>(ComputersAndWalkieMaterialsRoot + "/Mat_WalkieTalkie.mat");
+                if (walkieMat == null)
                 {
-                    string modelPath = AssetDatabase.GUIDToAssetPath(guids[0]);
-                    customModel = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+                    walkieMat = steelMat;
                 }
-            }
 
-            if (customModel != null)
+                GameObject walkiePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(WalkieTalkieNewFbxPath);
+                GameObject meshInst = null;
+                if (walkiePrefab != null)
+                {
+                    meshInst = SpawnPivotNormalizedProp(
+                        walkiePrefab,
+                        root.transform,
+                        "WalkieTalkie_Mesh",
+                        new Vector3(0.30f, 0.38f, 0.30f),
+                        groundOnY: true);
+                    if (meshInst != null && walkieMat != null)
+                    {
+                        ForceApplyMaterial(meshInst, walkieMat);
+                    }
+                }
+
+                if (meshInst == null)
+                {
+                    // Fallback tactical walkie-talkie only if FBX asset is missing
+                    CreatePrimitiveChild("Body", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.115f, 0f), Vector3.zero, new Vector3(0.10f, 0.23f, 0.06f), slateMat);
+                    CreatePrimitiveChild("GripSide", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.080f, 0f), Vector3.zero, new Vector3(0.108f, 0.12f, 0.048f), steelMat);
+                    CreatePrimitiveChild("Antenna", PrimitiveType.Cylinder, root.transform, new Vector3(-0.030f, 0.295f, -0.008f), Vector3.zero, new Vector3(0.013f, 0.075f, 0.013f), slateMat);
+                }
+
+                GameObject ledObj = CreatePrimitiveChild("SignalLed", PrimitiveType.Sphere, root.transform, new Vector3(0.032f, 0.28f, 0.032f), Vector3.zero, new Vector3(0.018f, 0.018f, 0.018f), amberMat);
+                Light ledLight = CreatePointLight(root.transform, "LedGlow", new Vector3(0f, 0.30f, 0.08f), ParseHex("#F59E0B"), 2.0f, 2.0f);
+
+                GameObject highlight = CreatePrimitiveChild("HighlightHalo", PrimitiveType.Cylinder, root.transform, new Vector3(0f, 0.005f, 0f), Vector3.zero, new Vector3(0.32f, 0.004f, 0.32f), cyanMat);
+                highlight.SetActive(false);
+
+                // Crisp 3D Amber Exclamation Mark (!) floating cleanly above the enlarged Walkie-Phone so players spot it on the barrel across Room 1
+                Material markerMat = CreateOrUpdateEmissiveMaterial(
+                    MaterialsRoot + "/Mat_Computer_Exclamation.mat",
+                    ParseHex("#F59E0B"),
+                    2.2f,
+                    0.10f,
+                    0.80f);
+                GameObject exclamationMarker = new GameObject("ExclamationMarker");
+                exclamationMarker.transform.SetParent(root.transform, false);
+                exclamationMarker.transform.localPosition = new Vector3(0f, 0.50f, 0f);
+                exclamationMarker.transform.localRotation = Quaternion.identity;
+
+                CreatePrimitiveChild(
+                    "Bar",
+                    PrimitiveType.Cube,
+                    exclamationMarker.transform,
+                    new Vector3(0f, 0.08f, 0f),
+                    Vector3.zero,
+                    new Vector3(0.042f, 0.17f, 0.042f),
+                    markerMat);
+                CreatePrimitiveChild(
+                    "Dot",
+                    PrimitiveType.Cube,
+                    exclamationMarker.transform,
+                    new Vector3(0f, -0.065f, 0f),
+                    Vector3.zero,
+                    new Vector3(0.045f, 0.045f, 0.045f),
+                    markerMat);
+
+                // Strip all solid colliders so CharacterController never snags on the desk radio or overhead marker
+                StripAllColliders(root);
+
+                SpatialAudioEmitter emitter = ConfigureSpatialAudioEmitter(root, minDist: 1.5f, maxDist: 12f, volume: 0.55f);
+                WalkieTalkiePickupView pickupView = root.AddComponent<WalkieTalkiePickupView>();
+                SerializedObject pvSo = new SerializedObject(pickupView);
+                SetRef(pvSo, "_ledLight", ledLight);
+                SetRef(pvSo, "_ledRenderer", ledObj.GetComponent<Renderer>());
+                SetRef(pvSo, "_highlightIndicator", highlight);
+                SetRef(pvSo, "_spatialEmitter", emitter);
+                SetRef(pvSo, "_markerRoot", exclamationMarker.transform);
+                pvSo.ApplyModifiedPropertiesWithoutUndo();
+
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabWalkieTalkiePath);
+            }
+            finally
             {
-                GameObject meshInst = PrefabUtility.InstantiatePrefab(customModel, root.transform) as GameObject;
-                if (meshInst == null) meshInst = Object.Instantiate(customModel, root.transform);
-                meshInst.name = "WalkieTalkie_Mesh";
-                NormalizeAndGroundOnY(meshInst, 0.26f, centerXZ: true);
-                ApplyMaterialIfMissingOrNonUrp(meshInst, steelMat);
+                DestroyImmediate(root);
             }
-            else
+        }
+
+        private void BuildHackableComputerPrefab(Material steelMat)
+        {
+            GameObject root = new GameObject("HackableComputer_Prefab");
+            try
             {
-                // Multi-part tactical walkie-talkie with base strictly at y = 0.000m (zero floating)
-                CreatePrimitiveChild("Body", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.085f, 0f), Vector3.zero, new Vector3(0.075f, 0.17f, 0.045f), slateMat);
-                CreatePrimitiveChild("GripSide", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.060f, 0f), Vector3.zero, new Vector3(0.080f, 0.09f, 0.036f), steelMat);
-                CreatePrimitiveChild("LcdScreen", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.125f, 0.021f), Vector3.zero, new Vector3(0.052f, 0.038f, 0.006f), cyanMat);
-                CreatePrimitiveChild("SpeakerGrille", PrimitiveType.Cube, root.transform, new Vector3(0f, 0.060f, 0.021f), Vector3.zero, new Vector3(0.054f, 0.058f, 0.005f), steelMat);
-                CreatePrimitiveChild("PttButton", PrimitiveType.Cube, root.transform, new Vector3(-0.040f, 0.105f, 0f), Vector3.zero, new Vector3(0.010f, 0.038f, 0.022f), amberMat);
-                CreatePrimitiveChild("Knob_Freq", PrimitiveType.Cylinder, root.transform, new Vector3(0.016f, 0.180f, 0f), Vector3.zero, new Vector3(0.018f, 0.012f, 0.018f), steelMat);
-                CreatePrimitiveChild("Antenna", PrimitiveType.Cylinder, root.transform, new Vector3(-0.022f, 0.240f, -0.006f), Vector3.zero, new Vector3(0.010f, 0.075f, 0.010f), slateMat);
+                GameObject computerFbx = AssetDatabase.LoadAssetAtPath<GameObject>(SciFiComputerMainFbxPath);
+                GameObject model = null;
+                if (computerFbx != null)
+                {
+                    // Scaled up 1.53x to match user's manual Room_02 tuning (0.56x0.44x0.56 * 1.53 = 0.86x0.67x0.86)
+                    model = SpawnPivotNormalizedProp(
+                        computerFbx,
+                        root.transform,
+                        "ComputerModel",
+                        new Vector3(0.86f, 0.67f, 0.86f),
+                        groundOnY: true);
+                    if (model != null)
+                    {
+                        ApplySciFiComputerMaterials(model);
+                        StripAllColliders(model);
+                    }
+                }
+                else
+                {
+                    CreatePrimitiveChild("ComputerFallback", PrimitiveType.Cube, root.transform,
+                        new Vector3(0f, 0.34f, 0f), Vector3.zero, new Vector3(0.76f, 0.67f, 0.64f), steelMat);
+                }
+
+                BoxCollider rootCol = root.AddComponent<BoxCollider>();
+                rootCol.isTrigger = false;
+                if (TryComputeRendererBounds(root, out Bounds modelBounds))
+                {
+                    rootCol.center = root.transform.InverseTransformPoint(modelBounds.center);
+                    Vector3 localSize = root.transform.InverseTransformVector(modelBounds.size);
+                    rootCol.size = new Vector3(
+                        Mathf.Max(0.60f, Mathf.Abs(localSize.x)),
+                        Mathf.Max(0.55f, Mathf.Abs(localSize.y)),
+                        Mathf.Max(0.60f, Mathf.Abs(localSize.z)));
+                }
+                else
+                {
+                    rootCol.center = new Vector3(0f, 0.34f, 0f);
+                    rootCol.size = new Vector3(0.86f, 0.67f, 0.86f);
+                }
+
+                // Native screen front of scifi_computer.fbx is -Z (confirmed by user's Room_01 yaw=-88.75° & Room_02 yaw=+87.42°).
+                // Place ScreenFocusAnchor 0.88m in front along -Z at enlarged screen center height (y=0.46m), looking along +Z at screen.
+                GameObject focusAnchor = new GameObject("ScreenFocusAnchor");
+                focusAnchor.transform.SetParent(root.transform, false);
+                Vector3 anchorPos = new Vector3(0f, 0.46f, -0.88f);
+                focusAnchor.transform.localPosition = anchorPos;
+                focusAnchor.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, 0.42f, 0f) - anchorPos, Vector3.up);
+
+                // Stage 3A.1: Crisp 3D Exclamation Mark (!) floating cleanly above enlarged monitor
+                Material markerMat = CreateOrUpdateEmissiveMaterial(
+                    MaterialsRoot + "/Mat_Computer_Exclamation.mat",
+                    ParseHex("#F59E0B"),
+                    2.2f,
+                    0.10f,
+                    0.80f);
+                GameObject exclamationMarker = new GameObject("ExclamationMarker");
+                exclamationMarker.transform.SetParent(root.transform, false);
+                exclamationMarker.transform.localPosition = new Vector3(0f, 1.02f, 0f);
+                exclamationMarker.transform.localRotation = Quaternion.identity;
+
+                CreatePrimitiveChild(
+                    "Bar",
+                    PrimitiveType.Cube,
+                    exclamationMarker.transform,
+                    new Vector3(0f, 0.095f, 0f),
+                    Vector3.zero,
+                    new Vector3(0.054f, 0.22f, 0.054f),
+                    markerMat);
+                CreatePrimitiveChild(
+                    "Dot",
+                    PrimitiveType.Cube,
+                    exclamationMarker.transform,
+                    new Vector3(0f, -0.085f, 0f),
+                    Vector3.zero,
+                    new Vector3(0.058f, 0.058f, 0.058f),
+                    markerMat);
+                StripAllColliders(exclamationMarker);
+
+                // Subtle warm point light at overhead marker position
+                Light statusLight = CreatePointLight(
+                    root.transform,
+                    "StatusLight",
+                    new Vector3(0f, 1.02f, 0f),
+                    ParseHex("#F59E0B"),
+                    2.2f,
+                    0.95f);
+
+                HackableComputerView view = root.AddComponent<HackableComputerView>();
+                view.ConfigureEditorReferences(focusAnchor.transform, exclamationMarker.transform, statusLight);
+
+                SetLayerRecursively(root, 0);
+                SavePrefab(root, PrefabHackableComputerPath);
+            }
+            finally
+            {
+                DestroyImmediate(root);
+            }
+        }
+
+        private static GameObject SpawnHackableComputer(Transform parent, string levelId, Vector3 localPos, float rotY)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabHackableComputerPath);
+            if (prefab == null) return null;
+
+            GameObject inst = PrefabUtility.InstantiatePrefab(prefab, parent) as GameObject;
+            if (inst == null) inst = Object.Instantiate(prefab, parent);
+            inst.name = "HackableComputer_" + levelId;
+            inst.transform.localPosition = localPos;
+            inst.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+
+            HackableComputerView view = inst.GetComponent<HackableComputerView>();
+            if (view != null)
+            {
+                view.Initialize(levelId, alreadyHacked: false);
             }
 
-            GameObject ledObj = CreatePrimitiveChild("SignalLed", PrimitiveType.Sphere, root.transform, new Vector3(0.026f, 0.162f, 0.022f), Vector3.zero, new Vector3(0.014f, 0.014f, 0.014f), amberMat);
-            Light ledLight = CreatePointLight(root.transform, "LedGlow", new Vector3(0f, 0.20f, 0.06f), ParseHex("#F59E0B"), 1.8f, 2.0f);
-
-            GameObject highlight = CreatePrimitiveChild("HighlightHalo", PrimitiveType.Cylinder, root.transform, new Vector3(0f, 0.005f, 0f), Vector3.zero, new Vector3(0.24f, 0.004f, 0.24f), cyanMat);
-            Collider haloCol = highlight.GetComponent<Collider>();
-            if (haloCol != null) DestroyImmediate(haloCol);
-            highlight.SetActive(false);
-
-            SpatialAudioEmitter emitter = ConfigureSpatialAudioEmitter(root, minDist: 1.5f, maxDist: 12f, volume: 0.55f);
-            WalkieTalkiePickupView pickupView = root.AddComponent<WalkieTalkiePickupView>();
-            SerializedObject pvSo = new SerializedObject(pickupView);
-            SetRef(pvSo, "_ledLight", ledLight);
-            SetRef(pvSo, "_ledRenderer", ledObj.GetComponent<Renderer>());
-            SetRef(pvSo, "_highlightIndicator", highlight);
-            SetRef(pvSo, "_spatialEmitter", emitter);
-            pvSo.ApplyModifiedPropertiesWithoutUndo();
-
-            PrefabUtility.SaveAsPrefabAsset(root, PrefabWalkieTalkiePath);
-            DestroyImmediate(root);
+            return inst;
         }
 
         private void BuildEmergencyBeaconPrefab(Material steelMat, Material redMat)
@@ -1251,6 +1627,19 @@ namespace EscapeRoom.App.Editor
                     cc.radius = 0.28f;
                     cc.height = 1.80f;
                     cc.center = new Vector3(0f, 0.93f, 0f);
+                    cc.stepOffset = 0.35f;
+                    SerializedObject ccSo = new SerializedObject(cc);
+                    SetFloatIfFound(ccSo, "m_StepOffset", 0.35f);
+                    ccSo.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                Animator playerAnimator = armatureTf.GetComponentInChildren<Animator>(true);
+                if (playerAnimator != null)
+                {
+                    playerAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    SerializedObject animSo = new SerializedObject(playerAnimator);
+                    SetIntIfFound(animSo, "m_CullingMode", (int)AnimatorCullingMode.AlwaysAnimate);
+                    animSo.ApplyModifiedPropertiesWithoutUndo();
                 }
 
                 ThirdPersonController tpc = armatureTf.GetComponent<ThirdPersonController>();
@@ -1264,20 +1653,23 @@ namespace EscapeRoom.App.Editor
                     tpc.GroundedOffset = -0.14f;
                     tpc.GroundedRadius = 0.28f;
                     tpc.GroundLayers = 1; // Layer 0 Default
-                    tpc.FootstepAudioVolume = 0.45f;
+                    tpc.FootstepAudioVolume = 0.28f;
                     tpc.CinemachineCameraTarget = camRootTf.gameObject;
 
-                    AudioClip step1 = LoadAudioClip(AudioBlacksiteRoot + "/footstep.wav");
-                    AudioClip step2 = LoadAudioClip(AudioBlacksiteRoot + "/walk-on-gravel-sfx.mp3");
+                    // Use Starter Assets' crisp ~0.18s single-step clips (NEVER 1.29s multi-step footstep.wav!)
                     List<AudioClip> clips = new List<AudioClip>();
-                    if (step1 != null) clips.Add(step1);
-                    if (step2 != null) clips.Add(step2);
+                    for (int i = 1; i <= 10; i++)
+                    {
+                        AudioClip singleStep = LoadAudioClip($"{StarterFootstepRoot}/Player_Footstep_{i:00}.wav");
+                        if (singleStep != null) clips.Add(singleStep);
+                    }
                     if (clips.Count > 0)
                     {
                         tpc.FootstepAudioClips = clips.ToArray();
                     }
 
-                    AudioClip landClip = LoadAudioClip(AudioBlacksiteRoot + "/landing-sfx.mp3");
+                    AudioClip landClip = LoadAudioClip(StarterFootstepRoot + "/Player_Land.wav");
+                    if (landClip == null) landClip = LoadAudioClip(AudioBlacksiteRoot + "/landing-sfx.mp3");
                     if (landClip != null)
                     {
                         tpc.LandingAudioClip = landClip;
@@ -1292,7 +1684,16 @@ namespace EscapeRoom.App.Editor
                     SetFloatIfFound(tpcSo, "BottomClamp", -80f);
                     SetFloatIfFound(tpcSo, "GroundedOffset", -0.14f);
                     SetFloatIfFound(tpcSo, "GroundedRadius", 0.28f);
+                    SetFloatIfFound(tpcSo, "FootstepAudioVolume", 0.28f);
                     SetIntIfFound(tpcSo, "GroundLayers.m_Bits", 1);
+                    if (clips.Count > 0)
+                    {
+                        SetObjectArray(tpcSo, "FootstepAudioClips", clips.ToArray());
+                    }
+                    if (landClip != null)
+                    {
+                        SetRef(tpcSo, "LandingAudioClip", landClip);
+                    }
                     tpcSo.ApplyModifiedPropertiesWithoutUndo();
                 }
 
@@ -1391,6 +1792,18 @@ namespace EscapeRoom.App.Editor
                     camData.renderPostProcessing = true;
                     camData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
                     camData.dithering = true;
+
+                    CinemachineBrain brain = mainCam.GetComponent<CinemachineBrain>();
+                    if (brain != null)
+                    {
+                        brain.IgnoreTimeScale = true;
+                        brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 0.60f);
+                        SerializedObject brainSo = new SerializedObject(brain);
+                        SetBoolIfFound(brainSo, "IgnoreTimeScale", true);
+                        SetIntIfFound(brainSo, "DefaultBlend.Style", (int)CinemachineBlendDefinition.Styles.EaseInOut);
+                        SetFloatIfFound(brainSo, "DefaultBlend.Time", 0.60f);
+                        brainSo.ApplyModifiedPropertiesWithoutUndo();
+                    }
                 }
 
                 // Collect geometry renderers on PlayerArmature for FPS hide/show
@@ -1577,9 +1990,29 @@ namespace EscapeRoom.App.Editor
         public void BuildStage1SectorPrefabs()
         {
             EnsureFolder(RoomsPrefabsRoot);
-            BuildRoom01Prefab();
-            BuildRoom07Prefab();
-            AppendLog("[Step 6] Built Room_01.prefab (12x12m) & Room_07.prefab (18x18m).");
+            bool skipped01 = ShouldSkipExistingRoomPrefab(PrefabRoom01Path, "Room_01");
+            if (!skipped01)
+            {
+                BuildRoom01Prefab();
+            }
+
+            bool skipped07 = ShouldSkipExistingRoomPrefab(PrefabRoom07Path, "Room_07");
+            if (!skipped07)
+            {
+                BuildRoom07Prefab();
+            }
+
+            AppendLog($"[Step 6] Stage 1 rooms complete (Room_01={(skipped01 ? "preserved" : "rebuilt")}, Room_07={(skipped07 ? "preserved" : "rebuilt")}).");
+        }
+
+        private bool ShouldSkipExistingRoomPrefab(string prefabPath, string roomName)
+        {
+            if (_preserveExistingRoomPrefabs && AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null)
+            {
+                AppendLog($"[Preserve] Skipped overwriting hand-edited {roomName}.prefab");
+                return true;
+            }
+            return false;
         }
 
         private void BuildRoom01Prefab()
@@ -1609,12 +2042,13 @@ namespace EscapeRoom.App.Editor
                 CreatePrimitiveChild("ShapeRailBar", PrimitiveType.Cube, root.transform,
                     new Vector3(9f, 2.85f, 11.84f), Vector3.zero, new Vector3(3.10f, 0.08f, 0.14f), steelMat);
 
-                // Grounded Props & Rich Dark {ESC} Industrial Dressing
+                // Grounded Props & Dark {ESC} Industrial Dressing (matching Stage 2 Rooms 2..10!)
                 GameObject props = new GameObject("Props");
                 props.transform.SetParent(root.transform, false);
                 GameObject lights = new GameObject("Lights");
                 lights.transform.SetParent(root.transform, false);
 
+                Material darkPropMat = EnsureSciFiPropDarkPbrMaterial();
                 GameObject desk = AssetDatabase.LoadAssetAtPath<GameObject>(SciFiPropsRoot + "/Prop_Desk_Medium.fbx");
                 GameObject chair = AssetDatabase.LoadAssetAtPath<GameObject>(SciFiPropsRoot + "/Prop_Chair.fbx");
                 GameObject locker = AssetDatabase.LoadAssetAtPath<GameObject>(SciFiPropsRoot + "/Prop_Locker.fbx");
@@ -1639,7 +2073,6 @@ namespace EscapeRoom.App.Editor
                 GameObject pipes1 = LoadWarehousePrefab("Structures/Structure Props/Pipes 01.prefab");
                 GameObject pipes3 = LoadWarehousePrefab("Structures/Structure Props/Pipes 03.prefab");
                 GameObject sprinkler1 = LoadWarehousePrefab("Structures/Structure Props/Sprinkler 01.prefab");
-                GameObject wallFan = LoadWarehousePrefab("Structures/Walls/Wall Fan.prefab");
                 GameObject generator1 = AssetDatabase.LoadAssetAtPath<GameObject>(IndustrialPropsRoot + "/Generators/Generator_v1/Generator_v1.prefab");
                 GameObject elecBox2 = AssetDatabase.LoadAssetAtPath<GameObject>(IndustrialPropsRoot + "/Electric_box/Electric_box_v2/Electric_box_v2.prefab");
                 GameObject conditioner1 = AssetDatabase.LoadAssetAtPath<GameObject>(IndustrialPropsRoot + "/Conditioners/Conditioner_v1/Conditioner_v1.prefab");
@@ -1647,103 +2080,114 @@ namespace EscapeRoom.App.Editor
                 GameObject controlPanelFbx = AssetDatabase.LoadAssetAtPath<GameObject>(ControlPanelRoot + "/Control Panel.fbx");
                 (_, Material controlPanelMat) = EnsureTerminalAndControlPanelMaterials();
 
-                // Perimeter props kept strictly clear of PlayerSpawn(3,2.5), ATM_GREEN(0.48,8.5), ATM_RED(3.5,11.52), ATM_PURPLE(11.52,6.5), Exit(9,12)
-                SpawnGrounded(locker, props.transform, new Vector3(0.52f, 0f, 1.25f), new Vector3(0f, 90f, 0f));
-                GameObject deskInst = SpawnGrounded(desk, props.transform, new Vector3(1.05f, 0f, 4.5f), new Vector3(0f, 90f, 0f));
-                SpawnGrounded(chair, props.transform, new Vector3(1.78f, 0f, 4.2f), new Vector3(0f, -75f, 0f));
+                // Guard Desk Zone along West Wall (matches user's manual Room_01 layout: desk at Z=7.97, ATM_GREEN moved to Z=3.0)
+                SpawnCenteredGrounded(locker, props.transform, new Vector3(0.55f, 0f, 1.35f), new Vector3(0f, 90f, 0f), darkPropMat);
+                GameObject deskInst = SpawnCenteredGrounded(desk, props.transform, new Vector3(0.82f, 0f, 7.97f), new Vector3(0f, 90f, 0f), darkPropMat);
+                SpawnCenteredGrounded(chair, props.transform, new Vector3(1.92f, 0f, 7.45f), new Vector3(0f, 86f, 0f), darkPropMat);
+
+                float deskTopY = 0.78f;
+                if (deskInst != null && TryComputeExactMeshBounds(root.transform, deskInst, out Bounds deskBounds))
+                {
+                    deskTopY = deskBounds.max.y;
+                }
+
+                // Stage 3A: Interactive Hackable Computer seated squarely on Guard Desk (rotY=-90° so native -Z screen faces East +X)
+                SpawnHackableComputer(props.transform, "LV01", new Vector3(0.80f, deskTopY, 7.98f), -90f);
+
+                SpawnCenteredGrounded(elecBox2, props.transform, new Vector3(5.40f, 0f, 11.30f), new Vector3(0f, 180f, 0f), null);
+                SpawnCenteredGrounded(extinguisher, props.transform, new Vector3(0.50f, 0f, 11.20f), new Vector3(0f, 90f, 0f), null);
+                SpawnAtExact(fusebox, props.transform, new Vector3(0.08f, 1.40f, 10.4f), new Vector3(0f, 90f, 0f));
+
+                SpawnCenteredGrounded(shelfVar2, props.transform, new Vector3(4.50f, 0f, 1.05f), Vector3.zero, null);
+                if (controlPanelFbx != null)
+                {
+                    // Control Panel.fbx long axis (2.02m) is local Z, depth (0.47m) is local X -> rotY = 90 faces +Z inward (matches user edit)
+                    SpawnControlPanelCentered(controlPanelFbx, controlPanelMat, props.transform, "RoomControlPanel", new Vector3(8.95f, 0f, 0.55f), 90f);
+                }
+                SpawnCenteredGrounded(generator1, props.transform, new Vector3(11.05f, 0f, 2.15f), new Vector3(0f, -90f, 0f), null);
+                SpawnCenteredGrounded(crateLong, props.transform, new Vector3(5.30f, 0f, 3.15f), new Vector3(0f, -12f, 0f), null);
+                GameObject barrelInst = SpawnCenteredGrounded(barrel, props.transform, new Vector3(11.15f, 0f, 4.75f), Vector3.zero, null);
+
+                // WalkieTalkie_Desk seated squarely on top of the black industrial Barrel along East wall under warm amber spotlight
+                Vector3 radioPos = new Vector3(11.15f, 0.90f, 4.75f);
+                if (barrelInst != null && TryComputeExactMeshBounds(root.transform, barrelInst, out Bounds barrelBounds))
+                {
+                    radioPos = new Vector3(barrelBounds.center.x, barrelBounds.max.y, barrelBounds.center.z);
+                }
 
                 GameObject walkiePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabWalkieTalkiePath);
                 if (walkiePrefab != null)
                 {
-                    float deskTopY = 0.78f;
-                    if (deskInst != null && TryComputeRendererBounds(deskInst, out Bounds deskBounds))
-                    {
-                        deskTopY = deskBounds.max.y - root.transform.position.y;
-                    }
-
                     GameObject walkieInst = PrefabUtility.InstantiatePrefab(walkiePrefab, props.transform) as GameObject;
                     if (walkieInst == null) walkieInst = Object.Instantiate(walkiePrefab, props.transform);
                     walkieInst.name = "WalkieTalkie_Desk";
-                    walkieInst.transform.localPosition = new Vector3(1.16f, deskTopY, 4.24f);
-                    walkieInst.transform.localRotation = Quaternion.Euler(0f, 52f, 0f);
+                    walkieInst.transform.localPosition = radioPos;
+                    walkieInst.transform.localRotation = Quaternion.Euler(0f, -35f, 0f);
 
+                    Vector3 spotPos = new Vector3(radioPos.x, radioPos.y + 1.45f, radioPos.z);
                     CreateSpotLight(
                         lights.transform,
                         "Spot_DeskRadio",
-                        new Vector3(1.16f, deskTopY + 1.35f, 4.24f),
-                        Quaternion.Euler(90f, 0f, 0f),
+                        spotPos,
+                        Quaternion.LookRotation(radioPos - spotPos, Vector3.forward),
                         ParseHex("#F59E0B"),
-                        3.2f,
-                        48f,
-                        3.4f);
+                        4.2f,
+                        56f,
+                        4.2f);
                 }
-                SpawnGrounded(elecBox2, props.transform, new Vector3(0.35f, 0f, 6.2f), new Vector3(0f, 90f, 0f));
-                SpawnGrounded(extinguisher, props.transform, new Vector3(0.32f, 0f, 11.2f), new Vector3(0f, 90f, 0f));
-                SpawnAtExact(fusebox, props.transform, new Vector3(0.08f, 1.40f, 10.4f), new Vector3(0f, 90f, 0f));
 
-                SpawnGrounded(shelfVar2, props.transform, new Vector3(6.4f, 0f, 0.72f), Vector3.zero);
-                if (controlPanelFbx != null)
-                {
-                    GameObject cp = InstantiateOrCreateFallback(controlPanelFbx, props.transform, "RoomControlPanel", PrimitiveType.Cube, controlPanelMat, Vector3.one);
-                    NormalizeAndGroundOnY(cp, 1.35f, true);
-                    ForceApplyMaterial(cp, controlPanelMat);
-                    cp.transform.localPosition = new Vector3(8.55f, cp.transform.localPosition.y, 0.60f);
-                    cp.transform.localRotation = Quaternion.identity;
-                }
-                SpawnGrounded(generator1, props.transform, new Vector3(10.7f, 0f, 1.15f), new Vector3(0f, -90f, 0f));
-                SpawnGrounded(crateLong, props.transform, new Vector3(10.95f, 0f, 2.95f), new Vector3(0f, -12f, 0f));
-                SpawnGrounded(barrel, props.transform, new Vector3(11.15f, 0f, 4.15f), Vector3.zero);
+                // Matches user's manual Shelf Variation 04 center (raw pivot 7.10 - 3.03 = 4.07, Z=5.43)
+                SpawnCenteredGrounded(shelfVar4, props.transform, new Vector3(4.07f, 0f, 5.43f), Vector3.zero, null);
+                SpawnCenteredGrounded(cart, props.transform, new Vector3(5.20f, 0f, 8.40f), new Vector3(0f, -105f, 0f), null);
+                SpawnCenteredGrounded(palletVar2, props.transform, new Vector3(10.85f, 0f, 8.45f), new Vector3(0f, 8f, 0f), null);
+                SpawnCenteredGrounded(crateShort, props.transform, new Vector3(1.55f, 0f, 10.95f), new Vector3(0f, 20f, 0f), null);
+                SpawnCenteredGrounded(bin, props.transform, new Vector3(6.75f, 0f, 11.45f), Vector3.zero, null);
 
-                SpawnGrounded(shelfVar4, props.transform, new Vector3(11.25f, 0f, 4.95f), new Vector3(0f, -90f, 0f));
-                SpawnGrounded(cart, props.transform, new Vector3(11.15f, 0f, 9.2f), new Vector3(0f, -105f, 0f));
-                SpawnGrounded(palletVar2, props.transform, new Vector3(11.15f, 0f, 10.95f), new Vector3(0f, 8f, 0f));
-                SpawnGrounded(crateShort, props.transform, new Vector3(1.55f, 0f, 10.95f), new Vector3(0f, 20f, 0f));
-                SpawnGrounded(bin, props.transform, new Vector3(6.75f, 0f, 11.48f), Vector3.zero);
-
-                // Overhead structures, pipes, ducts, wall fans, security cams & upright Exit Sign (Y = 90 faces -Z)
+                // Overhead structures, pipes, ducts, wall-mounted exhaust fans, security cams & upright Exit Sign
                 SpawnAtExact(wallSupport, props.transform, new Vector3(0.10f, 0f, 6.0f), Vector3.zero);
                 SpawnAtExact(wallSupport, props.transform, new Vector3(11.90f, 0f, 6.0f), new Vector3(0f, 180f, 0f));
                 SpawnAtExact(ceilingSupport, props.transform, new Vector3(3.0f, 8.8f, 6.0f), Vector3.zero);
                 SpawnAtExact(ceilingSupport, props.transform, new Vector3(9.0f, 8.8f, 6.0f), Vector3.zero);
                 SpawnAtExact(pipes1, props.transform, new Vector3(0.15f, 4.8f, 3.0f), Vector3.zero);
                 SpawnAtExact(pipes1, props.transform, new Vector3(0.15f, 4.8f, 9.0f), Vector3.zero);
-                SpawnAtExact(pipes3, props.transform, new Vector3(11.85f, 4.8f, 3.0f), new Vector3(0f, 180f, 0f));
+                SpawnAtExact(pipes3, props.transform, new Vector3(11.85f, 4.8f, 4.50f), new Vector3(0f, 180f, 0f));
                 SpawnAtExact(pipes3, props.transform, new Vector3(11.85f, 4.8f, 9.0f), new Vector3(0f, 180f, 0f));
                 SpawnAtExact(ductStraight, props.transform, new Vector3(3.0f, 7.6f, 3.5f), Vector3.zero);
                 SpawnAtExact(ductStraight, props.transform, new Vector3(3.0f, 7.6f, 9.5f), Vector3.zero);
                 SpawnAtExact(ductVent, props.transform, new Vector3(9.0f, 7.4f, 6.0f), new Vector3(0f, 180f, 0f));
                 SpawnAtExact(sprinkler1, props.transform, new Vector3(3.0f, 8.7f, 6.0f), Vector3.zero);
                 SpawnAtExact(sprinkler1, props.transform, new Vector3(9.0f, 8.7f, 6.0f), Vector3.zero);
-                SpawnAtExact(wallFan, props.transform, new Vector3(0.08f, 5.4f, 6.0f), new Vector3(0f, 90f, 0f));
-                SpawnAtExact(wallFan, props.transform, new Vector3(11.92f, 5.4f, 6.0f), new Vector3(0f, -90f, 0f));
-                SpawnAtExact(conditioner1, props.transform, new Vector3(1.5f, 2.8f, 11.82f), new Vector3(0f, 180f, 0f));
-                SpawnAtExact(fanWall1, props.transform, new Vector3(6.2f, 3.2f, 11.82f), new Vector3(0f, 180f, 0f));
+                // Use industrial Fan_v1_1 (0.21m thick x 1.63m wide) mounted flush on upper West/East/North walls instead of 6m structural Wall Fan tiles
+                SpawnAtExact(fanWall1, props.transform, new Vector3(0.30f, 5.4f, 6.0f), Vector3.zero);
+                SpawnAtExact(fanWall1, props.transform, new Vector3(11.70f, 5.4f, 6.0f), new Vector3(0f, 180f, 0f));
+                SpawnAtExact(conditioner1, props.transform, new Vector3(1.50f, 2.8f, 11.50f), new Vector3(0f, 180f, 0f));
+                SpawnAtExact(fanWall1, props.transform, new Vector3(5.60f, 3.2f, 11.70f), new Vector3(0f, 90f, 0f));
                 SpawnAtExact(secCam, props.transform, new Vector3(11.6f, 3.6f, 11.6f), new Vector3(0f, -135f, 0f));
                 SpawnAtExact(secCam, props.transform, new Vector3(0.4f, 3.6f, 11.6f), new Vector3(0f, 135f, 0f));
                 SpawnAtExact(exitSign, props.transform, new Vector3(9f, 3.85f, 11.82f), new Vector3(0f, 90f, 0f));
 
-                // Dark {ESC} Atmospheric Spot Pools (no ambient floodlights!)
+                // Dark {ESC} Atmospheric Spot Pools
                 SpawnHangingSpotlightFixture(hangingLight, props.transform, lights.transform,
-                    new Vector3(3.0f, 8.8f, 3.0f), new Color(0.78f, 0.88f, 1.0f), 14f, 10.5f, 68f);
+                    new Vector3(3.0f, 8.8f, 3.0f), new Color(0.78f, 0.88f, 1.0f), 14f, 11.5f, 70f);
                 SpawnHangingSpotlightFixture(hangingLight, props.transform, lights.transform,
-                    new Vector3(9.0f, 8.8f, 3.0f), new Color(0.78f, 0.88f, 1.0f), 12f, 10.0f, 64f);
+                    new Vector3(9.0f, 8.8f, 3.0f), new Color(0.78f, 0.88f, 1.0f), 12f, 11.0f, 66f);
                 SpawnHangingSpotlightFixture(hangingLight, props.transform, lights.transform,
-                    new Vector3(3.0f, 8.8f, 9.0f), new Color(0.78f, 0.88f, 1.0f), 14f, 10.5f, 68f);
+                    new Vector3(3.0f, 8.8f, 9.0f), new Color(0.78f, 0.88f, 1.0f), 14f, 11.5f, 70f);
                 SpawnHangingSpotlightFixture(hangingLight, props.transform, lights.transform,
-                    new Vector3(9.0f, 8.8f, 9.0f), new Color(0.82f, 0.92f, 1.0f), 15f, 10.5f, 68f);
+                    new Vector3(9.0f, 8.8f, 9.0f), new Color(0.82f, 0.92f, 1.0f), 15f, 11.5f, 70f);
 
                 SpawnWallLightFixture(wallLight, props.transform, lights.transform,
-                    new Vector3(0.08f, 3.2f, 2.0f), new Vector3(0f, 90f, 0f), ParseHex("#0EA5E9"), 3.4f, 6.0f);
+                    new Vector3(0.08f, 3.2f, 2.0f), new Vector3(0f, 90f, 0f), ParseHex("#0EA5E9"), 3.4f, 6.5f);
                 SpawnWallLightFixture(wallLight, props.transform, lights.transform,
-                    new Vector3(0.08f, 3.2f, 10.2f), new Vector3(0f, 90f, 0f), ParseHex("#F59E0B"), 3.4f, 6.0f);
+                    new Vector3(0.08f, 3.2f, 10.2f), new Vector3(0f, 90f, 0f), ParseHex("#F59E0B"), 3.4f, 6.5f);
                 SpawnWallLightFixture(wallLight, props.transform, lights.transform,
-                    new Vector3(11.92f, 3.2f, 3.0f), new Vector3(0f, -90f, 0f), ParseHex("#F59E0B"), 3.4f, 6.0f);
+                    new Vector3(11.92f, 3.2f, 3.0f), new Vector3(0f, -90f, 0f), ParseHex("#F59E0B"), 3.4f, 6.5f);
                 SpawnWallLightFixture(wallLight, props.transform, lights.transform,
-                    new Vector3(11.92f, 3.2f, 10.0f), new Vector3(0f, -90f, 0f), ParseHex("#0EA5E9"), 3.4f, 6.0f);
+                    new Vector3(11.92f, 3.2f, 10.0f), new Vector3(0f, -90f, 0f), ParseHex("#0EA5E9"), 3.4f, 6.5f);
 
                 CreateSpotLight(lights.transform, "Spot_ClueBoard", new Vector3(2.4f, 3.5f, 4.5f),
                     Quaternion.LookRotation(new Vector3(0.16f, 1.75f, 4.5f) - new Vector3(2.4f, 3.5f, 4.5f)),
-                    ParseHex("#FBBF24"), 9f, 56f, 12f);
+                    ParseHex("#FBBF24"), 9f, 56f, 10f);
                 CreateSpotLight(lights.transform, "Spot_ExitPortal", new Vector3(9.0f, 4.4f, 9.0f),
                     Quaternion.LookRotation(new Vector3(9.0f, 1.6f, 12.0f) - new Vector3(9.0f, 4.4f, 9.0f)),
                     ParseHex("#38BDF8"), 10f, 56f, 11f);
@@ -1818,73 +2262,50 @@ namespace EscapeRoom.App.Editor
                 GameObject lights = new GameObject("Lights");
                 lights.transform.SetParent(root.transform, false);
 
-                GameObject desk = AssetDatabase.LoadAssetAtPath<GameObject>(SciFiPropsRoot + "/Prop_Desk_Medium.fbx");
-                GameObject chair = AssetDatabase.LoadAssetAtPath<GameObject>(SciFiPropsRoot + "/Prop_Chair.fbx");
-                GameObject locker = AssetDatabase.LoadAssetAtPath<GameObject>(SciFiPropsRoot + "/Prop_Locker.fbx");
-                GameObject shelfVar2 = LoadWarehousePrefab("Props/Shelves/Shelf Variation 02.prefab");
-                GameObject shelfVar4 = LoadWarehousePrefab("Props/Shelves/Shelf Variation 04.prefab");
-                GameObject crateShort = LoadWarehousePrefab("Props/Crates Barrels Pallets/Crate Short.prefab");
-                GameObject barrel = LoadWarehousePrefab("Props/Crates Barrels Pallets/Barrel.prefab");
-                GameObject palletVar2 = LoadWarehousePrefab("Props/Crates Barrels Pallets/Pallet Variations/Pallet Variation 02.prefab");
-                GameObject palletVar4 = LoadWarehousePrefab("Props/Crates Barrels Pallets/Pallet Variations/Pallet Variation 04.prefab");
-                GameObject cart = LoadWarehousePrefab("Props/Misc Props/Cart.prefab");
+                // Stark, Unobstructed Quarantine Laser Gauntlet (Zero cargo clutter — Laser Emitters are the hero!)
                 GameObject extinguisher = LoadWarehousePrefab("Props/Misc Props/Fire Extinguisher.prefab");
-                GameObject bin = LoadWarehousePrefab("Props/Misc Props/Garbage Bin.prefab");
                 GameObject fusebox = LoadWarehousePrefab("Structures/Structure Props/Fusebox 01.prefab");
                 GameObject secCam = LoadWarehousePrefab("Props/Misc Props/Security Cam.prefab");
                 GameObject hangingLight = LoadWarehousePrefab("Props/Misc Props/Hanging Light.prefab");
                 GameObject wallLight = LoadWarehousePrefab("Props/Misc Props/Wall Light.prefab");
                 GameObject exitSign = LoadWarehousePrefab("Structures/Structure Props/Exit Sign.prefab");
-                GameObject wallSupport = LoadWarehousePrefab("Structures/Pillars and Beams/Wall Support.prefab");
                 GameObject ceilingSupport = LoadWarehousePrefab("Structures/Pillars and Beams/Ceiling Support.prefab");
                 GameObject ductStraight = LoadWarehousePrefab("Props/Ducts/Duct Straight.prefab");
-                GameObject ductVent = LoadWarehousePrefab("Props/Ducts/Duct Vent.prefab");
-                GameObject pipes1 = LoadWarehousePrefab("Structures/Structure Props/Pipes 01.prefab");
-                GameObject pipes3 = LoadWarehousePrefab("Structures/Structure Props/Pipes 03.prefab");
                 GameObject sprinkler1 = LoadWarehousePrefab("Structures/Structure Props/Sprinkler 01.prefab");
-                GameObject wallFan = LoadWarehousePrefab("Structures/Walls/Wall Fan.prefab");
-                GameObject generator1 = AssetDatabase.LoadAssetAtPath<GameObject>(IndustrialPropsRoot + "/Generators/Generator_v1/Generator_v1.prefab");
-                GameObject elecBox1 = AssetDatabase.LoadAssetAtPath<GameObject>(IndustrialPropsRoot + "/Electric_box/Electric_box_v1/Electric_box_v1.prefab");
-                GameObject elecBox2 = AssetDatabase.LoadAssetAtPath<GameObject>(IndustrialPropsRoot + "/Electric_box/Electric_box_v2/Electric_box_v2.prefab");
-                GameObject conditioner1 = AssetDatabase.LoadAssetAtPath<GameObject>(IndustrialPropsRoot + "/Conditioners/Conditioner_v1/Conditioner_v1.prefab");
-                GameObject fanWall1 = AssetDatabase.LoadAssetAtPath<GameObject>(IndustrialPropsRoot + "/Fans/Fan_v1/Fan_v1_1.prefab");
                 GameObject controlPanelFbx = AssetDatabase.LoadAssetAtPath<GameObject>(ControlPanelRoot + "/Control Panel.fbx");
                 (_, Material controlPanelMat) = EnsureTerminalAndControlPanelMaterials();
 
-                // Bay 1 (West X=0..6): avoid PlayerSpawn(3,2.5), LASER_01(3,8.5), ATM_GREEN(0.48,15)
-                SpawnGrounded(desk, props.transform, new Vector3(1.05f, 0f, 4.5f), new Vector3(0f, 90f, 0f));
-                SpawnGrounded(chair, props.transform, new Vector3(1.78f, 0f, 4.2f), new Vector3(0f, -75f, 0f));
-                SpawnGrounded(locker, props.transform, new Vector3(5.35f, 0f, 2.2f), new Vector3(0f, -90f, 0f));
-                SpawnGrounded(elecBox1, props.transform, new Vector3(5.60f, 0f, 5.2f), new Vector3(0f, -90f, 0f));
-                SpawnGrounded(extinguisher, props.transform, new Vector3(0.32f, 0f, 11.8f), new Vector3(0f, 90f, 0f));
-                SpawnGrounded(shelfVar2, props.transform, new Vector3(2.4f, 0f, 17.25f), new Vector3(0f, 180f, 0f));
-                SpawnGrounded(palletVar2, props.transform, new Vector3(4.8f, 0f, 16.9f), new Vector3(0f, 12f, 0f));
+                // Bay 1 Terminal Desk + Chair & Bay 2 Laser Control Console (strictly clear of lasers, entry & walkways)
+                Material darkPropMat = EnsureSciFiPropDarkPbrMaterial();
+                GameObject deskMed = AssetDatabase.LoadAssetAtPath<GameObject>(SciFiPropsRoot + "/Prop_Desk_Medium.fbx");
+                GameObject chairProp = AssetDatabase.LoadAssetAtPath<GameObject>(SciFiPropsRoot + "/Prop_Chair.fbx");
+                GameObject deskInst = SpawnCenteredGrounded(deskMed, props.transform, new Vector3(0.90f, 0f, 4.50f), new Vector3(0f, 90f, 0f), darkPropMat);
+                if (deskInst != null && deskInst.GetComponentInChildren<Collider>(true) == null && TryComputeRendererBounds(deskInst, out Bounds db))
+                {
+                    BoxCollider box = deskInst.AddComponent<BoxCollider>();
+                    box.center = deskInst.transform.InverseTransformPoint(db.center);
+                    Vector3 localSize = deskInst.transform.InverseTransformVector(db.size);
+                    box.size = new Vector3(Mathf.Abs(localSize.x), Mathf.Abs(localSize.y), Mathf.Abs(localSize.z));
+                }
+                SpawnCenteredGrounded(chairProp, props.transform, new Vector3(2.05f, 0f, 4.50f), new Vector3(0f, -90f, 0f), darkPropMat);
+                float deskTopY = 0.78f;
+                if (deskInst != null && TryComputeExactMeshBounds(root.transform, deskInst, out Bounds deskBounds))
+                {
+                    deskTopY = deskBounds.max.y;
+                }
+                // Stage 3A.1: Hackable Computer mounted squarely on Bay 1 Desk facing East (+X -> rotY = -90°)
+                SpawnHackableComputer(props.transform, "LV07", new Vector3(0.90f, deskTopY, 4.50f), -90f);
 
-                // Bay 2 (Mid X=6..12): avoid ATM_RED(6.55,9), ATM_PURPLE(9,0.48)
-                SpawnAtExact(fusebox, props.transform, new Vector3(6.10f, 1.35f, 5.0f), new Vector3(0f, 90f, 0f));
+                SpawnAtExact(fusebox, props.transform, new Vector3(6.02f, 1.45f, 5.0f), new Vector3(0f, 90f, 0f));
                 if (controlPanelFbx != null)
                 {
-                    GameObject cp = InstantiateOrCreateFallback(controlPanelFbx, props.transform, "Bay2ControlPanel", PrimitiveType.Cube, controlPanelMat, Vector3.one);
-                    NormalizeAndGroundOnY(cp, 1.35f, true);
-                    ForceApplyMaterial(cp, controlPanelMat);
-                    cp.transform.localPosition = new Vector3(6.62f, cp.transform.localPosition.y, 14.5f);
-                    cp.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                    // Control Panel.fbx long axis (2.02m) is local Z, depth (0.47m) is local X -> rotY = 90 sits flush along North wall
+                    SpawnControlPanelCentered(controlPanelFbx, controlPanelMat, props.transform, "LaserGridControlConsole", new Vector3(9.0f, 0f, 17.45f), 90f);
                 }
-                SpawnGrounded(shelfVar4, props.transform, new Vector3(7.2f, 0f, 17.25f), new Vector3(0f, 180f, 0f));
-                SpawnGrounded(generator1, props.transform, new Vector3(11.15f, 0f, 16.2f), new Vector3(0f, -90f, 0f));
-                SpawnGrounded(cart, props.transform, new Vector3(11.10f, 0f, 11.2f), new Vector3(0f, -95f, 0f));
-                SpawnAtExact(conditioner1, props.transform, new Vector3(9.0f, 3.0f, 17.82f), new Vector3(0f, 180f, 0f));
+                SpawnCenteredGrounded(extinguisher, props.transform, new Vector3(0.55f, 0f, 11.8f), new Vector3(0f, 90f, 0f), null);
+                SpawnCenteredGrounded(extinguisher, props.transform, new Vector3(12.55f, 0f, 11.8f), new Vector3(0f, 90f, 0f), null);
 
-                // Bay 3 (East X=12..18): avoid LASER_02(15,8.5), ATM_YELLOW(17.52,12.5), Exit(15,18)
-                SpawnGrounded(palletVar4, props.transform, new Vector3(14.2f, 0f, 0.95f), new Vector3(0f, -8f, 0f));
-                SpawnGrounded(crateShort, props.transform, new Vector3(16.8f, 0f, 1.6f), new Vector3(0f, 15f, 0f));
-                SpawnGrounded(barrel, props.transform, new Vector3(16.95f, 0f, 3.2f), Vector3.zero);
-                SpawnGrounded(extinguisher, props.transform, new Vector3(12.35f, 0f, 11.6f), new Vector3(0f, 90f, 0f));
-                SpawnGrounded(elecBox2, props.transform, new Vector3(12.38f, 0f, 15.0f), new Vector3(0f, 90f, 0f));
-                SpawnGrounded(bin, props.transform, new Vector3(12.55f, 0f, 17.42f), Vector3.zero);
-                SpawnAtExact(fanWall1, props.transform, new Vector3(17.82f, 3.2f, 15.6f), new Vector3(0f, -90f, 0f));
-
-                // Overhead structures, pipes, ducts, wall fans, security cams & upright Exit Sign (Y = 90 faces -Z)
+                // Clean Overhead Ceiling Infrastructure ONLY (Y >= 7.6m)
                 float[] bayCenters = { 3f, 9f, 15f };
                 float[] zRibs = { 6f, 12f };
                 for (int b = 0; b < bayCenters.Length; b++)
@@ -1896,21 +2317,10 @@ namespace EscapeRoom.App.Editor
                     }
                     SpawnAtExact(ductStraight, props.transform, new Vector3(cx - 1.2f, 7.6f, 4.5f), Vector3.zero);
                     SpawnAtExact(ductStraight, props.transform, new Vector3(cx - 1.2f, 7.6f, 13.5f), Vector3.zero);
-                    SpawnAtExact(sprinkler1, props.transform, new Vector3(cx, 8.7f, 6.0f), Vector3.zero);
-                    SpawnAtExact(sprinkler1, props.transform, new Vector3(cx, 8.7f, 12.0f), Vector3.zero);
+                    SpawnAtExact(sprinkler1, props.transform, new Vector3(cx, 8.85f, 6.0f), Vector3.zero);
+                    SpawnAtExact(sprinkler1, props.transform, new Vector3(cx, 8.85f, 12.0f), Vector3.zero);
                 }
 
-                SpawnAtExact(wallSupport, props.transform, new Vector3(0.10f, 0f, 6f), Vector3.zero);
-                SpawnAtExact(wallSupport, props.transform, new Vector3(0.10f, 0f, 12f), Vector3.zero);
-                SpawnAtExact(wallSupport, props.transform, new Vector3(17.90f, 0f, 6f), new Vector3(0f, 180f, 0f));
-                SpawnAtExact(wallSupport, props.transform, new Vector3(17.90f, 0f, 12f), new Vector3(0f, 180f, 0f));
-                SpawnAtExact(pipes1, props.transform, new Vector3(0.15f, 4.8f, 6f), Vector3.zero);
-                SpawnAtExact(pipes1, props.transform, new Vector3(0.15f, 4.8f, 12f), Vector3.zero);
-                SpawnAtExact(pipes3, props.transform, new Vector3(17.85f, 4.8f, 6f), new Vector3(0f, 180f, 0f));
-                SpawnAtExact(pipes3, props.transform, new Vector3(17.85f, 4.8f, 12f), new Vector3(0f, 180f, 0f));
-                SpawnAtExact(ductVent, props.transform, new Vector3(9.0f, 7.4f, 9.0f), new Vector3(0f, 180f, 0f));
-                SpawnAtExact(wallFan, props.transform, new Vector3(0.08f, 5.4f, 9.0f), new Vector3(0f, 90f, 0f));
-                SpawnAtExact(wallFan, props.transform, new Vector3(17.92f, 5.4f, 9.0f), new Vector3(0f, -90f, 0f));
                 SpawnAtExact(secCam, props.transform, new Vector3(5.6f, 3.6f, 17.6f), new Vector3(0f, -135f, 0f));
                 SpawnAtExact(secCam, props.transform, new Vector3(17.6f, 3.6f, 17.6f), new Vector3(0f, -135f, 0f));
                 SpawnAtExact(exitSign, props.transform, new Vector3(15f, 3.85f, 17.82f), new Vector3(0f, 90f, 0f));
@@ -1941,9 +2351,7 @@ namespace EscapeRoom.App.Editor
                 CreatePointLight(lights.transform, "HazardRed_WestLaser", new Vector3(3f, 3.0f, 8.5f), ParseHex("#EF4444"), 7.5f, 6.5f);
                 CreatePointLight(lights.transform, "HazardRed_EastLaser", new Vector3(15f, 3.0f, 8.5f), ParseHex("#EF4444"), 7.5f, 6.5f);
 
-                CreateSpotLight(lights.transform, "Spot_ClueBoard", new Vector3(2.4f, 3.5f, 4.5f),
-                    Quaternion.LookRotation(new Vector3(0.16f, 1.75f, 4.5f) - new Vector3(2.4f, 3.5f, 4.5f)),
-                    ParseHex("#FBBF24"), 9f, 56f, 12f);
+                // Keep Room_07 within 14-light budget (Bay 1 desk is illuminated by Hanging_3_4 + WallGlow_0_2 + Computer StatusLight)
                 CreateSpotLight(lights.transform, "Spot_ExitPortal", new Vector3(15f, 4.4f, 14.5f),
                     Quaternion.LookRotation(new Vector3(15f, 1.6f, 18f) - new Vector3(15f, 4.4f, 14.5f)),
                     ParseHex("#06B6D4"), 10f, 58f, 11f);
@@ -2080,6 +2488,13 @@ namespace EscapeRoom.App.Editor
             ZeroDirectionalLights();
             EnsureSingleEventSystem();
 
+            RenderSettings.skybox = null;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.048f, 0.068f, 0.098f, 1f);
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+            RenderSettings.customReflectionTexture = null;
+            RenderSettings.reflectionIntensity = 0.35f;
+
             // Replace legacy player rig with PlayerRig_Prefab
             GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPlayerRigPath);
             if (playerPrefab == null)
@@ -2183,6 +2598,16 @@ namespace EscapeRoom.App.Editor
                 GameObject go = new GameObject("FacilityLightingPreset");
                 if (managersParent != null) go.transform.SetParent(managersParent, false);
                 lightingPreset = go.AddComponent<FacilityLightingPreset>();
+            }
+            {
+                SerializedObject lpSo = new SerializedObject(lightingPreset);
+                SerializedProperty ambProp = lpSo.FindProperty("_ambientFlatColor");
+                if (ambProp != null) ambProp.colorValue = new Color(0.048f, 0.068f, 0.098f, 1f);
+                SetFloatIfFound(lpSo, "_reflectionIntensity", 0.35f);
+                SerializedProperty fogAProp = lpSo.FindProperty("_sectorAFogColor");
+                if (fogAProp != null) fogAProp.colorValue = new Color(0.016f, 0.026f, 0.038f, 1f);
+                SetFloatIfFound(lpSo, "_sectorADensity", 0.011f);
+                lpSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
             HudView hudView = Object.FindFirstObjectByType<HudView>(FindObjectsInactive.Include);
@@ -2383,7 +2808,7 @@ namespace EscapeRoom.App.Editor
             // drags MenuSystems (MainMenuController/Canvas) or GameSystems into other scenes!
             AudioManager[] allAudio = Object.FindObjectsByType<AudioManager>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             AudioManager standalone = null;
-            string[] sourceChildNames = { "BGM_SourceA", "BGM_SourceB", "Ambience_Source", "SFX_Source", "Heartbeat_Source" };
+            string[] sourceChildNames = { "BGM_SourceA", "BGM_SourceB", "Ambience_Source", "SFX_Source", "SFX_Loop_Source", "Heartbeat_Source" };
 
             foreach (AudioManager candidate in allAudio)
             {
@@ -2426,6 +2851,7 @@ namespace EscapeRoom.App.Editor
             AudioSource srcB = EnsureChildAudioSource(am.transform, "BGM_SourceB", loop: true, playOnAwake: false, volume: 0f);
             AudioSource srcAmb = EnsureChildAudioSource(am.transform, "Ambience_Source", loop: true, playOnAwake: false, volume: 0.35f);
             AudioSource srcSfx = EnsureChildAudioSource(am.transform, "SFX_Source", loop: false, playOnAwake: false, volume: 0.9f);
+            AudioSource srcSfxLoop = EnsureChildAudioSource(am.transform, "SFX_Loop_Source", loop: true, playOnAwake: false, volume: 0.7f);
             AudioSource srcHeart = EnsureChildAudioSource(am.transform, "Heartbeat_Source", loop: true, playOnAwake: false, volume: 0.5f);
 
             SerializedObject so = new SerializedObject(am);
@@ -2433,12 +2859,20 @@ namespace EscapeRoom.App.Editor
             SetRef(so, "_bgmSourceB", srcB);
             SetRef(so, "_ambienceSource", srcAmb);
             SetRef(so, "_sfxSource", srcSfx);
+            SetRef(so, "_sfxLoopSource", srcSfxLoop);
             SetRef(so, "_heartbeatSource", srcHeart);
 
             SetRef(so, "_bgmClip", LoadAudioClip(AudioBlacksiteRoot + "/synthtrack.wav"));
             SetRef(so, "_bgmTensionClip", LoadAudioClip(AudioBlacksiteRoot + "/upbeatfuture.wav"));
             SetRef(so, "_ambienceClip", LoadAudioClip(AudioBlacksiteRoot + "/background_rumble.wav"));
-            SetRef(so, "_uiClickClip", LoadAudioClip(AudioBlacksiteRoot + "/button-release-sfx.mp3"));
+            SetRef(so, "_uiClickClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_ui_click.wav", AudioBlacksiteRoot + "/button-release-sfx.mp3"));
+
+            // Stage 3A Sci-Fi Hologram, Hack & Walkie-Phone SFX (wired in both Scene_MainMenu & Scene_Gameplay)
+            SetRef(so, "_hologramOpenClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_hologram_open.wav", AudioSciFiUiRoot + "/sfx_radio_open.wav"));
+            SetRef(so, "_hologramCloseClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_hologram_close.wav", AudioSciFiUiRoot + "/sfx_radio_close.wav"));
+            SetRef(so, "_hackDecryptLoopClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_hack_decrypt_loop.wav", AudioSciFiUiRoot + "/sfx_typewriter_blip.wav"));
+            SetRef(so, "_hackSuccessClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_hack_success.wav", AudioSciFiUiRoot + "/sfx_lock_unlocked.wav"));
+            SetRef(so, "_phoneToggleClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_phone_toggle.wav", AudioSciFiUiRoot + "/sfx_ui_click.wav"));
 
             if (!isMainMenu)
             {
@@ -2449,26 +2883,32 @@ namespace EscapeRoom.App.Editor
                 if (hiss2 != null) hisses.Add(hiss2);
                 SetObjectArray(so, "_pipeHissClips", hisses.ToArray());
 
-                SetRef(so, "_atmInteractClip", LoadAudioClip(AudioBlacksiteRoot + "/button-push-sfx.mp3"));
-                SetRef(so, "_atmLockedClip", LoadAudioClip(AudioBlacksiteRoot + "/incorrect-sfx.mp3"));
-                SetRef(so, "_atmUnlockedClip", LoadAudioClip(AudioBlacksiteRoot + "/correct-sfx.mp3"));
-                SetRef(so, "_keycardPickupClip", LoadAudioClip(AudioRoot + "/mokhoa_nhatdo.mp3"));
-                SetRef(so, "_laserHitClip", LoadAudioClip(AudioRoot + "/baodongloi.mp3"));
-                SetRef(so, "_droneAlertClip", LoadAudioClip(AudioBlacksiteRoot + "/siren.wav"));
-                SetRef(so, "_doorUnlockedClip", LoadAudioClip(AudioBlacksiteRoot + "/enginestart.wav"));
-                SetRef(so, "_victoryClip", LoadAudioClip(AudioRoot + "/tiengwin.mp3"));
-                SetRef(so, "_gameOverClip", LoadAudioClip(AudioBlacksiteRoot + "/wompwomp.wav"));
-                SetRef(so, "_toastClip", LoadAudioClip(AudioRoot + "/tick.mp3"));
-                SetRef(so, "_radioOpenClip", LoadAudioClip(AudioBlacksiteRoot + "/button-push-sfx.mp3"));
-                SetRef(so, "_radioCloseClip", LoadAudioClip(AudioBlacksiteRoot + "/button-release-sfx.mp3"));
-                SetRef(so, "_typewriterBlipClip", LoadAudioClip(AudioBlacksiteRoot + "/typewriter-click-hold-sfx.mp3"));
-                SetRef(so, "_viewToggleClip", LoadAudioClip(AudioBlacksiteRoot + "/button-release-sfx.mp3"));
-                SetRef(so, "_flashlightToggleClip", LoadAudioClip(AudioBlacksiteRoot + "/flashlight_toggle_sfx.mp3"));
+                SetRef(so, "_atmInteractClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_lock_rotate.wav", AudioBlacksiteRoot + "/button-push-sfx.mp3"));
+                SetRef(so, "_atmLockedClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_lock_denied.wav", AudioBlacksiteRoot + "/incorrect-sfx.mp3"));
+                SetRef(so, "_atmUnlockedClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_lock_unlocked.wav", AudioBlacksiteRoot + "/correct-sfx.mp3"));
+                SetRef(so, "_keycardPickupClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_keycard_pickup.wav", AudioRoot + "/mokhoa_nhatdo.mp3"));
+                SetRef(so, "_laserHitClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_laser_hit.wav", AudioRoot + "/baodongloi.mp3"));
+                SetRef(so, "_droneAlertClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_drone_alert.wav", AudioBlacksiteRoot + "/siren.wav"));
+                SetRef(so, "_doorUnlockedClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_door_unlocked.wav", AudioBlacksiteRoot + "/enginestart.wav"));
+                SetRef(so, "_victoryClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_victory_chime.wav", AudioRoot + "/tiengwin.mp3"));
+                SetRef(so, "_gameOverClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_gameover_chime.wav", AudioBlacksiteRoot + "/wompwomp.wav"));
+                SetRef(so, "_toastClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_kai_ping.wav", AudioRoot + "/tick.mp3"));
+                SetRef(so, "_radioOpenClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_radio_open.wav", AudioBlacksiteRoot + "/button-push-sfx.mp3"));
+                SetRef(so, "_radioCloseClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_radio_close.wav", AudioBlacksiteRoot + "/button-release-sfx.mp3"));
+                SetRef(so, "_typewriterBlipClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_typewriter_blip.wav", AudioBlacksiteRoot + "/typewriter-click-hold-sfx.mp3"));
+                SetRef(so, "_viewToggleClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_view_toggle.wav", AudioBlacksiteRoot + "/button-release-sfx.mp3"));
+                SetRef(so, "_flashlightToggleClip", LoadAudioClipOrFallback(AudioSciFiUiRoot + "/sfx_flashlight_toggle.wav", AudioBlacksiteRoot + "/flashlight_toggle_sfx.mp3"));
                 SetRef(so, "_heartbeatClip", LoadAudioClip(AudioRoot + "/tick.mp3"));
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();
             return am;
+        }
+
+        private static AudioClip LoadAudioClipOrFallback(string primaryPath, string fallbackPath)
+        {
+            AudioClip primary = LoadAudioClip(primaryPath);
+            return primary != null ? primary : LoadAudioClip(fallbackPath);
         }
 
         private static AudioSource EnsureChildAudioSource(Transform parent, string name, bool loop, bool playOnAwake, float volume)
@@ -2588,7 +3028,7 @@ namespace EscapeRoom.App.Editor
             {
                 PrefabCipherLockPath, PrefabDoorPath, PrefabKeycardPath, PrefabLaserBeamPath,
                 PrefabDronePath, PrefabClueBoardPath, PrefabShapeHolderPath, PrefabEmergencyBeaconPath,
-                PrefabWalkieTalkiePath, PrefabPlayerRigPath, PrefabMenuBackdropPath, PrefabRoom01Path, PrefabRoom07Path
+                PrefabWalkieTalkiePath, PrefabHackableComputerPath, PrefabPlayerRigPath, PrefabMenuBackdropPath, PrefabRoom01Path, PrefabRoom07Path
             };
 
             foreach (string prefabPath in prefabsToAudit)
@@ -2867,6 +3307,52 @@ namespace EscapeRoom.App.Editor
             }
         }
 
+        private static void StripAllColliders(GameObject go)
+        {
+            if (go == null)
+            {
+                return;
+            }
+
+            Collider[] colliders = go.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                if (colliders[i] != null)
+                {
+                    DestroyImmediate(colliders[i]);
+                }
+            }
+        }
+
+        private static void EnsureFittedBoxCollider(GameObject go)
+        {
+            if (go == null)
+            {
+                return;
+            }
+
+            Collider[] existing = go.GetComponentsInChildren<Collider>(true);
+            if (existing != null && existing.Length > 0)
+            {
+                return;
+            }
+
+            if (!TryComputeRendererBounds(go, out Bounds worldBounds))
+            {
+                return;
+            }
+
+            BoxCollider col = go.AddComponent<BoxCollider>();
+            col.center = go.transform.InverseTransformPoint(worldBounds.center);
+            Vector3 worldSize = worldBounds.size;
+            Vector3 localScale = go.transform.lossyScale;
+            Vector3 localSize = Quaternion.Inverse(go.transform.rotation) * worldSize;
+            col.size = new Vector3(
+                Mathf.Abs(localSize.x) / Mathf.Max(0.0001f, Mathf.Abs(localScale.x)),
+                Mathf.Abs(localSize.y) / Mathf.Max(0.0001f, Mathf.Abs(localScale.y)),
+                Mathf.Abs(localSize.z) / Mathf.Max(0.0001f, Mathf.Abs(localScale.z)));
+        }
+
         private static bool TryComputeRendererBounds(GameObject go, out Bounds bounds)
         {
             Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
@@ -3009,6 +3495,328 @@ namespace EscapeRoom.App.Editor
                 }
                 current = next;
             }
+        }
+
+        public static void RunStage1CoreRefreshStatic(Action<string> logger)
+        {
+            BlacksiteStage1BuilderWindow helper = CreateInstance<BlacksiteStage1BuilderWindow>();
+            try
+            {
+                helper.BuildPlayerRigPrefab();
+                helper.BuildRoom01Prefab();
+                helper.BuildRoom07Prefab();
+                helper.WireScenesAndAudio();
+                AssetDatabase.SaveAssets();
+                if (logger != null)
+                {
+                    logger("[Stage1 Refresh] Rebuilt PlayerRig (10 single-step footsteps), Room_01, Room_07, and AudioManager (16 Sci-Fi SFX).");
+                }
+            }
+            finally
+            {
+                DestroyImmediate(helper);
+            }
+        }
+
+        private static Material EnsureSciFiPropDarkPbrMaterial()
+        {
+            const string matPath = MaterialsRoot + "/Mat_SciFiProp_DarkPBR.mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+            if (mat == null)
+            {
+                mat = new Material(urpLit);
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            else if (mat.shader != urpLit)
+            {
+                mat.shader = urpLit;
+            }
+
+            Texture2D baseTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Models/SciFi_Props/Textures/T_Trim_03_Dark.png");
+            Texture2D normTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Models/SciFi_Props/Textures/T_Trim_03_Normal.png");
+            mat.SetColor("_BaseColor", baseTex != null ? new Color(0.88f, 0.92f, 0.96f, 1f) : new Color(0.20f, 0.24f, 0.30f, 1f));
+            if (baseTex != null) mat.SetTexture("_BaseMap", baseTex);
+            if (normTex != null)
+            {
+                mat.SetTexture("_BumpMap", normTex);
+                mat.EnableKeyword("_NORMALMAP");
+            }
+            mat.SetFloat("_Metallic", 0.55f);
+            mat.SetFloat("_Smoothness", 0.45f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static GameObject SpawnControlPanelCentered(
+            GameObject controlPanelFbx, Material cpMat, Transform parent, string name, Vector3 targetCenterXZ, float rotY)
+        {
+            if (controlPanelFbx == null) return null;
+            GameObject cp = InstantiateOrCreateFallback(controlPanelFbx, parent, name, PrimitiveType.Cube, cpMat, Vector3.one);
+            cp.transform.localPosition = Vector3.zero;
+            cp.transform.localRotation = Quaternion.identity;
+            cp.transform.localScale = Vector3.one;
+
+            if (TryComputeRendererBounds(cp, out Bounds b) && b.size.y > 0.001f)
+            {
+                float scale = 1.35f / b.size.y;
+                cp.transform.localScale = Vector3.one * scale;
+            }
+
+            if (cpMat != null)
+            {
+                ForceApplyMaterial(cp, cpMat);
+            }
+
+            cp.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+            cp.transform.localPosition = targetCenterXZ;
+
+            if (TryComputeRendererBounds(cp, out Bounds scaled))
+            {
+                Vector3 targetWorld = parent.TransformPoint(targetCenterXZ);
+                Vector3 delta = new Vector3(
+                    targetWorld.x - scaled.center.x,
+                    parent.position.y - scaled.min.y,
+                    targetWorld.z - scaled.center.z);
+                cp.transform.position += delta;
+
+                if (cp.GetComponentInChildren<Collider>(true) == null && TryComputeRendererBounds(cp, out Bounds b2))
+                {
+                    BoxCollider box = cp.AddComponent<BoxCollider>();
+                    box.center = cp.transform.InverseTransformPoint(b2.center);
+                    Vector3 localSize = cp.transform.InverseTransformVector(b2.size);
+                    box.size = new Vector3(Mathf.Abs(localSize.x), Mathf.Abs(localSize.y), Mathf.Abs(localSize.z));
+                }
+            }
+
+            return cp;
+        }
+
+        private static GameObject SpawnCenteredGrounded(GameObject prefab, Transform parent, Vector3 targetCenterXZ, Vector3 localEuler, Material overrideMat)
+        {
+            if (prefab == null) return null;
+            GameObject inst = PrefabUtility.InstantiatePrefab(prefab, parent) as GameObject;
+            if (inst == null) inst = Object.Instantiate(prefab, parent);
+            inst.transform.localRotation = Quaternion.Euler(localEuler);
+            inst.transform.localPosition = targetCenterXZ;
+
+            if (overrideMat != null)
+            {
+                ForceApplyMaterial(inst, overrideMat);
+            }
+
+            if (TryComputeRendererBounds(inst, out Bounds b))
+            {
+                Vector3 targetWorld = parent.TransformPoint(targetCenterXZ);
+                Vector3 delta = new Vector3(
+                    targetWorld.x - b.center.x,
+                    parent.position.y - b.min.y,
+                    targetWorld.z - b.center.z);
+                inst.transform.position += delta;
+            }
+
+            return inst;
+        }
+
+        private static GameObject SpawnPivotNormalizedProp(
+            GameObject prefab,
+            Transform parent,
+            string wrapperName,
+            Vector3 targetSizeMeters,
+            bool groundOnY)
+        {
+            if (prefab == null) return null;
+
+            GameObject wrapper = new GameObject(wrapperName);
+            if (parent != null) wrapper.transform.SetParent(parent, false);
+
+            GameObject pivot = new GameObject("NormalizePivot");
+            pivot.transform.SetParent(wrapper.transform, false);
+            pivot.transform.localPosition = Vector3.zero;
+            pivot.transform.localRotation = Quaternion.identity;
+            pivot.transform.localScale = Vector3.one;
+
+            GameObject modelRoot = PrefabUtility.InstantiatePrefab(prefab, pivot.transform) as GameObject;
+            if (modelRoot == null) modelRoot = Object.Instantiate(prefab, pivot.transform);
+            modelRoot.name = prefab.name;
+            modelRoot.transform.localPosition = Vector3.zero;
+
+            if (TryComputeExactMeshBounds(wrapper.transform, pivot, out Bounds rawBounds))
+            {
+                float scale = float.MaxValue;
+                bool hasConstraint = false;
+                if (targetSizeMeters.x > 0.0001f && rawBounds.size.x > 0.0001f) { scale = Mathf.Min(scale, targetSizeMeters.x / rawBounds.size.x); hasConstraint = true; }
+                if (targetSizeMeters.y > 0.0001f && rawBounds.size.y > 0.0001f) { scale = Mathf.Min(scale, targetSizeMeters.y / rawBounds.size.y); hasConstraint = true; }
+                if (targetSizeMeters.z > 0.0001f && rawBounds.size.z > 0.0001f) { scale = Mathf.Min(scale, targetSizeMeters.z / rawBounds.size.z); hasConstraint = true; }
+                if (!hasConstraint || scale <= 0f || float.IsInfinity(scale) || float.IsNaN(scale)) scale = 1f;
+
+                pivot.transform.localScale = Vector3.one * scale;
+                if (TryComputeExactMeshBounds(wrapper.transform, pivot, out Bounds scaledBounds))
+                {
+                    pivot.transform.localPosition = new Vector3(
+                        -scaledBounds.center.x,
+                        groundOnY ? -scaledBounds.min.y : -scaledBounds.center.y,
+                        -scaledBounds.center.z);
+                }
+            }
+
+            return wrapper;
+        }
+
+        private static void ApplySciFiComputerMaterials(GameObject computerRoot)
+        {
+            if (computerRoot == null) return;
+            Material matBody = AssetDatabase.LoadAssetAtPath<Material>(ComputersAndWalkieMaterialsRoot + "/Mat_SciFiComputer_Body.mat");
+            Material matScreen = AssetDatabase.LoadAssetAtPath<Material>(ComputersAndWalkieMaterialsRoot + "/Mat_SciFiComputer_Screen.mat");
+            Material matKeys = AssetDatabase.LoadAssetAtPath<Material>(ComputersAndWalkieMaterialsRoot + "/Mat_SciFiComputer_Keys.mat");
+            Material matKeyboard = AssetDatabase.LoadAssetAtPath<Material>(ComputersAndWalkieMaterialsRoot + "/Mat_SciFiComputer_Keyboard.mat");
+
+            Renderer[] renderers = computerRoot.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Renderer r = renderers[i];
+                if (r == null) continue;
+                Material[] existing = r.sharedMaterials;
+                int len = existing != null && existing.Length > 0 ? existing.Length : 1;
+                Material[] next = new Material[len];
+                for (int s = 0; s < len; s++)
+                {
+                    string n = (existing != null && s < existing.Length && existing[s] != null)
+                        ? existing[s].name.ToLowerInvariant()
+                        : string.Empty;
+                    Material chosen = null;
+                    if (n.Contains("screen")) chosen = matScreen;
+                    else if (n.Contains("keys")) chosen = matKeys;
+                    else if (n.Contains("keyboard")) chosen = matKeyboard;
+                    else if (n.Contains("computer") || s == 0) chosen = matBody;
+
+                    next[s] = chosen != null ? chosen : (matBody != null ? matBody : existing[s]);
+                }
+                r.sharedMaterials = next;
+            }
+        }
+
+        public static void CaptureRoom01OptionBShots()
+        {
+            GameObject roomPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabRoom01Path);
+            if (roomPrefab == null)
+            {
+                return;
+            }
+
+            string outDir = @"C:\Users\Admin\.gemini\antigravity\brain\03673417-b941-4fd3-8b53-b846a6f4d15e\scratch\room1_optionb_shots";
+            Directory.CreateDirectory(outDir);
+
+            Scene previewScene = EditorSceneManager.NewPreviewScene();
+            Material prevSky = RenderSettings.skybox;
+            AmbientMode prevMode = RenderSettings.ambientMode;
+            Color prevAmb = RenderSettings.ambientLight;
+            bool prevFog = RenderSettings.fog;
+            try
+            {
+                RenderSettings.skybox = null;
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.048f, 0.068f, 0.098f, 1f);
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogColor = new Color(0.016f, 0.026f, 0.038f, 1f);
+                RenderSettings.fogDensity = 0.011f;
+
+                GameObject inst = PrefabUtility.InstantiatePrefab(roomPrefab, previewScene) as GameObject;
+                if (inst == null)
+                {
+                    inst = Object.Instantiate(roomPrefab);
+                    SceneManager.MoveGameObjectToScene(inst, previewScene);
+                }
+
+                VolumeProfile gameplayProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolGameplayPath);
+                if (gameplayProfile != null)
+                {
+                    GameObject volGo = new GameObject("PreviewVolume");
+                    SceneManager.MoveGameObjectToScene(volGo, previewScene);
+                    Volume vol = volGo.AddComponent<Volume>();
+                    vol.isGlobal = true;
+                    vol.sharedProfile = gameplayProfile;
+                }
+
+                GameObject camGo = new GameObject("PreviewCam");
+                SceneManager.MoveGameObjectToScene(camGo, previewScene);
+                Camera cam = camGo.AddComponent<Camera>();
+                cam.scene = previewScene;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.016f, 0.026f, 0.038f, 1f);
+                cam.nearClipPlane = 0.05f;
+                cam.farClipPlane = 80f;
+                cam.allowHDR = true;
+                var camData = camGo.AddComponent<UniversalAdditionalCameraData>();
+                camData.renderPostProcessing = true;
+
+                SavePreviewShot(cam, new Vector3(2.65f, 1.48f, 5.10f), new Vector3(0.95f, 0.96f, 4.42f), 58f, Path.Combine(outDir, "01_guard_desk_computer_walkie.png"));
+                SavePreviewShot(cam, new Vector3(1.80f, 3.60f, 1.80f), new Vector3(6.80f, 1.40f, 7.60f), 68f, Path.Combine(outDir, "02_room1_overview.png"));
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(previewScene);
+                RenderSettings.skybox = prevSky;
+                RenderSettings.ambientMode = prevMode;
+                RenderSettings.ambientLight = prevAmb;
+                RenderSettings.fog = prevFog;
+            }
+        }
+
+        private static void SavePreviewShot(Camera cam, Vector3 pos, Vector3 lookAt, float fov, string pngPath)
+        {
+            const int width = 1280;
+            const int height = 720;
+            cam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation((lookAt - pos).normalized, Vector3.up));
+            cam.fieldOfView = fov;
+            RenderTexture rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            Texture2D tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            RenderTexture prevActive = RenderTexture.active;
+            try
+            {
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                tex.Apply();
+                File.WriteAllBytes(pngPath, tex.EncodeToPNG());
+            }
+            finally
+            {
+                cam.targetTexture = null;
+                RenderTexture.active = prevActive;
+                Object.DestroyImmediate(rt);
+                Object.DestroyImmediate(tex);
+            }
+        }
+
+        private static bool TryComputeExactMeshBounds(Transform spaceRoot, GameObject go, out Bounds bounds)
+        {
+            bounds = default;
+            if (go == null) return false;
+            Matrix4x4 worldToSpace = spaceRoot != null ? spaceRoot.worldToLocalMatrix : Matrix4x4.identity;
+            bool hasAny = false;
+            MeshFilter[] filters = go.GetComponentsInChildren<MeshFilter>(true);
+            for (int i = 0; i < filters.Length; i++)
+            {
+                MeshFilter mf = filters[i];
+                if (mf == null || mf.sharedMesh == null) continue;
+                Bounds lb = mf.sharedMesh.bounds;
+                if (lb.size.sqrMagnitude < 1e-10f) continue;
+                Matrix4x4 toSpace = worldToSpace * mf.transform.localToWorldMatrix;
+                Vector3 mn = lb.min;
+                Vector3 mx = lb.max;
+                for (int ix = 0; ix < 2; ix++)
+                for (int iy = 0; iy < 2; iy++)
+                for (int iz = 0; iz < 2; iz++)
+                {
+                    Vector3 p = toSpace.MultiplyPoint3x4(new Vector3(ix == 0 ? mn.x : mx.x, iy == 0 ? mn.y : mx.y, iz == 0 ? mn.z : mx.z));
+                    if (!hasAny) { bounds = new Bounds(p, Vector3.zero); hasAny = true; }
+                    else bounds.Encapsulate(p);
+                }
+            }
+            return hasAny;
         }
 
         private static Color ParseHex(string hex)

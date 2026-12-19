@@ -33,6 +33,7 @@ namespace EscapeRoom.App.Builder
 
         private Vector3 _backDoorClosedLocalPos;
         private bool _hasCachedBackDoorLocalPos;
+        private GameObject _instantSealBlocker;
 
         public Transform EntryAnchor => _entryAnchor;
         public Transform ExitAnchor => _exitAnchor;
@@ -114,6 +115,7 @@ namespace EscapeRoom.App.Builder
                 if (colliders == null || colliders.Length == 0)
                 {
                     BoxCollider autoCol = _backEntryDoor.AddComponent<BoxCollider>();
+                    autoCol.center = new Vector3(0f, 1.5f, 0f);
                     autoCol.size = new Vector3(2.4f, 3.0f, 0.35f);
                 }
                 else
@@ -127,6 +129,9 @@ namespace EscapeRoom.App.Builder
                     }
                 }
 
+                // Instant blocking collider at closed threshold prevents backward fall into void during 0.35s animation.
+                EnsureInstantSealBlockerActive(true);
+
                 LeanTween.cancel(_backEntryDoor);
                 if (animate)
                 {
@@ -137,6 +142,41 @@ namespace EscapeRoom.App.Builder
                 {
                     _backEntryDoor.transform.localPosition = _backDoorClosedLocalPos;
                 }
+            }
+            else
+            {
+                EnsureInstantSealBlockerActive(false);
+            }
+        }
+
+        private void EnsureInstantSealBlockerActive(bool isActive)
+        {
+            if (_instantSealBlocker == null)
+            {
+                if (!isActive)
+                {
+                    return;
+                }
+
+                Transform parent = _backEntryDoor != null && _backEntryDoor.transform.parent != null
+                    ? _backEntryDoor.transform.parent
+                    : transform;
+
+                GameObject blocker = new GameObject("__BackEntrySealCollider");
+                blocker.layer = 0;
+                blocker.transform.SetParent(parent, false);
+                blocker.transform.localPosition = _backDoorClosedLocalPos;
+                blocker.transform.localRotation = _backEntryDoor != null ? _backEntryDoor.transform.localRotation : Quaternion.identity;
+
+                BoxCollider box = blocker.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, 1.5f, 0f);
+                box.size = new Vector3(2.4f, 3.2f, 0.35f);
+                _instantSealBlocker = blocker;
+            }
+
+            if (_instantSealBlocker.activeSelf != isActive)
+            {
+                _instantSealBlocker.SetActive(isActive);
             }
         }
 

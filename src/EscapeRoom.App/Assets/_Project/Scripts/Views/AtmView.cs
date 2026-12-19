@@ -1,15 +1,17 @@
+using System.Collections;
 using EscapeRoom.App.Interaction;
 using EscapeRoom.App.UI;
 using EscapeRoom.Core.Enums;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace EscapeRoom.App.Views
 {
     /// <summary>
     /// Lớp View cho Bảng khóa an ninh (Cipher Lock / Keypad gắn tường):
     /// Thực thi IInteractableView (Seam #1), cache _defaultPanelScale tránh phình màn hình,
-    /// hỗ trợ đổi beacon sang màu Emerald #10B981 khi khớp ngàm.
+    /// xoay núm vặn khi thao tác, rung khung máy khi bị khóa, và pulse Emerald #10B981 khi khớp ngàm.
     /// </summary>
     public class AtmView : MonoBehaviour, IInteractableView
     {
@@ -17,27 +19,41 @@ namespace EscapeRoom.App.Views
         private const string DefaultBeaconName = "ColorBeacon";
 
         private static readonly Color MatchedEmeraldColor = new Color(0.063f, 0.725f, 0.506f, 1f);
+        private static readonly Color DeniedRedColor = new Color(1f, 0.18f, 0.18f, 1f);
 
         [SerializeField] private GameObject _screenPanel;
         [SerializeField] private TMP_Text _screenText;
         [SerializeField] private MeshRenderer _accentRenderer;
         [SerializeField] private Light _matchBeaconLight;
         [SerializeField] private Transform _chassisTransform;
+        [SerializeField] private Transform _dialTransform;
+        [SerializeField] private Vector3 _dialStepEuler = new Vector3(0f, 0f, 90f);
         [SerializeField] private float _tweenDuration = 0.25f;
 
         private string _atmId = string.Empty;
         private AtmColor _atmColor = AtmColor.Green;
+        private string _basePromptMessage = string.Empty;
+        private string _liveSlotSummary = string.Empty;
         private Vector3 _defaultPanelScale = Vector3.one;
         private Vector3 _defaultChassisScale = Vector3.one;
+        private Vector3 _defaultChassisLocalPos = Vector3.zero;
         private Vector3 _defaultAccentScale = Vector3.one;
         private Vector3 _defaultAccentLocalPos = Vector3.zero;
+        private Vector3 _dialBaseLocalEuler = Vector3.zero;
+        private int _dialStepCount;
         private float _idlePhase;
+        private float _accentPopEndTime;
         private Material _defaultAccentMaterial;
         private Color _defaultBeaconLightColor = Color.white;
+        private float _defaultBeaconLightIntensity = 3.5f;
         private bool _hasDefaultLightColor;
         private bool _isPromptVisible;
         private bool _isLocked;
         private bool _isMatched;
+        private Graphic[] _screenGraphics;
+        private Color[] _defaultScreenGraphicColors;
+        private Coroutine _flashCoroutine;
+        private Coroutine _shakeCoroutine;
 
         public string AtmId => _atmId;
         public bool IsPromptVisible => _isPromptVisible;
@@ -54,11 +70,18 @@ namespace EscapeRoom.App.Views
             {
                 Vector3 currentScale = _screenPanel.transform.localScale;
                 _defaultPanelScale = currentScale == Vector3.zero ? Vector3.one : currentScale;
+                CacheScreenGraphicColors();
             }
 
             if (_chassisTransform != null)
             {
                 _defaultChassisScale = _chassisTransform.localScale;
+                _defaultChassisLocalPos = _chassisTransform.localPosition;
+            }
+
+            if (_dialTransform != null)
+            {
+                _dialBaseLocalEuler = _dialTransform.localEulerAngles;
             }
 
             if (_accentRenderer != null)
@@ -71,10 +94,46 @@ namespace EscapeRoom.App.Views
             if (_matchBeaconLight != null)
             {
                 _defaultBeaconLightColor = _matchBeaconLight.color;
+                _defaultBeaconLightIntensity = _matchBeaconLight.intensity;
                 _hasDefaultLightColor = true;
             }
 
             HideImmediate();
+        }
+
+        private void OnDestroy()
+        {
+            if (_flashCoroutine != null)
+            {
+                StopCoroutine(_flashCoroutine);
+                _flashCoroutine = null;
+            }
+
+            if (_shakeCoroutine != null)
+            {
+                StopCoroutine(_shakeCoroutine);
+                _shakeCoroutine = null;
+            }
+
+            if (_dialTransform != null)
+            {
+                LeanTween.cancel(_dialTransform.gameObject);
+            }
+
+            if (_chassisTransform != null)
+            {
+                LeanTween.cancel(_chassisTransform.gameObject);
+            }
+
+            if (_screenPanel != null)
+            {
+                LeanTween.cancel(_screenPanel);
+            }
+
+            if (_accentRenderer != null)
+            {
+                LeanTween.cancel(_accentRenderer.gameObject);
+            }
         }
 
         private void Update()
@@ -91,11 +150,14 @@ namespace EscapeRoom.App.Views
             pos.y += wave * (_isMatched ? 0.024f : 0.014f);
             _accentRenderer.transform.localPosition = pos;
 
-            float pulse = 1f + wave * (_isMatched ? 0.08f : 0.04f);
-            _accentRenderer.transform.localScale = new Vector3(
-                _defaultAccentScale.x * pulse,
-                _defaultAccentScale.y * (1f + wave * 0.12f),
-                _defaultAccentScale.z * pulse);
+            if (Time.time >= _accentPopEndTime)
+            {
+                float pulse = 1f + wave * (_isMatched ? 0.08f : 0.04f);
+                _accentRenderer.transform.localScale = new Vector3(
+                    _defaultAccentScale.x * pulse,
+                    _defaultAccentScale.y * (1f + wave * 0.12f),
+                    _defaultAccentScale.z * pulse);
+            }
         }
 
         public void Initialize(string atmId, AtmColor color, Material accentMaterial)
@@ -104,6 +166,7 @@ namespace EscapeRoom.App.Views
             _atmColor = color;
             _defaultAccentMaterial = accentMaterial;
             _isMatched = false;
+            _liveSlotSummary = string.Empty;
 
             ApplyColorHint(accentMaterial);
             if (_matchBeaconLight != null && _hasDefaultLightColor)
@@ -111,12 +174,20 @@ namespace EscapeRoom.App.Views
                 _matchBeaconLight.color = _defaultBeaconLightColor;
             }
 
-            SetPromptText($"Khóa {LockTextLocalizer.ColorToVietnamese(color)}");
+            _basePromptMessage = $"Khóa {LockTextLocalizer.ColorToVietnamese(color)}";
+            RefreshScreenText();
             HideImmediate();
+        }
+
+        public void SetLiveSlotSummary(string summaryText)
+        {
+            _liveSlotSummary = summaryText ?? string.Empty;
+            RefreshScreenText();
         }
 
         public void SetMatchState(bool isMatched, Material matchedMaterial, Material defaultMaterial = null)
         {
+            bool newlyMatched = !_isMatched && isMatched;
             _isMatched = isMatched;
             Material targetMat = isMatched
                 ? (matchedMaterial != null ? matchedMaterial : _defaultAccentMaterial)
@@ -132,6 +203,11 @@ namespace EscapeRoom.App.Views
                 _matchBeaconLight.color = isMatched
                     ? MatchedEmeraldColor
                     : (_hasDefaultLightColor ? _defaultBeaconLightColor : Color.white);
+            }
+
+            if (newlyMatched && gameObject.activeInHierarchy)
+            {
+                PlayMatchedLockInEffects();
             }
         }
 
@@ -162,9 +238,25 @@ namespace EscapeRoom.App.Views
 
             if (_accentRenderer != null)
             {
+                _accentPopEndTime = Time.time + 0.22f;
                 LeanTween.cancel(_accentRenderer.gameObject);
                 _accentRenderer.transform.localScale = _defaultAccentScale * (success ? 1.35f : 1.15f);
                 LeanTween.scale(_accentRenderer.gameObject, _defaultAccentScale, 0.20f).setEaseOutQuad();
+            }
+
+            if (success)
+            {
+                if (_dialTransform != null)
+                {
+                    _dialStepCount++;
+                    LeanTween.cancel(_dialTransform.gameObject);
+                    Vector3 targetEuler = _dialBaseLocalEuler + _dialStepEuler * _dialStepCount;
+                    LeanTween.rotateLocal(_dialTransform.gameObject, targetEuler, 0.24f).setEaseOutBack();
+                }
+            }
+            else
+            {
+                TriggerDeniedShakeAndFlash();
             }
         }
 
@@ -198,9 +290,28 @@ namespace EscapeRoom.App.Views
 
         public void SetPromptText(string message)
         {
-            if (_screenText != null)
+            _basePromptMessage = LockTextLocalizer.Localize(message ?? string.Empty);
+            RefreshScreenText();
+        }
+
+        private void RefreshScreenText()
+        {
+            if (_screenText == null)
             {
-                _screenText.text = LockTextLocalizer.Localize(message ?? string.Empty);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(_liveSlotSummary))
+            {
+                _screenText.text = _basePromptMessage;
+            }
+            else if (string.IsNullOrWhiteSpace(_basePromptMessage))
+            {
+                _screenText.text = _liveSlotSummary;
+            }
+            else
+            {
+                _screenText.text = $"{_basePromptMessage}\n{_liveSlotSummary}";
             }
         }
 
@@ -267,6 +378,208 @@ namespace EscapeRoom.App.Views
                 {
                     _chassisTransform = chassis;
                 }
+            }
+
+            if (_dialTransform == null)
+            {
+                _dialTransform = FindChildRecursive(transform, "DialCore");
+                if (_dialTransform == null)
+                {
+                    _dialTransform = FindChildRecursive(transform, "RotateDial");
+                }
+            }
+        }
+
+        private void PlayMatchedLockInEffects()
+        {
+            if (_chassisTransform != null)
+            {
+                LeanTween.cancel(_chassisTransform.gameObject);
+                _chassisTransform.localScale = _defaultChassisScale * 1.06f;
+                LeanTween.scale(_chassisTransform.gameObject, _defaultChassisScale, 0.28f).setEaseOutBack();
+            }
+
+            if (_accentRenderer != null)
+            {
+                _accentPopEndTime = Time.time + 0.34f;
+                LeanTween.cancel(_accentRenderer.gameObject);
+                _accentRenderer.transform.localScale = _defaultAccentScale * 1.55f;
+                LeanTween.scale(_accentRenderer.gameObject, _defaultAccentScale, 0.32f).setEaseOutBack();
+            }
+
+            if (_screenPanel != null && _isPromptVisible)
+            {
+                LeanTween.cancel(_screenPanel);
+                _screenPanel.transform.localScale = _defaultPanelScale * 1.18f;
+                LeanTween.scale(_screenPanel, _defaultPanelScale, 0.24f).setEaseOutBack();
+            }
+
+            StartFlashRoutine(MatchedEmeraldColor, 0.34f, boostLightIntensity: true);
+        }
+
+        private void TriggerDeniedShakeAndFlash()
+        {
+            if (!gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            if (_chassisTransform != null)
+            {
+                if (_shakeCoroutine != null)
+                {
+                    StopCoroutine(_shakeCoroutine);
+                    _chassisTransform.localPosition = _defaultChassisLocalPos;
+                }
+
+                _shakeCoroutine = StartCoroutine(LateralShakeCoroutine());
+            }
+
+            StartFlashRoutine(DeniedRedColor, 0.22f, boostLightIntensity: false);
+        }
+
+        private IEnumerator LateralShakeCoroutine()
+        {
+            const float duration = 0.22f;
+            const float amplitude = 0.025f;
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / duration);
+                float damping = 1f - progress;
+                float offsetX = Mathf.Sin(progress * Mathf.PI * 6f) * amplitude * damping;
+                if (_chassisTransform != null)
+                {
+                    _chassisTransform.localPosition = _defaultChassisLocalPos + new Vector3(offsetX, 0f, 0f);
+                }
+
+                yield return null;
+            }
+
+            if (_chassisTransform != null)
+            {
+                _chassisTransform.localPosition = _defaultChassisLocalPos;
+            }
+
+            _shakeCoroutine = null;
+        }
+
+        private void StartFlashRoutine(Color flashColor, float duration, bool boostLightIntensity)
+        {
+            if (!gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            if (_flashCoroutine != null)
+            {
+                StopCoroutine(_flashCoroutine);
+                RestoreFlashColors();
+            }
+
+            _flashCoroutine = StartCoroutine(FlashBeaconAndScreenCoroutine(flashColor, duration, boostLightIntensity));
+        }
+
+        private IEnumerator FlashBeaconAndScreenCoroutine(Color flashColor, float duration, bool boostLightIntensity)
+        {
+            if (_matchBeaconLight != null)
+            {
+                _matchBeaconLight.color = flashColor;
+                if (boostLightIntensity)
+                {
+                    _matchBeaconLight.intensity = _defaultBeaconLightIntensity * 2.2f;
+                }
+            }
+
+            if (_screenGraphics != null && _defaultScreenGraphicColors != null)
+            {
+                for (int i = 0; i < _screenGraphics.Length; i++)
+                {
+                    Graphic g = _screenGraphics[i];
+                    if (g != null)
+                    {
+                        g.color = Color.Lerp(_defaultScreenGraphicColors[i], flashColor, 0.72f);
+                    }
+                }
+            }
+
+            float elapsed = 0f;
+            Color targetBeaconColor = _isMatched
+                ? MatchedEmeraldColor
+                : (_hasDefaultLightColor ? _defaultBeaconLightColor : Color.white);
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                if (_matchBeaconLight != null)
+                {
+                    _matchBeaconLight.color = Color.Lerp(flashColor, targetBeaconColor, t);
+                    if (boostLightIntensity)
+                    {
+                        _matchBeaconLight.intensity = Mathf.Lerp(
+                            _defaultBeaconLightIntensity * 2.2f,
+                            _defaultBeaconLightIntensity,
+                            t);
+                    }
+                }
+
+                if (_screenGraphics != null && _defaultScreenGraphicColors != null)
+                {
+                    for (int i = 0; i < _screenGraphics.Length; i++)
+                    {
+                        Graphic g = _screenGraphics[i];
+                        if (g != null)
+                        {
+                            Color peak = Color.Lerp(_defaultScreenGraphicColors[i], flashColor, 0.72f);
+                            g.color = Color.Lerp(peak, _defaultScreenGraphicColors[i], t);
+                        }
+                    }
+                }
+
+                yield return null;
+            }
+
+            RestoreFlashColors();
+            _flashCoroutine = null;
+        }
+
+        private void RestoreFlashColors()
+        {
+            if (_matchBeaconLight != null)
+            {
+                _matchBeaconLight.color = _isMatched
+                    ? MatchedEmeraldColor
+                    : (_hasDefaultLightColor ? _defaultBeaconLightColor : Color.white);
+                _matchBeaconLight.intensity = _defaultBeaconLightIntensity;
+            }
+
+            if (_screenGraphics != null && _defaultScreenGraphicColors != null)
+            {
+                for (int i = 0; i < _screenGraphics.Length; i++)
+                {
+                    if (_screenGraphics[i] != null)
+                    {
+                        _screenGraphics[i].color = _defaultScreenGraphicColors[i];
+                    }
+                }
+            }
+        }
+
+        private void CacheScreenGraphicColors()
+        {
+            if (_screenPanel == null)
+            {
+                return;
+            }
+
+            _screenGraphics = _screenPanel.GetComponentsInChildren<Graphic>(includeInactive: true);
+            _defaultScreenGraphicColors = new Color[_screenGraphics.Length];
+            for (int i = 0; i < _screenGraphics.Length; i++)
+            {
+                _defaultScreenGraphicColors[i] = _screenGraphics[i] != null ? _screenGraphics[i].color : Color.white;
             }
         }
 

@@ -25,12 +25,27 @@ namespace EscapeRoom.App.Builder
         public Vector3 WorldOrigin { get; set; }
         public GameObject DoorInstance { get; set; }
         public GameObject ClueBoardInstance { get; set; }
+        public HackableComputerView HackableComputer { get; set; }
         public List<GameObject> ShapeHolderInstances { get; } = new List<GameObject>();
         public List<EmergencyBeaconLight> EmergencyBeacons { get; } = new List<EmergencyBeaconLight>();
         public Dictionary<string, GameObject> AtmInstances { get; } = new Dictionary<string, GameObject>();
         public Dictionary<string, GameObject> KeycardInstances { get; } = new Dictionary<string, GameObject>();
         public Dictionary<string, GameObject> LaserInstances { get; } = new Dictionary<string, GameObject>();
         public Dictionary<string, GameObject> DroneInstances { get; } = new Dictionary<string, GameObject>();
+        public List<Material> RuntimeMaterials { get; } = new List<Material>();
+
+        public void DisposeRuntimeMaterials()
+        {
+            for (int i = 0; i < RuntimeMaterials.Count; i++)
+            {
+                if (RuntimeMaterials[i] != null)
+                {
+                    UnityEngine.Object.Destroy(RuntimeMaterials[i]);
+                }
+            }
+
+            RuntimeMaterials.Clear();
+        }
     }
 
     /// <summary>
@@ -80,6 +95,16 @@ namespace EscapeRoom.App.Builder
 
         private void OnDestroy()
         {
+            if (_currentContainer != null)
+            {
+                _currentContainer.DisposeRuntimeMaterials();
+            }
+
+            if (_nextContainer != null)
+            {
+                _nextContainer.DisposeRuntimeMaterials();
+            }
+
             if (_runtimeEmeraldFallback != null)
             {
                 Destroy(_runtimeEmeraldFallback);
@@ -221,6 +246,12 @@ namespace EscapeRoom.App.Builder
                 {
                     container.EmergencyBeacons.AddRange(bakedBeacons);
                 }
+
+                container.HackableComputer = container.RoomInstance.GetComponentInChildren<HackableComputerView>(includeInactive: true);
+                if (container.HackableComputer != null)
+                {
+                    container.HackableComputer.Initialize(levelData.LevelId, alreadyHacked: false);
+                }
             }
 
             container.DoorInstance = SpawnDoor(levelData, root.transform, worldOrigin, container);
@@ -263,7 +294,71 @@ namespace EscapeRoom.App.Builder
                 _nextContainer.RoomAnchors.SetBackEntryDoorActive(false, animate: false);
             }
 
+            InitializePreloadedVisuals(_nextContainer, nextDto);
             return _nextContainer;
+        }
+
+        private void InitializePreloadedVisuals(BuiltLevelContainer container, LevelDataDto dto)
+        {
+            if (container == null || dto == null)
+            {
+                return;
+            }
+
+            // Initialize ShapeHolderViews to each slot's initial shape so preloaded room doesn't show 4 overlapping shapes.
+            if (dto.TargetShapes != null)
+            {
+                for (int i = 0; i < container.ShapeHolderInstances.Count && i < dto.TargetShapes.Count; i++)
+                {
+                    GameObject holderObj = container.ShapeHolderInstances[i];
+                    if (holderObj == null) continue;
+                    ShapeHolderView holderView = holderObj.GetComponent<ShapeHolderView>();
+                    if (holderView == null) continue;
+
+                    ShapeType initialShape = ShapeType.Cube;
+                    if (dto.Atms != null)
+                    {
+                        for (int a = 0; a < dto.Atms.Count; a++)
+                        {
+                            if (dto.Atms[a] != null && dto.Atms[a].TargetSlotIndex == i)
+                            {
+                                initialShape = dto.Atms[a].InitialShape;
+                                break;
+                            }
+                        }
+                    }
+
+                    holderView.SetShape(initialShape);
+                }
+            }
+
+            // Initialize AtmView beacon colors so preloaded locks match their real colors immediately.
+            if (dto.Atms != null)
+            {
+                for (int i = 0; i < dto.Atms.Count; i++)
+                {
+                    AtmConfigDto atmCfg = dto.Atms[i];
+                    if (atmCfg != null && container.AtmInstances.TryGetValue(atmCfg.Id, out GameObject atmObj) && atmObj != null)
+                    {
+                        AtmView atmView = atmObj.GetComponent<AtmView>();
+                        if (atmView != null)
+                        {
+                            atmView.Initialize(atmCfg.Id, atmCfg.Color, GetMaterialForColor(atmCfg.Color));
+                        }
+                    }
+                }
+            }
+
+            // Silence preloaded Drone 3D fan loops until the room is actually promoted.
+            foreach (KeyValuePair<string, GameObject> pair in container.DroneInstances)
+            {
+                if (pair.Value == null) continue;
+                DroneView droneView = pair.Value.GetComponent<DroneView>();
+                if (droneView != null)
+                {
+                    droneView.SetAudioSilenced(true);
+                }
+            }
         }
 
         public BuiltLevelContainer PromoteNextRoom(LevelDataDto nextDto = null)
@@ -279,12 +374,27 @@ namespace EscapeRoom.App.Builder
             EnsureBackEntrySealed(promoted, nextDto, animate: true);
             Physics.SyncTransforms();
 
+            foreach (KeyValuePair<string, GameObject> pair in promoted.DroneInstances)
+            {
+                if (pair.Value == null) continue;
+                DroneView droneView = pair.Value.GetComponent<DroneView>();
+                if (droneView != null)
+                {
+                    droneView.SetAudioSilenced(false);
+                }
+            }
+
             _currentContainer = promoted;
             _nextContainer = null;
 
-            if (previousContainer != null && previousContainer.LevelRoot != null)
+            if (previousContainer != null)
             {
-                Destroy(previousContainer.LevelRoot);
+                previousContainer.DisposeRuntimeMaterials();
+                if (previousContainer.LevelRoot != null)
+                {
+                    // Delay destruction by 0.45s so no void window exists while BackEntryDoor finishes sliding down.
+                    Destroy(previousContainer.LevelRoot, 0.45f);
+                }
             }
 
             return _currentContainer;
@@ -349,6 +459,7 @@ namespace EscapeRoom.App.Builder
                     }
 
                     rend.sharedMaterial = mat;
+                    container.RuntimeMaterials.Add(mat);
                 }
             }
         }
@@ -382,7 +493,7 @@ namespace EscapeRoom.App.Builder
             Material brightMat = shader != null ? new Material(shader) : null;
             if (brightMat != null)
             {
-                Color daylight = new Color(0.96f, 0.97f, 1.0f, 1f);
+                Color daylight = new Color(0.96f, 0.98f, 1.0f, 1f);
                 if (brightMat.HasProperty("_BaseColor"))
                 {
                     brightMat.SetColor("_BaseColor", daylight);
@@ -395,13 +506,15 @@ namespace EscapeRoom.App.Builder
                 if (brightMat.HasProperty("_EmissionColor"))
                 {
                     brightMat.EnableKeyword("_EMISSION");
-                    brightMat.SetColor("_EmissionColor", new Color(0.55f, 0.6f, 0.68f, 1f));
+                    brightMat.SetColor("_EmissionColor", daylight * 2.2f);
                 }
+
+                _currentContainer.RuntimeMaterials.Add(brightMat);
             }
 
-            const float w = 4.4f;
-            const float h = 3.8f;
-            const float d = 4.2f;
+            const float w = 4.6f;
+            const float h = 4.0f;
+            const float d = 4.6f;
             const float t = 0.25f;
 
             CreateChamberWall(chamber.transform, "Floor", new Vector3(0f, -t * 0.5f, d * 0.5f), new Vector3(w, t, d), brightMat);
@@ -415,9 +528,9 @@ namespace EscapeRoom.App.Builder
             lightObj.transform.localPosition = new Vector3(0f, h - 0.8f, d * 0.5f);
             Light pt = lightObj.AddComponent<Light>();
             pt.type = LightType.Point;
-            pt.color = new Color(1.0f, 0.97f, 0.9f);
-            pt.intensity = 4.5f;
-            pt.range = 10f;
+            pt.color = new Color(1.0f, 0.98f, 0.92f);
+            pt.intensity = 32f;
+            pt.range = 14f;
 
             Physics.SyncTransforms();
         }
@@ -441,9 +554,13 @@ namespace EscapeRoom.App.Builder
 
         public void ClearCurrentLevel()
         {
-            if (_currentContainer != null && _currentContainer.LevelRoot != null)
+            if (_currentContainer != null)
             {
-                Destroy(_currentContainer.LevelRoot);
+                _currentContainer.DisposeRuntimeMaterials();
+                if (_currentContainer.LevelRoot != null)
+                {
+                    Destroy(_currentContainer.LevelRoot);
+                }
             }
 
             _currentContainer = null;
@@ -452,9 +569,13 @@ namespace EscapeRoom.App.Builder
 
         public void ClearNextRoom()
         {
-            if (_nextContainer != null && _nextContainer.LevelRoot != null)
+            if (_nextContainer != null)
             {
-                Destroy(_nextContainer.LevelRoot);
+                _nextContainer.DisposeRuntimeMaterials();
+                if (_nextContainer.LevelRoot != null)
+                {
+                    Destroy(_nextContainer.LevelRoot);
+                }
             }
 
             _nextContainer = null;
@@ -576,6 +697,12 @@ namespace EscapeRoom.App.Builder
 
         private GameObject SpawnClueBoard(LevelDataDto levelData, Transform parent, Vector3 worldOrigin, BuiltLevelContainer container)
         {
+            // Stage 3A: Rooms with a HackableComputerView replace wall text ClueBoards with interactive Hologram terminals.
+            if (container != null && container.HackableComputer != null)
+            {
+                return null;
+            }
+
             if (_clueBoardPrefab == null)
             {
                 return null;
@@ -720,7 +847,55 @@ namespace EscapeRoom.App.Builder
 
                 GameObject laserObj = Instantiate(_laserBeamPrefab, pos, rot, parent);
                 laserObj.name = laserCfg.Id;
+                FitLaserVisualSpan(laserObj, laserCfg);
                 container.LaserInstances[laserCfg.Id] = laserObj;
+            }
+        }
+
+        private static void FitLaserVisualSpan(GameObject laserObj, LaserConfigDto laserCfg)
+        {
+            if (laserObj == null || laserCfg == null || laserCfg.Size == null)
+            {
+                return;
+            }
+
+            float desiredSpan = Mathf.Max(laserCfg.Size.X, laserCfg.Size.Z);
+            if (desiredSpan <= 0.4f || Mathf.Abs(desiredSpan - 5.4f) < 0.25f)
+            {
+                return;
+            }
+
+            float beamWidth = Mathf.Max(0.4f, desiredSpan - 0.04f);
+            float halfPylon = beamWidth * 0.5f;
+
+            Transform pylonL = laserObj.transform.Find("Pylon_L");
+            if (pylonL != null)
+            {
+                Vector3 p = pylonL.localPosition;
+                p.x = -halfPylon;
+                pylonL.localPosition = p;
+            }
+
+            Transform pylonR = laserObj.transform.Find("Pylon_R");
+            if (pylonR != null)
+            {
+                Vector3 p = pylonR.localPosition;
+                p.x = halfPylon;
+                pylonR.localPosition = p;
+            }
+
+            Transform beamVisual = laserObj.transform.Find("BeamVisual");
+            if (beamVisual != null)
+            {
+                foreach (Transform beam in beamVisual)
+                {
+                    if (beam != null && beam.name.StartsWith("Beam_", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Vector3 s = beam.localScale;
+                        s.x = beamWidth;
+                        beam.localScale = s;
+                    }
+                }
             }
         }
 
@@ -741,6 +916,11 @@ namespace EscapeRoom.App.Builder
 
                 GameObject droneObj = Instantiate(_dronePrefab, startPos, Quaternion.identity, parent);
                 droneObj.name = droneCfg.Id;
+                DroneView droneView = droneObj.GetComponent<DroneView>();
+                if (droneView != null)
+                {
+                    droneView.ConfigureRadar(droneCfg.AlertRadius, droneCfg.CatchRadius, droneCfg.Difficulty);
+                }
                 container.DroneInstances[droneCfg.Id] = droneObj;
             }
         }

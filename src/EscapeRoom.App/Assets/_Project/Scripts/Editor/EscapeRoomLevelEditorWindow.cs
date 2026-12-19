@@ -631,7 +631,12 @@ namespace EscapeRoom.App.EditorTools
             Renderer renderer = go.GetComponent<Renderer>();
             if (renderer != null)
             {
-                Material mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null)
+                {
+                    shader = Shader.Find("Standard");
+                }
+                Material mat = new Material(shader);
                 mat.color = color;
                 renderer.sharedMaterial = mat;
             }

@@ -1,116 +1,161 @@
 {
-    "LevelId":  "LV05",
-    "LevelName":  "Chương 5 - Phòng Mạch Điện",
-    "RoomPrefabName":  "Room_05",
-    "TimeLimitSeconds":  95.0,
-    "ShapeCount":  3,
-    "GridWidth":  9,
-    "GridHeight":  6,
-    "CellSize":  1.0,
-    "GridOrigin":  {
-                       "X":  0.0,
-                       "Y":  0.0,
-                       "Z":  0.0
-                   },
-    "PlayerSpawn":  {
-                        "X":  1.5,
-                        "Y":  0.2,
-                        "Z":  1.2
-                    },
-    "DoorPosition":  {
-                         "X":  4.5,
-                         "Y":  1.25,
-                         "Z":  5.6
-                     },
-    "DoorTriggerSize":  {
-                            "X":  2.0,
-                            "Y":  2.5,
-                            "Z":  1.5
-                        },
-    "ClueText":  "Có một trụ xoay cùng lúc hai cột, hãy chỉnh nó trước rồi mới chỉnh trụ đơn. Mã cửa từ trái sang: con mắt tròn, ống trụ, con mắt tròn.",
-    "TargetShapes":  [
-                         "Sphere",
-                         "Cylinder",
-                         "Sphere"
-                     ],
-    "BlockedCells":  [
-
-                     ],
-    "Atms":  [
-                 {
-                     "Id":  "ATM_GREEN",
-                     "Color":  "Green",
-                     "Position":  {
-                                      "X":  1.5,
-                                      "Y":  0.0,
-                                      "Z":  3.5
-                                  },
-                     "RotationY":  90.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  0,
-                     "InitialShape":  "Cube",
-                     "RequiredKeycardId":  "",
-                     "LinkedSlotIndices":  [
-                                               1
-                                           ]
-                 },
-                 {
-                     "Id":  "ATM_RED",
-                     "Color":  "Red",
-                     "Position":  {
-                                      "X":  4.5,
-                                      "Y":  0.0,
-                                      "Z":  2.0
-                                  },
-                     "RotationY":  0.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  1,
-                     "InitialShape":  "Cube",
-                     "RequiredKeycardId":  "",
-                     "LinkedSlotIndices":  [
-
-                                           ]
-                 },
-                 {
-                     "Id":  "ATM_PURPLE",
-                     "Color":  "Purple",
-                     "Position":  {
-                                      "X":  7.5,
-                                      "Y":  0.0,
-                                      "Z":  3.5
-                                  },
-                     "RotationY":  -90.0,
-                     "TriggerSize":  {
-                                         "X":  1.8,
-                                         "Y":  2.2,
-                                         "Z":  1.8
-                                     },
-                     "TargetSlotIndex":  2,
-                     "InitialShape":  "Cube",
-                     "RequiredKeycardId":  "",
-                     "LinkedSlotIndices":  [
-
-                                           ]
-                 }
-             ],
-    "Keycards":  [
-
-                 ],
-    "Lasers":  [
-
-               ],
-    "Drones":  [
-
-               ],
-    "LoreTitle":  "Ký ức móc vào nhau",
-    "LoreText":  "Dây điện bò kín trần nhà như rễ cây.\n“Xóa một ký ức thì ký ức bên cạnh cũng lung lay. Tôi nối các trụ theo đúng cách đó.” — K.",
-    "RadioIntro":  "Mạch điện ở đây nối chéo kỳ lắm — có trạm xoay một phát nhảy liền hai cột. Nhớ thử chỉnh trạm nối dây trước rồi hẵng chỉnh trạm đơn nhé."
+    "LevelId": "LV05",
+    "LevelName": "Phân Khu C1 - Phòng Mạch Điện",
+    "RoomPrefabName": "Room_05",
+    "TimeLimitSeconds": 135.0,
+    "ShapeCount": 3,
+    "GridWidth": 18,
+    "GridHeight": 12,
+    "CellSize": 1.0,
+    "GridOrigin": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+    },
+    "PlayerSpawn": {
+        "X": 3.0,
+        "Y": 0.05,
+        "Z": 2.2
+    },
+    "DoorPosition": {
+        "X": 15.0,
+        "Y": 1.25,
+        "Z": 11.6
+    },
+    "DoorTriggerSize": {
+        "X": 2.4,
+        "Y": 2.8,
+        "Z": 1.6
+    },
+    "ClueText": "Có một bảng khóa xoay cùng lúc hai cột. Bạn hãy chỉnh bảng đó trước, rồi mới chỉnh các bảng khóa đơn. Mã cửa từ trái sang phải: Khối Cầu, Khối Trụ, Khối Cầu.",
+    "TargetShapes": [
+        "Sphere",
+        "Cylinder",
+        "Sphere"
+    ],
+    "BlockedCells": [
+        {
+            "X": 0,
+            "Z": 6
+        },
+        {
+            "X": 1,
+            "Z": 6
+        },
+        {
+            "X": 2,
+            "Z": 6
+        },
+        {
+            "X": 3,
+            "Z": 6
+        },
+        {
+            "X": 4,
+            "Z": 6
+        },
+        {
+            "X": 5,
+            "Z": 6
+        },
+        {
+            "X": 12,
+            "Z": 6
+        },
+        {
+            "X": 13,
+            "Z": 6
+        },
+        {
+            "X": 14,
+            "Z": 6
+        },
+        {
+            "X": 15,
+            "Z": 6
+        },
+        {
+            "X": 16,
+            "Z": 6
+        },
+        {
+            "X": 17,
+            "Z": 6
+        },
+        {
+            "X": 6,
+            "Z": 6
+        },
+        {
+            "X": 11,
+            "Z": 6
+        }
+    ],
+    "Atms": [
+        {
+            "Id": "ATM_GREEN",
+            "Color": "Green",
+            "Position": {
+                "X": 0.48,
+                "Y": 0.0,
+                "Z": 9.0
+            },
+            "RotationY": 90.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 0,
+            "InitialShape": "Cube",
+            "RequiredKeycardId": "",
+            "LinkedSlotIndices": [
+                1
+            ]
+        },
+        {
+            "Id": "ATM_RED",
+            "Color": "Red",
+            "Position": {
+                "X": 9.0,
+                "Y": 0.0,
+                "Z": 11.52
+            },
+            "RotationY": 180.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 1,
+            "InitialShape": "Cube",
+            "RequiredKeycardId": "",
+            "LinkedSlotIndices": []
+        },
+        {
+            "Id": "ATM_PURPLE",
+            "Color": "Purple",
+            "Position": {
+                "X": 17.52,
+                "Y": 0.0,
+                "Z": 3.0
+            },
+            "RotationY": -90.0,
+            "TriggerSize": {
+                "X": 2.2,
+                "Y": 2.2,
+                "Z": 2.2
+            },
+            "TargetSlotIndex": 2,
+            "InitialShape": "Cube",
+            "RequiredKeycardId": "",
+            "LinkedSlotIndices": []
+        }
+    ],
+    "Keycards": [],
+    "Lasers": [],
+    "Drones": [],
+    "LoreTitle": "Ký ức móc vào nhau",
+    "LoreText": "Dây điện bò kín trên trần nhà như rễ cây.\n“Xóa một ký ức thì ký ức bên cạnh cũng lung lay theo. Tôi nối các trụ với nhau cũng theo cách đó.” — K.",
+    "RadioIntro": "Chào mừng đến trạm biến áp, nơi dây điện bị nối chéo lung tung. Bảng khóa Xanh lá làm hai cột đổi hình cùng lúc, nên cậu chỉnh nó cho khớp trước, rồi mới chỉnh bảng khóa Đỏ."
 }

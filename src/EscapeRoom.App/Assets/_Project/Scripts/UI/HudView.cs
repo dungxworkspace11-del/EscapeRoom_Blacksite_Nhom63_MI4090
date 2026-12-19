@@ -34,6 +34,10 @@ namespace EscapeRoom.App.UI
         public event Action OnToggleDroneAiClicked;
         public event Action OnToggleScoringClicked;
         public event Action OnCloseJournalClicked;
+        public event Action<string> OnSaveNewSlotRequested;
+        public event Action<string, string> OnOverwriteSlotRequested;
+        public event Action<string> OnLoadSlotRequested;
+        public event Action<string> OnDeleteSlotRequested;
 
         [Header("Fonts")]
         [SerializeField] private TMP_FontAsset _titleFont;
@@ -44,6 +48,10 @@ namespace EscapeRoom.App.UI
         [SerializeField] private RadioCommsView _radioCommsView;
         [SerializeField] private ToastView _toastView;
         [SerializeField] private ClueInspectOverlay _clueInspectOverlay;
+        [SerializeField] private SaveSlotMenuModal _saveSlotMenuModal;
+        [SerializeField] private ComputerHologramModal _computerHologramModal;
+        [SerializeField] private WalkiePhoneOverlay _walkiePhoneOverlay;
+        [SerializeField] private AdminConsoleOverlay _adminConsoleOverlay;
 
         private AudioManager _audioManager;
         private UnityInputAdapter _inputAdapter;
@@ -70,17 +78,21 @@ namespace EscapeRoom.App.UI
         private Image _keycardChipBg;
         private TMP_Text _inventoryText;
         private TMP_Text _objectiveText;
+        private GameObject _crosshairPromptPill;
         private TMP_Text _crosshairPromptText;
         private Image _crosshairImage;
         private GameObject _keycapBarRoot;
         private TMP_Text _pauseStatusText;
         private GameObject _victoryEpilogueBox;
+        private ScrollRect _victoryEpilogueScroll;
         private TMP_Text _victorySummaryText;
         private TMP_Text _victoryEpilogueText;
         private TMP_Text _gameOverSummaryText;
         private TMP_Text _laserDeathReasonText;
         private Button _nextLevelButton;
         private bool _hasRadio = true;
+        private string _currentLevelId = "LV01";
+        private string _currentLevelName = string.Empty;
 
         // 2-Column RPG Codex Journal State
         private readonly List<LevelLoreEntry> _journalEntries = new List<LevelLoreEntry>();
@@ -89,6 +101,8 @@ namespace EscapeRoom.App.UI
         private TMP_Text _journalSelectedHeader;
         private TMP_Text _journalLoreBodyText;
         private TMP_Text _journalClueCalloutText;
+        private ScrollRect _journalLoreScroll;
+        private ScrollRect _journalClueScroll;
         private string _selectedJournalLevelId = string.Empty;
 
         private Action _laserRetryCallback;
@@ -99,6 +113,7 @@ namespace EscapeRoom.App.UI
         private TMP_Text _scoringButtonLabel;
         private bool _suppressVictoryOverlay;
         private bool _isLaserDeathVisible;
+        private bool _isHudHiddenForCapture;
         private float _lastTimerPulseSec = -1f;
         private readonly Dictionary<InputActionType, TMP_Text> _keyButtonLabels = new Dictionary<InputActionType, TMP_Text>();
         private InputActionType? _listeningAction;
@@ -118,12 +133,80 @@ namespace EscapeRoom.App.UI
             }
         }
 
+        public SaveSlotMenuModal SaveSlotMenuModal
+        {
+            get
+            {
+                EnsureStage3Modals();
+                return _saveSlotMenuModal;
+            }
+        }
+
+        public ComputerHologramModal ComputerHologramModal
+        {
+            get
+            {
+                EnsureStage3Modals();
+                return _computerHologramModal;
+            }
+        }
+
+        public WalkiePhoneOverlay WalkiePhoneOverlay
+        {
+            get
+            {
+                EnsureStage3Modals();
+                return _walkiePhoneOverlay;
+            }
+        }
+
+        public AdminConsoleOverlay AdminConsoleOverlay
+        {
+            get
+            {
+                EnsureStage3Modals();
+                return _adminConsoleOverlay;
+            }
+        }
+
+        public void SetCaptureHideHud(bool hidden)
+        {
+            _isHudHiddenForCapture = hidden;
+            AdminModeService.IsHudHiddenForCapture = hidden;
+
+            if (_hudRoot != null)
+            {
+                bool inspectOpen = (_clueInspectOverlay != null && _clueInspectOverlay.IsOpen)
+                                   || (_computerHologramModal != null && _computerHologramModal.IsOpen);
+                bool phoneOpen = _walkiePhoneOverlay != null && _walkiePhoneOverlay.IsOpen;
+                SetActiveSafe(_hudRoot, !hidden && !inspectOpen && !phoneOpen && !_isLaserDeathVisible);
+            }
+
+            if (_hudCanvas != null)
+            {
+                Transform toastStack = _hudCanvas.transform.Find("ToastStack");
+                if (toastStack != null)
+                {
+                    SetActiveSafe(toastStack.gameObject, !hidden);
+                }
+            }
+
+            if (_adminConsoleOverlay != null)
+            {
+                _adminConsoleOverlay.SyncPersistentWidgets();
+            }
+        }
+
         public RadioCommsView RadioCommsView => _radioCommsView;
         public ToastView ToastView => _toastView;
 
         private void Awake()
         {
             BuildUiHierarchy();
+            if (LoadingScreenOverlay.Instance != null)
+            {
+                LoadingScreenOverlay.Instance.SetFonts(_titleFont, _bodyFont, _monoFont);
+            }
         }
 
         private void Update()
@@ -157,9 +240,10 @@ namespace EscapeRoom.App.UI
             if (toastView != null)
             {
                 _toastView = toastView;
-                if (_hudRoot != null)
+                _toastView.SetFonts(_bodyFont, _monoFont);
+                if (_hudCanvas != null)
                 {
-                    _toastView.BuildIntoParent(_hudRoot.transform);
+                    _toastView.BuildIntoParent(_hudCanvas.transform);
                 }
             }
         }
@@ -173,6 +257,8 @@ namespace EscapeRoom.App.UI
         public void SetLevelHeader(string levelId, string levelName, bool hasNextLevel)
         {
             _isLaserDeathVisible = false;
+            _currentLevelId = string.IsNullOrWhiteSpace(levelId) ? "LV01" : levelId.Trim().ToUpperInvariant();
+            _currentLevelName = levelName ?? string.Empty;
             SetActiveSafe(_laserDeathOverlay, false);
 
             if (_levelTitleText != null)
@@ -228,7 +314,7 @@ namespace EscapeRoom.App.UI
 
             string viewLabel = viewMode == PlayerViewMode.FirstPerson ? "FPS" : "TPS";
             string lightLabel = flashlightOn ? "Bật" : "Tắt";
-            sb.Append($"• Góc nhìn: {viewLabel} [V]  |  Đèn: {lightLabel} [F]");
+            sb.Append($"• [Shift] Chạy  |  {viewLabel} [V]  |  Đèn: {lightLabel} [F]");
             _objectiveText.text = sb.ToString();
         }
 
@@ -258,7 +344,14 @@ namespace EscapeRoom.App.UI
             {
                 string localized = LockTextLocalizer.Localize(promptMessage);
                 bool show = inRange && !string.IsNullOrWhiteSpace(localized);
-                _crosshairPromptText.gameObject.SetActive(show);
+                if (_crosshairPromptPill != null)
+                {
+                    _crosshairPromptPill.SetActive(show);
+                }
+                else
+                {
+                    _crosshairPromptText.gameObject.SetActive(show);
+                }
                 _crosshairPromptText.text = show ? localized : string.Empty;
                 _crosshairPromptText.color = isLocked
                     ? UiElementFactory.AmberAccentColor
@@ -293,14 +386,32 @@ namespace EscapeRoom.App.UI
             SetActiveSafe(_pauseOverlay, false);
             SetActiveSafe(_settingsOverlay, false);
             SetActiveSafe(_journalOverlay, false);
+            if (_walkiePhoneOverlay != null && _walkiePhoneOverlay.IsOpen) _walkiePhoneOverlay.Close();
+            if (_computerHologramModal != null && _computerHologramModal.IsOpen) _computerHologramModal.Close();
+            if (_saveSlotMenuModal != null && _saveSlotMenuModal.IsOpen) _saveSlotMenuModal.Close();
             SetActiveSafe(_victoryOverlay, false);
             SetActiveSafe(_gameOverOverlay, false);
             SetActiveSafe(_laserDeathOverlay, true);
             if (_laserDeathAnim != null) _laserDeathAnim.PlayShow();
         }
 
+        public void AppendKaiLog(string speaker, string message)
+        {
+            EnsureStage3Modals();
+            if (_walkiePhoneOverlay != null)
+            {
+                _walkiePhoneOverlay.AppendKaiLog(speaker, message);
+            }
+        }
+
         public void SetJournalEntries(IReadOnlyList<LevelLoreEntry> entries)
         {
+            EnsureStage3Modals();
+            if (_walkiePhoneOverlay != null)
+            {
+                _walkiePhoneOverlay.SetLoreEntries(entries);
+            }
+
             _journalEntries.Clear();
             if (entries != null)
             {
@@ -321,23 +432,33 @@ namespace EscapeRoom.App.UI
             else
             {
                 if (_journalSelectedHeader != null) _journalSelectedHeader.text = "CHƯA MỞ KHÓA HỒ SƠ";
-                if (_journalLoreBodyText != null) _journalLoreBodyText.text = "Hãy khám phá các bảng ghi chú trong phân khu để lưu lại nhật ký.";
+                if (_journalLoreBodyText != null) _journalLoreBodyText.text = "Hãy khám phá các máy tính phân khu để lưu lại dữ liệu.";
                 if (_journalClueCalloutText != null) _journalClueCalloutText.text = "Chưa có manh mối giải mã.";
             }
         }
 
         public void SetJournalOpen(bool isOpen)
         {
-            SetActiveSafe(_journalOverlay, isOpen);
-            if (isOpen && _journalAnim != null)
+            EnsureStage3Modals();
+            SetActiveSafe(_journalOverlay, false);
+
+            if (_walkiePhoneOverlay != null)
             {
-                _journalAnim.PlayShow();
+                if (isOpen && !_walkiePhoneOverlay.IsOpen)
+                {
+                    _walkiePhoneOverlay.Open(_currentLevelId);
+                }
+                else if (!isOpen && _walkiePhoneOverlay.IsOpen)
+                {
+                    _walkiePhoneOverlay.Close();
+                }
             }
 
             if (_hudRoot != null)
             {
-                bool inspectOpen = _clueInspectOverlay != null && _clueInspectOverlay.IsOpen;
-                SetActiveSafe(_hudRoot, !isOpen && !inspectOpen && !_isLaserDeathVisible);
+                bool inspectOpen = (_clueInspectOverlay != null && _clueInspectOverlay.IsOpen)
+                                   || (_computerHologramModal != null && _computerHologramModal.IsOpen);
+                SetActiveSafe(_hudRoot, !isOpen && !inspectOpen && !_isLaserDeathVisible && !_isHudHiddenForCapture);
             }
         }
 
@@ -345,8 +466,8 @@ namespace EscapeRoom.App.UI
         {
             if (_hudRoot != null)
             {
-                bool journalOpen = _journalOverlay != null && _journalOverlay.activeSelf;
-                SetActiveSafe(_hudRoot, !isOpen && !journalOpen && !_isLaserDeathVisible);
+                bool phoneOpen = _walkiePhoneOverlay != null && _walkiePhoneOverlay.IsOpen;
+                SetActiveSafe(_hudRoot, !isOpen && !phoneOpen && !_isLaserDeathVisible && !_isHudHiddenForCapture);
             }
         }
 
@@ -391,6 +512,10 @@ namespace EscapeRoom.App.UI
                 }
                 _victoryEpilogueText.gameObject.SetActive(hasEpilogue);
                 _victoryEpilogueText.text = hasEpilogue ? epilogue : string.Empty;
+                if (_victoryEpilogueScroll != null)
+                {
+                    _victoryEpilogueScroll.verticalNormalizedPosition = 1f;
+                }
             }
         }
 
@@ -502,8 +627,10 @@ namespace EscapeRoom.App.UI
                 return;
             }
 
-            bool inspectOpen = _clueInspectOverlay != null && _clueInspectOverlay.IsOpen;
-            SetActiveSafe(_hudRoot, effectiveState == GameStateType.Playing && !inspectOpen && !_isLaserDeathVisible);
+            bool inspectOpen = (_clueInspectOverlay != null && _clueInspectOverlay.IsOpen)
+                               || (_computerHologramModal != null && _computerHologramModal.IsOpen);
+            bool phoneOpen = _walkiePhoneOverlay != null && _walkiePhoneOverlay.IsOpen;
+            SetActiveSafe(_hudRoot, effectiveState == GameStateType.Playing && !inspectOpen && !phoneOpen && !_isLaserDeathVisible && !_isHudHiddenForCapture);
 
             bool showPause = effectiveState == GameStateType.Paused && !_isLaserDeathVisible;
             SetActiveSafe(_pauseOverlay, showPause);
@@ -511,6 +638,10 @@ namespace EscapeRoom.App.UI
 
             SetActiveSafe(_settingsOverlay, false);
             SetActiveSafe(_journalOverlay, false);
+            if (effectiveState != GameStateType.Paused && _saveSlotMenuModal != null && _saveSlotMenuModal.IsOpen)
+            {
+                _saveSlotMenuModal.Close();
+            }
 
             bool showVictory = effectiveState == GameStateType.Victory;
             SetActiveSafe(_victoryOverlay, showVictory);
@@ -547,6 +678,7 @@ namespace EscapeRoom.App.UI
             BuildLaserDeathOverlay(_hudCanvas.transform);
 
             EnsureClueInspectOverlay();
+            EnsureStage3Modals();
 
             if (_radioCommsView != null)
             {
@@ -556,10 +688,87 @@ namespace EscapeRoom.App.UI
 
             if (_toastView != null)
             {
-                _toastView.BuildIntoParent(_hudRoot.transform);
+                _toastView.SetFonts(_bodyFont, _monoFont);
+                _toastView.BuildIntoParent(_hudCanvas.transform);
             }
 
             OnGameStateChanged(GameStateType.Playing);
+        }
+
+        private void EnsureStage3Modals()
+        {
+            if (_hudCanvas == null)
+            {
+                BuildUiHierarchy();
+                return;
+            }
+
+            if (_saveSlotMenuModal == null)
+            {
+                _saveSlotMenuModal = GetComponentInChildren<SaveSlotMenuModal>(includeInactive: true);
+                if (_saveSlotMenuModal == null)
+                {
+                    _saveSlotMenuModal = gameObject.AddComponent<SaveSlotMenuModal>();
+                }
+                _saveSlotMenuModal.SetFonts(_titleFont, _bodyFont, _monoFont);
+                _saveSlotMenuModal.BuildIntoParent(_hudCanvas.transform);
+                _saveSlotMenuModal.OnSaveNewRequested += name => OnSaveNewSlotRequested?.Invoke(name);
+                _saveSlotMenuModal.OnOverwriteRequested += (slotId, name) => OnOverwriteSlotRequested?.Invoke(slotId, name);
+                _saveSlotMenuModal.OnLoadRequested += slotId => OnLoadSlotRequested?.Invoke(slotId);
+                _saveSlotMenuModal.OnDeleteRequested += slotId => OnDeleteSlotRequested?.Invoke(slotId);
+            }
+
+            if (_computerHologramModal == null)
+            {
+                _computerHologramModal = GetComponentInChildren<ComputerHologramModal>(includeInactive: true);
+                if (_computerHologramModal == null)
+                {
+                    _computerHologramModal = gameObject.AddComponent<ComputerHologramModal>();
+                }
+                _computerHologramModal.SetFonts(_titleFont, _bodyFont, _monoFont);
+                _computerHologramModal.BuildIntoParent(_hudCanvas.transform);
+            }
+
+            if (_walkiePhoneOverlay == null)
+            {
+                _walkiePhoneOverlay = GetComponentInChildren<WalkiePhoneOverlay>(includeInactive: true);
+                if (_walkiePhoneOverlay == null)
+                {
+                    _walkiePhoneOverlay = gameObject.AddComponent<WalkiePhoneOverlay>();
+                }
+                _walkiePhoneOverlay.SetFonts(_titleFont, _bodyFont, _monoFont);
+                _walkiePhoneOverlay.BuildIntoParent(_hudCanvas.transform);
+                _walkiePhoneOverlay.OnClosed += () => OnCloseJournalClicked?.Invoke();
+            }
+
+            if (_adminConsoleOverlay == null)
+            {
+                _adminConsoleOverlay = GetComponentInChildren<AdminConsoleOverlay>(includeInactive: true);
+                if (_adminConsoleOverlay == null)
+                {
+                    _adminConsoleOverlay = gameObject.AddComponent<AdminConsoleOverlay>();
+                }
+                _adminConsoleOverlay.SetFonts(_titleFont, _bodyFont, _monoFont);
+                _adminConsoleOverlay.BuildIntoParent(_hudCanvas.transform);
+            }
+        }
+
+        private string BuildDefaultSaveDisplayName()
+        {
+            string sectorLabel = string.IsNullOrWhiteSpace(_currentLevelName)
+                ? _currentLevelId
+                : $"{_currentLevelId} - {_currentLevelName}";
+            return $"{sectorLabel} ({DateTime.Now:HH:mm})";
+        }
+
+        private void OpenSaveSlotManagerFromPause()
+        {
+            PlayClick();
+            EnsureStage3Modals();
+            if (_saveSlotMenuModal != null)
+            {
+                _saveSlotMenuModal.Open(SaveSlotMenuMode.SaveAndLoad, BuildDefaultSaveDisplayName());
+            }
         }
 
         private void EnsureClueInspectOverlay()
@@ -594,7 +803,7 @@ namespace EscapeRoom.App.UI
             rootRect.offsetMax = Vector2.zero;
 
             // 1. Top-Left Mission Cyber Card
-            GameObject missionCard = UiElementFactory.CreateGlassCard(_hudRoot.transform, "MissionCrtCard", 410f, 166f, UiElementFactory.CyanAccentColor);
+            GameObject missionCard = UiElementFactory.CreateGlassCard(_hudRoot.transform, "MissionCrtCard", 420f, 196f, UiElementFactory.CyanAccentColor);
             RectTransform missionRect = missionCard.GetComponent<RectTransform>();
             missionRect.anchorMin = new Vector2(0f, 1f);
             missionRect.anchorMax = new Vector2(0f, 1f);
@@ -612,9 +821,13 @@ namespace EscapeRoom.App.UI
 
             _inventoryText = UiElementFactory.CreateText(chipObj.transform, "InventoryText", "THẺ TỪ: CHƯA CÓ", 13f, TextAlignmentOptions.MidlineLeft, UiElementFactory.MutedSlateColor, 22f, _monoFont);
             _inventoryText.fontStyle = FontStyles.Bold;
+            _inventoryText.textWrappingMode = TextWrappingModes.NoWrap;
+            _inventoryText.overflowMode = TextOverflowModes.Ellipsis;
             StretchWithPadding(_inventoryText.rectTransform, 10f, 2f);
 
-            _objectiveText = UiElementFactory.CreateText(missionCard.transform, "ObjectiveText", "• Khớp khóa mật mã: 0/3", 15f, TextAlignmentOptions.TopLeft, UiElementFactory.BoneCreamColor, 78f, _bodyFont);
+            _objectiveText = UiElementFactory.CreateText(missionCard.transform, "ObjectiveText", "• Khớp khóa mật mã: 0/3", 15f, TextAlignmentOptions.TopLeft, UiElementFactory.BoneCreamColor, 96f, _bodyFont);
+            LayoutElement objLayout = _objectiveText.GetComponent<LayoutElement>();
+            objLayout.flexibleHeight = 1f;
 
             // 2. Top-Center Retro CRT Timer
             GameObject timerCapsule = UiElementFactory.CreateGlassCard(_hudRoot.transform, "TimerCrtCapsule", 168f, 58f, UiElementFactory.AmberAccentColor);
@@ -628,29 +841,49 @@ namespace EscapeRoom.App.UI
             _timerText.fontStyle = FontStyles.Bold;
             StretchWithPadding(_timerText.rectTransform, 8f, 4f);
 
-            // 3. Center Crosshair + Context Prompt
+            // 3. Center Crosshair + Compact Center Prompt Pill below crosshair
             GameObject crosshair = UiElementFactory.CreateCenteredCard(_hudRoot.transform, "Crosshair", new Color(1f, 1f, 1f, 0.72f), 5f, 5f);
             _crosshairImage = crosshair.GetComponent<Image>();
             _crosshairImage.raycastTarget = false;
 
-            GameObject promptObj = new GameObject("CrosshairPrompt");
-            promptObj.transform.SetParent(_hudRoot.transform, false);
-            RectTransform promptRect = promptObj.AddComponent<RectTransform>();
-            promptRect.anchorMin = new Vector2(0.5f, 0.5f);
-            promptRect.anchorMax = new Vector2(0.5f, 0.5f);
-            promptRect.sizeDelta = new Vector2(560f, 34f);
-            promptRect.anchoredPosition = new Vector2(0f, -32f);
+            _crosshairPromptPill = new GameObject("CrosshairPromptPill");
+            _crosshairPromptPill.transform.SetParent(_hudRoot.transform, false);
+            RectTransform pillRect = _crosshairPromptPill.AddComponent<RectTransform>();
+            pillRect.anchorMin = new Vector2(0.5f, 0.5f);
+            pillRect.anchorMax = new Vector2(0.5f, 0.5f);
+            pillRect.pivot = new Vector2(0.5f, 1f);
+            pillRect.anchoredPosition = new Vector2(0f, -20f);
 
+            Image pillBg = _crosshairPromptPill.AddComponent<Image>();
+            pillBg.color = new Color(0.024f, 0.047f, 0.078f, 0.74f);
+            pillBg.raycastTarget = false;
+
+            HorizontalLayoutGroup pillH = _crosshairPromptPill.AddComponent<HorizontalLayoutGroup>();
+            pillH.padding = new RectOffset(14, 14, 5, 5);
+            pillH.childAlignment = TextAnchor.MiddleCenter;
+            pillH.childControlWidth = true;
+            pillH.childControlHeight = true;
+            pillH.childForceExpandWidth = false;
+            pillH.childForceExpandHeight = false;
+
+            ContentSizeFitter pillFitter = _crosshairPromptPill.AddComponent<ContentSizeFitter>();
+            pillFitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            pillFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            GameObject promptObj = new GameObject("CrosshairPrompt");
+            promptObj.transform.SetParent(_crosshairPromptPill.transform, false);
             TextMeshProUGUI promptTmp = promptObj.AddComponent<TextMeshProUGUI>();
             promptTmp.text = string.Empty;
-            promptTmp.fontSize = 18f;
+            promptTmp.fontSize = 16.5f;
             promptTmp.fontStyle = FontStyles.Bold;
             promptTmp.alignment = TextAlignmentOptions.Center;
+            promptTmp.textWrappingMode = TextWrappingModes.NoWrap;
             promptTmp.color = UiElementFactory.PhosphorAmberColor;
             promptTmp.raycastTarget = false;
-            if (_bodyFont != null) promptTmp.font = _bodyFont;
+            TMP_FontAsset promptFont = _bodyFont != null ? _bodyFont : TMP_Settings.defaultFontAsset;
+            if (promptFont != null) promptTmp.font = promptFont;
             _crosshairPromptText = promptTmp;
-            promptObj.SetActive(false);
+            _crosshairPromptPill.SetActive(false);
 
             // 4. Compact Bottom-Right Shortcuts Only (No clumsy bottom actionbar!)
             _keycapBarRoot = UiElementFactory.CreateCrtInsetBox(_hudRoot.transform, "CompactShortcutCorner");
@@ -692,7 +925,7 @@ namespace EscapeRoom.App.UI
             {
                 UiElementFactory.CreateKeycapBadge(_keycapBarRoot.transform, interactKey, "Nhặt bộ đàm", _monoFont, _bodyFont);
             }
-            UiElementFactory.CreateKeycapBadge(_keycapBarRoot.transform, "J", "Sổ tay", _monoFont, _bodyFont);
+            UiElementFactory.CreateKeycapBadge(_keycapBarRoot.transform, "J", "Điện thoại", _monoFont, _bodyFont);
             UiElementFactory.CreateKeycapBadge(_keycapBarRoot.transform, pauseKey, "Menu", _monoFont, _bodyFont);
         }
 
@@ -711,8 +944,8 @@ namespace EscapeRoom.App.UI
             UiElementFactory.AddVerticalLayout(body.gameObject, 10f, 6);
 
             UiElementFactory.CreateRpgButton(body, "BtnResume", "TIẾP TỤC CHƠI", () => { PlayClick(); OnResumeClicked?.Invoke(); }, _titleFont, height: 48f, fontSize: 19f);
-            UiElementFactory.CreateRpgButton(body, "BtnSave", "LƯU TIẾN TRÌNH (JSON)", () => { PlayClick(); OnSaveClicked?.Invoke(); }, _bodyFont, height: 46f, fontSize: 18f);
-            UiElementFactory.CreateRpgButton(body, "BtnLoad", "TẢI BẢN LƯU GẦN NHẤT", () => { PlayClick(); OnLoadClicked?.Invoke(); }, _bodyFont, height: 46f, fontSize: 18f);
+            UiElementFactory.CreateRpgButton(body, "BtnSaveLoadManager", "LƯU / TẢI GAME (HỒ SƠ)", OpenSaveSlotManagerFromPause, _titleFont, height: 48f, fontSize: 18f);
+            UiElementFactory.CreateRpgButton(body, "BtnQuickSave", "LƯU NHANH (JSON)", () => { PlayClick(); OnSaveClicked?.Invoke(); }, _bodyFont, height: 44f, fontSize: 17f);
 
             Button droneBtn = UiElementFactory.CreateRpgButton(body, "BtnToggleDroneAi", "DRONE AI: EASY", () => { PlayClick(); OnToggleDroneAiClicked?.Invoke(); }, _monoFont, height: 44f, fontSize: 17f);
             Transform droneLblTf = droneBtn.transform.Find("Label");
@@ -742,7 +975,7 @@ namespace EscapeRoom.App.UI
             _settingsAnim = anim;
             UiElementFactory.AddVerticalLayout(body.gameObject, 10f, 4);
 
-            GameObject audioBox = UiElementFactory.CreateCrtInsetBox(body, "PauseAudioInset", 178f);
+            GameObject audioBox = UiElementFactory.CreateCrtInsetBox(body, "PauseAudioInset", 184f);
             UiElementFactory.AddVerticalLayout(audioBox, 8f, 14);
             UiElementFactory.CreateLabeledSlider(audioBox.transform, "BgmSlider", "Âm lượng Nhạc nền", 0.5f, OnBgmSliderChanged, _bodyFont);
             UiElementFactory.CreateLabeledSlider(audioBox.transform, "SfxSlider", "Âm lượng Hiệu ứng", 0.8f, OnSfxSliderChanged, _bodyFont);
@@ -792,23 +1025,64 @@ namespace EscapeRoom.App.UI
             split.childForceExpandWidth = false;
             split.childForceExpandHeight = true;
 
-            // Left column (Journal Chapter List with RectMask2D so text never overflows)
+            // Left column (Scrollable Journal Chapter List with RectMask2D so 10+ entries never clip)
             GameObject leftList = UiElementFactory.CreateCrtInsetBox(body, "JournalChapterList");
-            leftList.AddComponent<RectMask2D>();
             LayoutElement leftLayout = leftList.AddComponent<LayoutElement>();
             leftLayout.minWidth = 280f;
             leftLayout.preferredWidth = 290f;
 
-            VerticalLayoutGroup leftV = leftList.AddComponent<VerticalLayoutGroup>();
+            VerticalLayoutGroup leftOuterV = leftList.AddComponent<VerticalLayoutGroup>();
+            leftOuterV.spacing = 6f;
+            leftOuterV.padding = new RectOffset(10, 10, 12, 12);
+            leftOuterV.childControlWidth = true;
+            leftOuterV.childControlHeight = true;
+            leftOuterV.childForceExpandWidth = true;
+            leftOuterV.childForceExpandHeight = false;
+
+            UiElementFactory.CreateText(leftList.transform, "ListCap", "MỤC LỤC HỒ SƠ", 14f, TextAlignmentOptions.MidlineLeft, UiElementFactory.PhosphorAmberColor, 22f, _monoFont);
+
+            GameObject listScrollObj = new GameObject("ChapterScroll");
+            listScrollObj.transform.SetParent(leftList.transform, false);
+            listScrollObj.AddComponent<RectTransform>();
+            LayoutElement listScrollLayout = listScrollObj.AddComponent<LayoutElement>();
+            listScrollLayout.flexibleHeight = 1f;
+
+            ScrollRect listScroll = listScrollObj.AddComponent<ScrollRect>();
+            listScroll.horizontal = false;
+            listScroll.vertical = true;
+            listScroll.movementType = ScrollRect.MovementType.Clamped;
+            listScroll.scrollSensitivity = 30f;
+
+            GameObject listViewport = new GameObject("Viewport");
+            listViewport.transform.SetParent(listScrollObj.transform, false);
+            RectTransform listVpRt = listViewport.AddComponent<RectTransform>();
+            StretchWithPadding(listVpRt, 0f, 0f);
+            listViewport.AddComponent<RectMask2D>();
+            listScroll.viewport = listVpRt;
+
+            GameObject listContent = new GameObject("Content");
+            listContent.transform.SetParent(listViewport.transform, false);
+            RectTransform listContentRt = listContent.AddComponent<RectTransform>();
+            listContentRt.anchorMin = new Vector2(0f, 1f);
+            listContentRt.anchorMax = new Vector2(1f, 1f);
+            listContentRt.pivot = new Vector2(0.5f, 1f);
+            listContentRt.anchoredPosition = Vector2.zero;
+            listContentRt.sizeDelta = new Vector2(0f, 200f);
+
+            VerticalLayoutGroup leftV = listContent.AddComponent<VerticalLayoutGroup>();
             leftV.spacing = 6f;
-            leftV.padding = new RectOffset(10, 10, 12, 12);
+            leftV.padding = new RectOffset(0, 0, 2, 6);
             leftV.childControlWidth = true;
             leftV.childControlHeight = true;
             leftV.childForceExpandWidth = true;
             leftV.childForceExpandHeight = false;
 
-            UiElementFactory.CreateText(leftList.transform, "ListCap", "MỤC LỤC HỒ SƠ", 14f, TextAlignmentOptions.MidlineLeft, UiElementFactory.PhosphorAmberColor, 22f, _monoFont);
-            _journalListContainer = leftList.transform;
+            ContentSizeFitter listFitter = listContent.AddComponent<ContentSizeFitter>();
+            listFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            listFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            listScroll.content = listContentRt;
+
+            _journalListContainer = listContent.transform;
 
             // Right column (Ảnh 9 bottom-right multi-pane parchment aesthetic)
             GameObject rightCol = new GameObject("JournalPagesColumn");
@@ -841,6 +1115,7 @@ namespace EscapeRoom.App.UI
             scrollRect.vertical = true;
             scrollRect.movementType = ScrollRect.MovementType.Clamped;
             scrollRect.scrollSensitivity = 32f;
+            _journalLoreScroll = scrollRect;
 
             GameObject viewportObj = new GameObject("Viewport");
             viewportObj.transform.SetParent(storyPage.transform, false);
@@ -880,21 +1155,51 @@ namespace EscapeRoom.App.UI
             _journalLoreBodyText = tmp;
             scrollRect.content = contentRect;
 
-            // Bottom Clue / Tactical Analysis Spiral Note (only inside Journal [J])
+            // Bottom Clue / Tactical Analysis Spiral Note (only inside Journal [J], scrollable so 4-5 lock clues never clip)
             GameObject clueNote = UiElementFactory.CreateSpiralNoteSurface(rightCol.transform, "ClueAnalysisNote");
-            clueNote.AddComponent<RectMask2D>();
             LayoutElement clueLayout = clueNote.AddComponent<LayoutElement>();
             clueLayout.minHeight = 160f;
             clueLayout.preferredHeight = 172f;
 
-            VerticalLayoutGroup clueV = clueNote.AddComponent<VerticalLayoutGroup>();
-            clueV.padding = new RectOffset(46, 22, 16, 16);
+            ScrollRect clueScroll = clueNote.AddComponent<ScrollRect>();
+            clueScroll.horizontal = false;
+            clueScroll.vertical = true;
+            clueScroll.movementType = ScrollRect.MovementType.Clamped;
+            clueScroll.scrollSensitivity = 30f;
+            _journalClueScroll = clueScroll;
+
+            GameObject clueViewport = new GameObject("Viewport");
+            clueViewport.transform.SetParent(clueNote.transform, false);
+            RectTransform clueVpRt = clueViewport.AddComponent<RectTransform>();
+            clueVpRt.anchorMin = Vector2.zero;
+            clueVpRt.anchorMax = Vector2.one;
+            clueVpRt.offsetMin = new Vector2(46f, 14f);
+            clueVpRt.offsetMax = new Vector2(-20f, -14f);
+            clueViewport.AddComponent<RectMask2D>();
+            clueScroll.viewport = clueVpRt;
+
+            GameObject clueContent = new GameObject("Content");
+            clueContent.transform.SetParent(clueViewport.transform, false);
+            RectTransform clueContentRt = clueContent.AddComponent<RectTransform>();
+            clueContentRt.anchorMin = new Vector2(0f, 1f);
+            clueContentRt.anchorMax = new Vector2(1f, 1f);
+            clueContentRt.pivot = new Vector2(0.5f, 1f);
+            clueContentRt.anchoredPosition = Vector2.zero;
+            clueContentRt.sizeDelta = new Vector2(0f, 140f);
+
+            VerticalLayoutGroup clueV = clueContent.AddComponent<VerticalLayoutGroup>();
+            clueV.padding = new RectOffset(0, 0, 2, 6);
             clueV.childControlWidth = true;
             clueV.childControlHeight = true;
             clueV.childForceExpandWidth = true;
             clueV.childForceExpandHeight = false;
 
-            _journalClueCalloutText = UiElementFactory.CreateAutoHeightText(clueNote.transform, "ClueBody", string.Empty, 17f, TextAlignmentOptions.TopLeft, new Color(0.45f, 0.11f, 0.10f, 1f), _bodyFont);
+            ContentSizeFitter clueFitter = clueContent.AddComponent<ContentSizeFitter>();
+            clueFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            clueFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            clueScroll.content = clueContentRt;
+
+            _journalClueCalloutText = UiElementFactory.CreateAutoHeightText(clueContent.transform, "ClueBody", string.Empty, 17f, TextAlignmentOptions.TopLeft, new Color(0.45f, 0.11f, 0.10f, 1f), _bodyFont);
         }
 
         private void RebuildJournalSidebar()
@@ -905,7 +1210,7 @@ namespace EscapeRoom.App.UI
             }
 
             _journalTabFx.Clear();
-            for (int i = _journalListContainer.childCount - 1; i >= 1; i--)
+            for (int i = _journalListContainer.childCount - 1; i >= 0; i--)
             {
                 Destroy(_journalListContainer.GetChild(i).gameObject);
             }
@@ -984,6 +1289,9 @@ namespace EscapeRoom.App.UI
                     ? "<b>[GHI CHÚ GIẢI MÃ]</b>\nKhu vực này chưa ghi nhận manh mối mật mã."
                     : $"<b>[GHI CHÚ GIẢI MÃ & CHIẾN THUẬT]</b>\n{clue}";
             }
+
+            if (_journalLoreScroll != null) _journalLoreScroll.verticalNormalizedPosition = 1f;
+            if (_journalClueScroll != null) _journalClueScroll.verticalNormalizedPosition = 1f;
         }
 
         private void BuildVictoryOverlay(Transform parent)
@@ -994,7 +1302,7 @@ namespace EscapeRoom.App.UI
                 "VictoryCard",
                 "THOÁT PHÂN KHU THÀNH CÔNG",
                 640f,
-                470f,
+                540f,
                 null,
                 _titleFont,
                 UiElementFactory.EmeraldPhosphorColor);
@@ -1006,18 +1314,47 @@ namespace EscapeRoom.App.UI
             _victorySummaryText = UiElementFactory.CreateText(statsBox.transform, "Summary", "Thời gian còn lại: 0s", 19f, TextAlignmentOptions.Center, UiElementFactory.CyanAccentColor, 36f, _monoFont);
 
             _victoryEpilogueBox = UiElementFactory.CreateCrtInsetBox(body, "VictoryEpilogueInset");
-            VerticalLayoutGroup epV = _victoryEpilogueBox.AddComponent<VerticalLayoutGroup>();
-            epV.padding = new RectOffset(18, 18, 14, 14);
+            LayoutElement epLayout = _victoryEpilogueBox.AddComponent<LayoutElement>();
+            epLayout.minHeight = 140f;
+            epLayout.preferredHeight = 176f;
+            epLayout.flexibleHeight = 1f;
+
+            ScrollRect epScroll = _victoryEpilogueBox.AddComponent<ScrollRect>();
+            epScroll.horizontal = false;
+            epScroll.vertical = true;
+            epScroll.movementType = ScrollRect.MovementType.Clamped;
+            epScroll.scrollSensitivity = 30f;
+            _victoryEpilogueScroll = epScroll;
+
+            GameObject epViewport = new GameObject("Viewport");
+            epViewport.transform.SetParent(_victoryEpilogueBox.transform, false);
+            RectTransform epVpRt = epViewport.AddComponent<RectTransform>();
+            StretchWithPadding(epVpRt, 16f, 12f);
+            epViewport.AddComponent<RectMask2D>();
+            epScroll.viewport = epVpRt;
+
+            GameObject epContent = new GameObject("Content");
+            epContent.transform.SetParent(epViewport.transform, false);
+            RectTransform epContentRt = epContent.AddComponent<RectTransform>();
+            epContentRt.anchorMin = new Vector2(0f, 1f);
+            epContentRt.anchorMax = new Vector2(1f, 1f);
+            epContentRt.pivot = new Vector2(0.5f, 1f);
+            epContentRt.anchoredPosition = Vector2.zero;
+            epContentRt.sizeDelta = new Vector2(0f, 120f);
+
+            VerticalLayoutGroup epV = epContent.AddComponent<VerticalLayoutGroup>();
+            epV.padding = new RectOffset(2, 2, 2, 6);
             epV.childControlWidth = true;
             epV.childControlHeight = true;
             epV.childForceExpandWidth = true;
             epV.childForceExpandHeight = false;
 
-            ContentSizeFitter epFitter = _victoryEpilogueBox.AddComponent<ContentSizeFitter>();
+            ContentSizeFitter epFitter = epContent.AddComponent<ContentSizeFitter>();
             epFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             epFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            epScroll.content = epContentRt;
 
-            _victoryEpilogueText = UiElementFactory.CreateAutoHeightText(_victoryEpilogueBox.transform, "Epilogue", string.Empty, 17f, TextAlignmentOptions.TopLeft, UiElementFactory.BoneCreamColor, _bodyFont);
+            _victoryEpilogueText = UiElementFactory.CreateAutoHeightText(epContent.transform, "Epilogue", string.Empty, 17f, TextAlignmentOptions.TopLeft, UiElementFactory.BoneCreamColor, _bodyFont);
             _victoryEpilogueBox.SetActive(false);
 
             _nextLevelButton = UiElementFactory.CreateRpgButton(
@@ -1113,7 +1450,10 @@ namespace EscapeRoom.App.UI
             HorizontalLayoutGroup hLayout = row.AddComponent<HorizontalLayoutGroup>();
             hLayout.spacing = 12f;
             hLayout.childAlignment = TextAnchor.MiddleLeft;
+            hLayout.childControlWidth = true;
+            hLayout.childControlHeight = true;
             hLayout.childForceExpandWidth = false;
+            hLayout.childForceExpandHeight = false;
 
             LayoutElement rowLayout = row.AddComponent<LayoutElement>();
             rowLayout.minHeight = 40f;
@@ -1228,8 +1568,8 @@ namespace EscapeRoom.App.UI
                 Slider[] sliders = _settingsOverlay.GetComponentsInChildren<Slider>(includeInactive: true);
                 if (sliders.Length >= 2)
                 {
-                    sliders[0].SetValueWithoutNotify(activeAudio.BgmVolume);
-                    sliders[1].SetValueWithoutNotify(activeAudio.SfxVolume);
+                    UiElementFactory.SyncSliderVisual(sliders[0], activeAudio.BgmVolume);
+                    UiElementFactory.SyncSliderVisual(sliders[1], activeAudio.SfxVolume);
                 }
 
                 Toggle muteToggle = _settingsOverlay.GetComponentInChildren<Toggle>(includeInactive: true);

@@ -73,6 +73,21 @@ namespace EscapeRoom.App.Views
             }
         }
 
+        private void OnDestroy()
+        {
+            if (_beamMat != null)
+            {
+                Destroy(_beamMat);
+                _beamMat = null;
+            }
+
+            if (_ringMat != null)
+            {
+                Destroy(_ringMat);
+                _ringMat = null;
+            }
+        }
+
         private void Update()
         {
             if (_remainingSeconds <= 0f || _root == null || !_root.activeSelf)
@@ -174,6 +189,8 @@ namespace EscapeRoom.App.Views
             if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
             if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
             if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
             mat.renderQueue = 3000;
             return mat;
         }

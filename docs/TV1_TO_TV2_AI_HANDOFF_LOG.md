@@ -1,6 +1,6 @@
-# TV1 → TV2 AI Technical Handoff Log (`BLACKSITE-09` — Stage 2 Complete: 10/10 Unique Sectors + Regression & Gameplay Polish)
+# TV1 → TV2 AI Technical Handoff Log (`BLACKSITE-09` — Final Release: Stage 2 + Stage 3A/3B + Academic LaTeX Report)
 
-> **Purpose:** Single authoritative technical handoff for **TV2 & TV2's AI assistant** detailing every architectural invariant, file ownership boundary, Stage 1 (`LV01` + `LV07`) + **Stage 2 (`LV01..LV10` Full 10-Sector Migration, `BlacksiteStage2BuilderWindow.cs`, Stage 1 Anti-Regression & Gameplay Polish)** implementation detail, Stage 3 extension seam contract, and critical gotcha on branch `feat/seamless-classic`.
+> **Purpose:** Single authoritative technical handoff for **TV2 & TV2's AI assistant** detailing every architectural invariant, file ownership boundary, Stage 1 (`LV01` + `LV07`), Stage 2 (`LV01..LV10` Full 10-Sector Migration), and **Stage 3A / 3B + Final Release (`release/blacksite09-final`)** implementation details, extension seam contracts, and critical gotchas.
 
 ---
 
@@ -8,12 +8,12 @@
 
 | Invariant | Verified Value / Rule |
 | :--- | :--- |
-| **Git Branch / Base Commit** | `feat/seamless-classic` (branched from `feat/tv1-checklist-polish` `2828ab8`) |
+| **Git Branch / Base Commit** | `release/blacksite09-final` (commit `664e8a1` + latest handoff commit; evolved from `feat/seamless-classic`) |
 | **Unity Engine & Pipeline** | Unity `6000.3.29f1` (`96d2fe17529c`), URP `17.3.0` (`com.unity.render-pipelines.universal`) Forward+ |
 | **Core Packages** | Cinemachine `3.1.7` (`Unity.Cinemachine`), InputSystem `1.20.1`, Newtonsoft.Json `3.2.2`, AI Navigation `2.0.16`, uGUI `2.0.0` |
 | **Pure Core Isolation** | `0` `using UnityEngine;` directives anywhere in `src/EscapeRoom.Core/` (`netstandard2.1`) |
-| **Automated Test Suite** | `dotnet test EscapeRoom.sln --no-restore -m:1 /nodeReuse:false --nologo` → **44/44 PASS** (`0 Failed, 0 Skipped`, `71 ms`) |
-| **Unity Roslyn Compile Check** | `csc.dll` (Unity `6000.3.29f1`): `Assembly-CSharp.dll` (`41` `_Project` scripts) & `Assembly-CSharp-Editor.dll` (`5` Editor scripts) → **Exit 0, 0 errors** (`0` warnings in `_Project`) |
+| **Automated Test Suite** | `dotnet vstest EscapeRoom.Core.Tests.dll` → **44/44 PASS** (`0 Failed, 0 Skipped`, `76 ms`) |
+| **Unity Roslyn Compile Check** | `csc.dll` (Unity `6000.3.29f1`): `RT=49` Runtime `_Project` scripts & `ED=5` Editor scripts (`54` total in `Assets/_Project/Scripts/`) → **EXIT=0, 0 errors**, `ORPHAN_METAS=0` |
 | **Stage 2 Level Validator** | `validate_stage2_levels.py` → **10/10 PASS** (byte-identical, 6m grid multiples, `PlayerSpawn.Y=0.05`, 100% walkable & BFS-reachable, Drone clearance, `LV10` Core test IDs intact) |
 | **Build Scene Count** | Exactly **2 scenes** in `ProjectSettings/EditorBuildSettings.asset`: `Assets/_Project/Scenes/Scene_MainMenu.unity` (0) & `Assets/_Project/Scenes/Scene_Gameplay.unity` (1) |
 | **Level Count & Sync** | `10` JSON levels (`LV01..LV10`), **all 10 migrated to 6m `1:1:1` Blacksite Warehouse**, byte-identical between `src/EscapeRoom.Data/Levels/` and `src/EscapeRoom.App/Assets/StreamingAssets/Levels/` |
@@ -33,7 +33,7 @@ To avoid `.scene`, `.prefab`, `.meta`, and Core contract merge conflicts while i
 | `src/EscapeRoom.Data/Levels/level_01..10.json` | Stage 2 Complete (Shared) | **All 10 Upgraded** (`12×12`, `18×12`, `18×18`, `PlayerSpawn.Y = 0.05`, 10/10 validator PASS) | Always edit in `src/EscapeRoom.Data/Levels/` and mirror byte-for-byte to `StreamingAssets/Levels/` (or run `sync-to-unity.ps1`). |
 | `Assets/Starter Assets/**` | Upstream Package | **0 changes** | Never mutate upstream files; `PlayerRig_Prefab` unpacks a copy into `Assets/_Project/Prefabs/`. |
 | `ProjectSettings/EditorBuildSettings.asset` | Shared | **2 scenes preserved** | Keep ONLY `Scene_MainMenu.unity` and `Scene_Gameplay.unity`. *(Note: `com.unity.dt.app-ui` entry added by Unity editor on open.)* |
-| `Assets/_Project/Scripts/**` | App Presentation | **46 total `.cs`** (`41` Runtime + `5` Editor, incl. `BlacksiteStage2BuilderWindow.cs`) | Extension seams (`IInteractableView`, `IInteractableModal`, `IDoorPresentation`, `GameplayFeedbackMediator`, `PlayerRigController`, `RoomAnchorPoint`) are locked contracts. |
+| `Assets/_Project/Scripts/**` | App Presentation | **54 total `.cs`** (`49` Runtime + `5` Editor, incl. Stage 3A/3B) | Extension seams (`IInteractableView`, `IInteractableModal`, `IDoorPresentation`, `GameplayFeedbackMediator`, `PlayerRigController`, `RoomAnchorPoint`) are locked contracts. |
 | `Assets/_Project/Art/Blacksite/**`, `Audio/Blacksite/**`, `Fonts/**` | Stage 1/2 Assets | **Imported** (`0` `.cs` files) | Includes `Warehouse/` (with URP Transparent `Windows.mat` patch), `Keypad/`, `IndustrialProps/`, `Flashlight/`, `Terminal/` (`Terminal_01.fbx`), `ControlPanel/` (`Control Panel.fbx`). |
 | `Assets/_Project/Prefabs/Rooms/Room_01..10.prefab` | Stage 2 Complete | **10/10 Unique Sectors Wired** | Generated/updated by `BlacksiteStage2BuilderWindow` (which invokes Stage 1 foundation for `Room_01`/`Room_07` + builds unique `Room_02..06, 08..10` and upserts all 10 into `LevelSceneBuilder._customRoomPrefabs`). |
 | `Assets/CGY_ATM/` | Legacy | **Removed** | Deleted by Step 8 of `BlacksiteStage1BuilderWindow` inside Unity Editor. |
@@ -204,3 +204,45 @@ For a room spanning `X ∈ [0, W]`, `Z ∈ [0, H]` (`W = 6*tilesW`, `H = 6*tiles
 1. **Immediate (User Unity Stage 2 Build & 10-Sector Playtest):** Open `src/EscapeRoom.App` in Unity `6000.3.29f1` → `Ctrl + R` → `Tools -> EscapeRoom -> Build Blacksite Stage 2 (All 10 Sectors)` → click **`BUILD BLACKSITE STAGE 2 (ALL 10 SECTORS)`**, confirm `[STAGE 2 AUDIT PASS]` in Console, and playtest `Scene_MainMenu` → continuous `LV01..LV10` walkthrough (verify glass visibility on `Room_02/04/06/08/09/10`, Laser telegraph & instant death, live ATM screen shapes, K.A.I radio persistence & retry, Drone patrol/chase, and `LV10` `FinalExitChamber` Victory walk).
 2. **Stage 3 (Optional Gameplay Modals & Polish):** Plug any new interactive modals (`IInteractableModal`) and HUD mechanics into `GameplayFeedbackMediator` without breaking `EscapeRoom.Core` or Stage 1/2 prefabs.
 3. **Final Submission Prep:** Merge UML Class Diagram (`≥20` classes) + `≥4` dynamic diagrams in `docs/`, execute `≥15` cross-playtest cases, clean-room Windows `.exe` build, and 3–5 min demo video.
+
+---
+
+## 8. Stage 3A, Stage 3B & Final Release Delta (`release/blacksite09-final`)
+
+- **Release Branch & Commits:** `release/blacksite09-final` (commit `664e8a1` + latest handoff commit).
+- **Latest Verified Metrics:** Roslyn `RT=49 / ED=5 EXIT=0`, `dotnet vstest` `44/44 PASS` (`76 ms`), `ORPHAN_METAS=0`, `0` changes to `EscapeRoom.Core` or `EscapeRoom.Data` C# logic.
+
+### 8.1. Stage 3A — Hologram Hack, Walkie-Phone `[J]`, Unlimited Multi-Slot Saves, Sci-Fi SFX & Packaged Lore
+
+- **New Runtime Scripts & Audio Assets:**
+  - `Bridge/SaveSlotRegistry.cs` (wraps `JsonSaveManager`, unlimited custom-named save slots + `autosave` + `.meta.json` + graceful `SaveCorruptedException` handling).
+  - `UI/SaveSlotMenuModal.cs` (reusable in both Main Menu `LoadOnly` and Pause Menu `SaveAndLoad` with custom name `TMP_InputField`, `[GHI ĐÈ]`, 2-step `[XÓA]` confirm, `[FILE HỎNG]` recovery).
+  - `UI/ComputerHologramModal.cs` (implements `IInteractableModal`; Sci-Fi cyan hologram boot animation using `unscaledDeltaTime`, 1.3s K.A.I. decrypt sequence, 2-column file browser).
+  - `UI/WalkiePhoneOverlay.cs` (replaces paper Journal `[J]` with bottom slide-up tactical handset: `DỮ LIỆU ĐÃ HACK`, `HƯỚNG DẪN`, `NHẬT KÝ K.A.I.`).
+  - `Views/HackableComputerView.cs` (implements `IInteractableView`; Amber → Emerald LED/light, `ScreenFocusAnchor` for smooth `PlayerRigController.EnterCameraFocus` zoom).
+  - 5 new Sci-Fi `.wav` clips in `Assets/_Project/Audio/SciFiUi/`: `sfx_hologram_open.wav`, `sfx_hologram_close.wav`, `sfx_hack_decrypt_loop.wav`, `sfx_hack_success.wav`, `sfx_phone_toggle.wav`.
+- **World & Room Polish (`Room_01..Room_10`):**
+  - `HackableComputer_Prefab.prefab` (`scifi_computer.fbx` scaled `1.53×`, `-Z` screen front, overhead 3D Amber `!` `ExclamationMarker`, no 3D milky quad) mounted on real desks/consoles across all 10 rooms (`Room_01..Room_10`), replacing wall `ClueBoard_Prefab`.
+  - `WalkieTalkie_Prefab` (`1.35×` scale + overhead Amber `!`) placed on the Room 1 industrial `Barrel` along the East/right wall under `Spot_DeskRadio`.
+  - `[H]` hints and lock guidance are gated until the current room's computer is hacked (`HintWithoutHack`, `UnreadAtLock`).
+  - Top-right `ToastView` K.A.I. HUD feed wired across 8 gameplay result/status events + centered `CrosshairPromptPill`.
+- **Packaged Editable Lore Catalog:**
+  - `GAME_LORE_AND_DIALOGUE.json` ↔ `Assets/StreamingAssets/Config/game_text_vn.json` (SHA-256 synced, UTF-8 no BOM) holds editable `WalkiePhoneGuide`, `RoomIntroLine`, and per-room `TerminalFiles[]`, exposed via `GameTextCatalog.cs` (`TerminalFileEntry`, `GetWalkiePhoneGuide()`, `GetLevelTerminalFiles(levelId)`, `GetLevelRoomIntro(levelId, fallback)`).
+- **Drone Balance & Visual Fix:**
+  - Halved all Drone `AlertRadius` values in `level_08..10.json` (mirrored to `StreamingAssets/Levels/` and `GAME_LORE_AND_DIALOGUE.json`): `LV08` `3.8 → 1.9m`, `LV09` `4.4 → 2.2m`, `LV10` `1.9m / 2.2m` (`CatchRadius` unchanged at `1.2m`).
+  - Drone radar rings pinned flat to floor at `worldY = _floorY + 0.04f`.
+- **Hand-Edited Prefab Safeguard:**
+  - `PreserveExistingRoomPrefabs = true` is enabled by default in both `BlacksiteStage1BuilderWindow.cs` and `BlacksiteStage2BuilderWindow.cs` so hand-edited `Room_01..Room_10.prefab` files are never accidentally overwritten!
+
+### 8.2. Stage 3B — `MNEMOS // ADMIN OVERRIDE` (`[F1]` / `[F2]` / `[F3]`)
+
+- `Bridge/AdminModeService.cs` & `UI/AdminConsoleOverlay.cs`: `[F1]` toggles the Admin Dev Console (5 command groups: Teleport `LV01..10`, Solve/Keycards/Unlock Data, GodMode/FreezeTimer/AddTime, Swap Drone AI & Scoring Strategy live, NoClip/Speed/Capture/Reload Lore), `[ADMIN OVERRIDE]` badge, and `Live Telemetry` panel.
+- `[F2]` toggles NoClip free-fly & Speed multipliers (`1× / 1.8× / 2.8×`) in `PlayerRigController.cs`.
+- `[F3]` toggles Capture Hide HUD in `HudView.cs`.
+- Settings toggle exposed in `MainMenuController.cs`.
+- Zero changes to `EscapeRoom.Core`, `EscapeRoom.Data`, or `Room_01..Room_10.prefab`.
+
+### 8.3. Lighting Polish & Final Academic LaTeX Report
+
+- **Lighting Fix:** Updated `FacilityLightingPreset.cs` to `AmbientMode.Trilight` + shadowless fill (`0.28`) + capped `Exp2` fog (`<= 0.0095`), tuned `Vol_Gameplay_Base`, and softened Forward+ SSAO in `PC_Renderer.asset`.
+- **Final Academic LaTeX Report:** Added self-contained `docs/latex_report/BAO_CAO_MI4090_BLACKSITE09.tex` and 24-page compiled `docs/latex_report/BAO_CAO_MI4090_BLACKSITE09.pdf` (TikZ Package Diagram, 3-level Functional Decomposition Tree, 2-part Master UML Class Diagram covering 28 classes/interfaces and all 6 UML relations, State/Sequence diagrams, 10-sector matrix, and 12-slide presentation outline).

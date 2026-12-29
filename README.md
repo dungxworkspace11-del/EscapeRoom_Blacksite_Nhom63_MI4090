@@ -1,6 +1,12 @@
-# Escape Room 3D — MI4090 (K69)
+# BLACKSITE-09 — Escape Room 3D (MI4090 — Nhóm 63)
 
-Dự án Bài tập lớn môn **Lập trình hướng đối tượng (MI4090)** xây dựng game giải đố Escape Room 3D góc nhìn thứ nhất trên **Unity 6 (`6000.3.29f1` URP)** theo kiến trúc **3 tầng tách biệt hoàn toàn Core Logic thuần C# (`netstandard2.1`, 0% `UnityEngine`)** khỏi tầng dữ liệu JSON và tầng trình diễn Unity.
+Dự án Bài tập lớn môn **Lập trình hướng đối tượng (MI4090)** xây dựng game giải đố Escape Room 3D góc nhìn thứ nhất/thứ ba (**BLACKSITE-09**) trên **Unity 6 (`6000.3.29f1` URP)** theo kiến trúc **3 tầng tách biệt hoàn toàn Core Logic thuần C# (`netstandard2.1`, 0% `UnityEngine`)** khỏi tầng dữ liệu JSON và tầng trình diễn Unity.
+
+- **Lớp học phần**: `174374-MI4090` — **Nhóm 63**
+- **Giảng viên hướng dẫn**: **TS. Trần Ngọc Thăng**
+- **Thành viên thực hiện**:
+  - **TV1**: Nguyễn Huy Đức (`202418871`)
+  - **TV2**: Nguyễn Tiến Dũng (`202418878`)
 
 ---
 
@@ -14,13 +20,13 @@ Dự án Bài tập lớn môn **Lập trình hướng đối tượng (MI4090)*
    - Cài đặt `ILevelRepository` (`JsonLevelLoader`), `ISaveStorage` (`JsonSaveManager`), `IHighScoreStorage` (`HighScoreBoard`), cùng các ngoại lệ tùy chỉnh (`InvalidLevelDataException`, `SaveCorruptedException`).
    - Lưu trữ 10 màn chơi dữ liệu (`Levels/level_01.json` .. `level_10.json`) và thông số cân bằng (`Config/config.json`).
 3. **`src/EscapeRoom.App`** (Unity `6000.3.29f1`, URP):
-   - Tầng Presentation mỏng: `Scene_MainMenu.unity` (`MainMenuController`), `Scene_Gameplay.unity` (`GameplayController` làm Composition Root nối `GameSession`, `HudView : IHudObserver`, `LevelSceneBuilder`, `UnityInputAdapter : IInputProvider`, `AudioManager : IAudioObserver`, `VfxPool` và 7 `*View` 3D).
+   - Tầng Presentation mỏng: `Scene_MainMenu.unity` (`MainMenuController`), `Scene_Gameplay.unity` (`GameplayController` làm Composition Root nối `GameSession`, `HudView : IHudObserver`, `LevelSceneBuilder`, `UnityInputAdapter : IInputProvider`, `AudioManager : IAudioObserver`, `VfxPool`, `SaveSlotRegistry`, `WalkiePhoneOverlay`, `ComputerHologramModal`, `AdminConsoleOverlay`, `PlayerRigController` và các `*View` 3D).
 
 ### Ma trận phân công dọc (TV1 vs TV2)
 | Thành viên | Phạm vi sở hữu trong mã nguồn | Pattern / Thuật toán chính |
 | :--- | :--- | :--- |
-| **TV1** | `Core/States/`, `Core/Commands/`, `Core/Rules/`, `Core/AI/`, tích hợp Pha 5 `GameplayController` ↔ `GameSession`, `tests/...` (TV1 + Mocks), `README.md`, `docs/TV1_*.md` | **State**, **Command**, **Observer** (`IHudObserver`, `IAudioObserver`), **Strategy + Template Method** (`IDroneAIStrategy`, `IScoringStrategy`), **A\* Pathfinding** (Manhattan + Min-Heap), **Drone FSM** |
-| **TV2** | `Core/Interfaces/`, `Core/Enums/`, `Core/DTOs/`, `Core/Entities/`, `Core/Devices/`, `Core/World/`, `Core/Collision/`, `Core/Solver/`, toàn bộ `EscapeRoom.Data/`, `App` (Scene, Prefab, `MainMenuController`, `HudView`, `UiElementFactory`, `Views/`, `Audio/`, `Input/`, `Builder/`, `Pool/`), 4 file test TV2 | **Factory Method** (`PuzzleDeviceFactoryBase`), **Decorator** (`LockedAtmDecorator`, `LinkedAtmDecorator`), **Swept AABB (Slab Method)**, **BFS PuzzleHintSolver**, **Object Pool** (`VfxPool`), **JSON Data Persistence** |
+| **TV1 — Nguyễn Huy Đức (`202418871`)** | `Core/States/`, `Core/Commands/`, `Core/Rules/`, `Core/AI/`, tích hợp Pha 5 `GameplayController` ↔ `GameSession`, `tests/...` (24 test TV1 + Mocks), `README.md`, `docs/TV1_*.md` | **State**, **Command**, **Observer** (`IHudObserver`, `IAudioObserver`), **Strategy + Template Method** (`IDroneAIStrategy`, `IScoringStrategy`), **A\* Pathfinding** (Manhattan + Min-Heap), **Drone FSM** |
+| **TV2 — Nguyễn Tiến Dũng (`202418878`)** | `Core/Interfaces/`, `Core/Enums/`, `Core/DTOs/`, `Core/Entities/`, `Core/Devices/`, `Core/World/`, `Core/Collision/`, `Core/Solver/`, toàn bộ `EscapeRoom.Data/`, `App` (Scene, Prefab, `MainMenuController`, `HudView`, `UiElementFactory`, `Views/`, `Audio/`, `Input/`, `Builder/`, `Pool/`), 4 file test TV2 (20 test) | **Factory Method** (`PuzzleDeviceFactoryBase`), **Decorator** (`LockedAtmDecorator`, `LinkedAtmDecorator`), **Swept AABB (Slab Method)**, **BFS PuzzleHintSolver**, **Object Pool** (`VfxPool`), **JSON Data Persistence** |
 
 ---
 
@@ -30,6 +36,7 @@ Dự án Bài tập lớn môn **Lập trình hướng đối tượng (MI4090)*
 EscapeRoom_NhomXX_v2026/
 ├── EscapeRoom.sln
 ├── README.md
+├── GAME_LORE_AND_DIALOGUE.json           # Cốt truyện BLACKSITE-09, hội thoại K.A.I & dữ liệu máy tính
 ├── sync-to-unity.ps1                     # Build Release & đồng bộ DLL + JSON sang Unity
 ├── docs/                                 # Tài liệu thiết kế, UML, Ma trận test & Bug Log
 │   ├── TV1_Algorithms_And_Specs.md
@@ -60,7 +67,7 @@ EscapeRoom_NhomXX_v2026/
 │       ├── Assets/_Project/
 │       │   ├── Plugins/                  # EscapeRoom.Core.dll, EscapeRoom.Data.dll
 │       │   ├── Scenes/                   # Scene_MainMenu.unity (0), Scene_Gameplay.unity (1)
-│       │   ├── Scripts/                  # Audio, Bridge (GameplayController), Builder, Input, Pool, UI (MainMenu/HudView), Views
+│       │   ├── Scripts/                  # Audio, Bridge (GameplayController, SaveSlotRegistry, AdminModeService), Builder, Editor (BlacksiteReleaseBuildTool), Input, Player (PlayerRigController), Pool, UI, Views
 │       │   └── ...
 │       └── Assets/StreamingAssets/       # Config/config.json & Levels/level_01..10.json
 └── tests/
@@ -93,7 +100,7 @@ Mở terminal tại thư mục gốc repository:
 dotnet restore EscapeRoom.sln
 dotnet build EscapeRoom.sln --no-restore
 
-# 2. Chạy toàn bộ bộ test xUnit (40 tests: 24 TV1 + 16 TV2)
+# 2. Chạy toàn bộ bộ test xUnit (44 tests: 24 TV1 + 20 TV2; trong đó CollisionDetectorTests có 8 [Fact])
 dotnet test EscapeRoom.sln --no-build --verbosity normal
 ```
 
@@ -126,35 +133,42 @@ Select-String -Path (Get-ChildItem src\EscapeRoom.Core -Recurse -Filter *.cs).Fu
 
 ---
 
-## 6. Danh sách 10 màn chơi & Phím điều khiển
+## 6. Danh sách 10 màn chơi, Tính năng & Phím điều khiển
 
-### Tổng quan 10 màn chơi (`src/EscapeRoom.Data/Levels/`)
-| Level | Tên màn | Khung phòng | Giới hạn | Số hình × Cột | ATM / Thẻ / Laser / Drone |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| `LV01` | Man 1 - Khoi dong | `Room_Small` | 90s | 3 × 3 | 3 / 0 / 0 / 0 |
-| `LV02` | Man 2 - Dao vi tri | `Room_Small` | 80s | 3 × 3 | 3 / 0 / 0 / 0 |
-| `LV03` | Man 3 - Bon tru tin hieu | `Room_Small` | 75s | 3 × 4 | 4 / 0 / 0 / 0 |
-| `LV04` | Man 4 - Niem phong the tu | `Room_Medium` | 90s | 3 × 3 | 3 / 1 / 0 / 0 |
-| `LV05` | Man 5 - Mach lien ket | `Room_Medium` | 95s | 3 × 3 | 3 / 0 / 0 / 0 |
-| `LV06` | Man 6 - Ma tran bon hinh | `Room_Medium` | 110s | 4 × 4 | 4 / 1 / 0 / 0 |
-| `LV07` | Man 7 - Hanh lang Laser | `Room_Partitioned` | 105s | 4 × 4 | 4 / 0 / 2 / 0 |
-| `LV08` | Man 8 - Mat than tuan tra | `Room_Partitioned` | 115s | 4 × 4 | 4 / 0 / 0 / 1 |
-| `LV09` | Man 9 - Truy duoi | `Room_Partitioned` | 125s | 4 × 4 | 4 / 1 / 0 / 1 |
-| `LV10` | Man 10 - Thoat hiem cuoi cung | `Room_Partitioned` | 150s | 4 × 5 | 5 / 2 / 2 / 2 |
+### Tổng quan 10 màn chơi (`src/EscapeRoom.Data/Levels/level_01..10.json`)
+| Level | Tên phân khu (`LevelName`) | Prefab phòng | Giới hạn | Số hình × Cột | ATM / Thẻ / Laser / Drone |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `LV01` | Phân Khu A1 - Khu Buồng Giam | `Room_01` | 120s | 3 × 3 | 3 / 0 / 0 / 0 |
+| `LV02` | Phân Khu A2 - Buồng Khử Trùng | `Room_02` | 110s | 3 × 3 | 3 / 0 / 0 / 0 |
+| `LV03` | Phân Khu B1 - Phòng Máy Chủ | `Room_03` | 105s | 3 × 4 | 4 / 0 / 0 / 0 |
+| `LV04` | Phân Khu B2 - Kho Mẫu Vật | `Room_04` | 130s | 3 × 3 | 3 / 1 / 0 / 0 |
+| `LV05` | Phân Khu C1 - Phòng Mạch Điện | `Room_05` | 135s | 3 × 3 | 3 / 0 / 0 / 0 |
+| `LV06` | Phân Khu C2 - Khoang Ngủ Đông | `Room_06` | 155s | 4 × 4 | 4 / 1 / 0 / 0 |
+| `LV07` | Phân Khu D1 - Hành Lang Cách Ly Laser | `Room_07` | 180s | 4 × 4 | 4 / 0 / 2 / 0 |
+| `LV08` | Phân Khu D2 - Trạm An Ninh | `Room_08` | 170s | 4 × 4 | 4 / 0 / 0 / 1 |
+| `LV09` | Phân Khu E1 - Kho Lưu Trữ Ký Ức | `Room_09` | 200s | 4 × 4 | 4 / 1 / 0 / 1 |
+| `LV10` | Phân Khu E2 - Lõi MNEMOS | `Room_10` | 240s | 4 × 5 | 5 / 2 / 2 / 2 |
 
-### Bảng điều khiển & Cài đặt trong Pause (`PauseOverlay` / `SettingsOverlay`)
+### Bảng điều khiển & Tính năng nổi bật (`BLACKSITE-09`)
 | Phím mặc định | Hành động | Ghi chú |
 | :--- | :--- | :--- |
-| `W / A / S / D` (hoặc Phím mũi tên) | Di chuyển nhân vật | Khóa khi ở `Paused`, `Victory`, `GameOver` |
-| Chuột (`Mouse`) | Xoay góc nhìn thứ nhất | Tự động khóa con trỏ khi `Playing`, mở lại khi `Paused` |
-| `Left Shift` | Chạy nhanh (Sprint) | Starter Assets FirstPersonController |
-| `Space` | Nhảy | Starter Assets FirstPersonController |
-| `E` (đổi được sang bất kỳ phím nào) | Tương tác ATM gần nhất | Mở khóa ATM (nếu có thẻ từ) hoặc xoay cột hình |
-| `H` (đổi được sang bất kỳ phím nào) | Xin gợi ý bước đi tối ưu (BFS) | Trừ `HintPenaltyScore = 50` điểm (không âm) |
+| `W / A / S / D` (hoặc Phím mũi tên) | Di chuyển nhân vật | Khóa khi ở `Paused`, `Victory`, `GameOver` hoặc mở modal |
+| Chuột (`Mouse`) | Xoay camera | Tự động khóa con trỏ khi `Playing`, mở lại khi `Paused`/Modal |
+| `Left Shift` | Chạy nhanh (Sprint) | `PlayerRigController` / FirstPersonController |
+| `Space` | Nhảy | `PlayerRigController` / FirstPersonController |
+| `E` (đổi được trong Settings) | Tương tác ATM / Computer Hologram / Bảng manh mối / Nhặt bộ đàm | Mở khóa ATM (nếu có thẻ từ), xoay cột hình hoặc mở `ComputerHologramModal` đọc tệp cốt truyện |
+| `H` (đổi được trong Settings) | Xin gợi ý bước đi tối ưu (BFS) | Trừ `HintPenaltyScore = 50` điểm (không âm) |
+| `J` | Mở / Đóng Bộ đàm cầm tay (`Walkie-Phone`) | Xem nhật ký hội thoại K.A.I & tài liệu giải mã từ `GAME_LORE_AND_DIALOGUE.json` (`WalkiePhoneOverlay`) |
+| `F` | Bật / Tắt Đèn pin cầm tay (`Flashlight`) | Chiếu sáng khu vực tối trong cơ sở BLACKSITE-09 |
+| `V` | Chuyển góc nhìn (`POV`) | Chuyển đổi góc nhìn thứ nhất (1st-person) ↔ thứ ba (3rd-person) |
 | `Esc` (đổi được trong Settings) | Tạm dừng / Tiếp tục (`Paused` ↔ `Playing`) | Đóng băng bộ đếm thời gian, Drone và Laser |
+| `F1` | Mở / Đóng Admin Console (`AdminModeService`) | Dịch chuyển nhanh `LV01`–`LV10`, God Mode, đóng băng giờ, mở khóa cửa, Live Telemetry, reload lore |
+| `F2` | Bật / Tắt NoClip (Admin) | Bay tự do xuyên vật cản để kiểm thử không gian 3D |
+| `F3` | Ẩn / Hiện toàn bộ HUD (Admin) | Chế độ sạch HUD phục vụ chụp ảnh / quay phim báo cáo |
 
-Trong màn hình **Pause & Settings**, người chơi có thể:
-- Lưu tiến trình (**Luu tien trinh** -> `save_slot_1.json`) và Tải lại (**Tai tien trinh**).
+Trong màn hình **Pause & Settings** và **Quản lý File Lưu (`SaveSlotMenuModal`)**, người chơi có thể:
+- **Lưu & Tải không giới hạn slot đặt tên tùy ý** thông qua `SaveSlotRegistry` (lưu song song `<slot>.json` + `<slot>.meta.json`) kèm kênh tự động lưu **`autosave`** (bảo toàn vị trí nhân vật, thẻ từ, trạng thái cột hình, đồng hồ, điểm, Drone và tiến trình hack máy tính/bộ đàm).
+- **Cốt truyện & Hội thoại động (`GAME_LORE_AND_DIALOGUE.json`)**: Đồng bộ hội thoại K.A.I trên Walkie-Phone `[J]` và hồ sơ phân khu trên Computer Hologram `[E]`.
 - Hoán đổi chiến lược AI Drone tại runtime (**Drone AI: Easy ↔ Hard**).
 - Hoán đổi chiến lược tính điểm tại runtime (**Tinh diem: Standard (1.0x) ↔ TimeBonus (1.5x)**).
 - Điều chỉnh thanh trượt âm lượng **BGM / SFX**, **Mute/Unmute** và **Rebind phím bấm** (lưu bền vững bằng `PlayerPrefs`, có nút khôi phục mặc định `E / H / Esc`).
@@ -163,12 +177,13 @@ Trong màn hình **Pause & Settings**, người chơi có thể:
 
 ## 7. Hướng dẫn Build file thực thi Windows (`.exe`)
 
-1. Chạy `./sync-to-unity.ps1` để đảm bảo `Plugins/*.dll` và `StreamingAssets/*` mới nhất.
-2. Mở dự án trong Unity `6000.3.29f1` và kiểm tra **File -> Build Profiles / Build Settings**:
-   - Đảm bảo thứ tự scene trong `EditorBuildSettings.asset` là: `0: Assets/_Project/Scenes/Scene_MainMenu.unity`, `1: Assets/_Project/Scenes/Scene_Gameplay.unity`.
-   - Chọn Platform **Windows** (Architecture `x86_64`).
-4. Nhấn **Build** (hoặc **Build And Run**), chọn thư mục xuất ngoài repo (ví dụ `Builds/Win64/`).
-5. Chạy file `.exe` đã xuất trong thư mục build (thư mục `*_Data/StreamingAssets/` phải nằm cùng cấp với `.exe` — Unity tự sao chép khi build).
+1. Chạy `./sync-to-unity.ps1` để đảm bảo `Plugins/*.dll` và `StreamingAssets/*` (`Config/config.json`, `Config/game_text_vn.json`, `Levels/level_01..10.json`) mới nhất.
+2. Mở dự án `src/EscapeRoom.App` trong Unity `6000.3.29f1` và kiểm tra thứ tự scene trong `EditorBuildSettings.asset`:
+   - `0: Assets/_Project/Scenes/Scene_MainMenu.unity`
+   - `1: Assets/_Project/Scenes/Scene_Gameplay.unity`
+3. **Cách khuyến nghị (1-click bằng công cụ Release tích hợp)**: trên thanh menu Unity Editor, chọn **`Tools -> EscapeRoom -> Build Windows x64 Release (.exe)`** (`BlacksiteReleaseBuildTool.cs`). Công cụ tự kiểm tra đầy đủ các file `StreamingAssets` JSON và xuất bản build chuẩn Windows `x86_64` tại **`Builds/BLACKSITE09_Win64/BLACKSITE09.exe`**.
+4. *(Tùy chọn thủ công)* Có thể mở **File -> Build Profiles / Build Settings**, chọn Platform **Windows** (`x86_64`), nhấn **Build** và trỏ thư mục đích tới `Builds/BLACKSITE09_Win64/BLACKSITE09.exe`.
+5. Chạy file **`Builds/BLACKSITE09_Win64/BLACKSITE09.exe`** (thư mục `BLACKSITE09_Data/StreamingAssets/` nằm cùng cấp với `.exe` do Unity tự sao chép khi build).
 
 ---
 

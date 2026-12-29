@@ -28,7 +28,7 @@ Tài liệu này mô tả chi tiết phần việc của **Thành viên 1 (TV1)*
 - **Who**: Người chơi góc nhìn thứ nhất bị mắc kẹt trong chuỗi 10 phòng thí nghiệm an ninh (`LV01`–`LV10`), đối đầu bẫy Laser và `SecurityDrone`.
 - **What**: Thu thập thẻ từ (nếu màn có ATM niêm phong), giải tổ hợp hình khối tại các cột mật mã thông qua máy ATM trước khi hết giờ, tránh Laser và Drone tuần tra/truy đuổi, mở cửa thoát hiểm để thắng màn.
 - **Why**: Rèn luyện tư duy giải mã trạng thái (phối hợp nhiều ATM đơn/liên kết) kết hợp quản lý thời gian, điểm số và định tuyến né AI trong môi trường 3D.
-- **When**: Mỗi màn chơi có đồng hồ đếm ngược `TimeLimitSeconds` (`75s`–`150s`), tạm dừng được khi cần đổi cài đặt hoặc lưu tiến trình.
+- **When**: Mỗi màn chơi có đồng hồ đếm ngược `TimeLimitSeconds` (`105s`–`240s`), tạm dừng được khi cần đổi cài đặt hoặc lưu tiến trình.
 - **How**: Vòng lặp cố định `GameSession.FixedUpdate(float deltaTime)` tách biệt 100% khỏi `UnityEngine`: xử lý `PauseCommand` ở mọi frame, chỉ cập nhật thời gian/va chạm/AI/lệnh tương tác khi đang ở trạng thái `Playing`.
 
 ### 2.2. Bất biến (Invariants) & Công thức Luật chơi (`RuleEngine` + `ScoreCalculator`)
@@ -97,7 +97,7 @@ Tài liệu này mô tả chi tiết phần việc của **Thành viên 1 (TV1)*
      - Đổi `IDroneAIStrategy` (`EasyPatrolStrategy` ↔ `HardChaseStrategy`) qua `GameSession.SetAllDronesStrategy`.
      - Đổi `IScoringStrategy` (`StandardScoringStrategy` ↔ `TimeBonusScoringStrategy`) qua `GameSession.SetScoringStrategy`.
      - Chỉnh âm lượng BGM/SFX/Mute (`AudioManager`) và đổi phím `Interact` / `Hint` / `Pause` (`UnityInputAdapter.RebindKey`).
-     - Lưu (`GameSession.SaveGame("save_slot_1")`) hoặc Tải (`GameSession.LoadGame("save_slot_1")`).
+     - Lưu (`GameSession.SaveGame(slotName)`) hoặc Tải (`GameSession.LoadGame(slotName)`). Trên tầng Unity, `SaveSlotRegistry` & `SaveSlotMenuModal` bọc ngoài `JsonSaveManager` để hỗ trợ **không giới hạn slot lưu đặt tên tùy ý** (song song tệp `<slot>.json` + `<slot>.meta.json`) cùng kênh tự động lưu **`autosave`** (trong khi Unit Test Core vẫn dùng trực tiếp tên slot bất kỳ như `"save_slot_1"`).
 - **Luồng ngoại lệ**: Gọi `SaveGame` khi `_saveStorage == null` hoặc chưa bắt đầu màn chơi sẽ ném `InvalidOperationException`.
 
 ### UC-04: Kết thúc màn chơi (`Victory` / `GameOver`) & Ghi điểm cao

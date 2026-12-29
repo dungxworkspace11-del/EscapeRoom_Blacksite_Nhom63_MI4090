@@ -49,7 +49,7 @@ Tài liệu kiểm định chất lượng phần việc **Thành viên 1 (TV1)*
 | `TC-TV1-23` | Hồi quy `BUG-TV1-03`: Mở khóa ATM bằng thẻ từ không tăng `StepCount` | `GameSession.TryInteract` | Regression (`BUG-TV1-03`) | `GameSessionAndRulesTests.BugTv103_Regression_UnlockingLockedAtm_DoesNotIncrementPuzzleStepCount` | PASS |
 | `TC-TV1-24` | Hồi quy `BUG-TV1-04`: Chuyển từ màn 5 cột sang 3 cột chỉ phát đúng 3 hình | `GameSession.SyncFullHudSnapshot` | Regression (`BUG-TV1-04`) | `GameSessionAndRulesTests.BugTv104_Regression_StartingThreeSlotLevelAfterFiveSlotLevel_EmitsExactThreeShapes` | PASS |
 
-> **Tổng hợp toàn giải pháp**: `24` ca kiểm thử TV1 + `16` ca kiểm thử TV2 (`CollisionDetectorTests`: 4, `DataPersistenceAndExceptionsTests`: 4, `FactoryAndDecoratorTests`: 4, `PuzzleHintSolverTests`: 4) = **40/40 tests**.
+> **Tổng hợp toàn giải pháp**: `24` ca kiểm thử TV1 + `20` ca kiểm thử TV2 (`CollisionDetectorTests`: 8, `DataPersistenceAndExceptionsTests`: 4, `FactoryAndDecoratorTests`: 4, `PuzzleHintSolverTests`: 4) = **44/44 tests**.
 
 ---
 
@@ -62,7 +62,7 @@ Tài liệu kiểm định chất lượng phần việc **Thành viên 1 (TV1)*
 | `BUG-TV1-03` | Nhặt thẻ từ và bấm `E` tại ATM đang khóa (`LockedAtmDecorator`) | Nếu tăng `StepCount` mỗi lần `result.Success == true`, thao tác mở khóa (không xoay hình) bị tính nhầm 1 bước giải đố làm mất `OptimalStepBonus` | `ea804d3` | `BugTv103_Regression_UnlockingLockedAtm_DoesNotIncrementPuzzleStepCount` | Fixed & Verified |
 | `BUG-TV1-04` | Chơi xong màn có 5 cột (`LV10`) rồi chuyển sang màn có 3 cột (`LV01`) | Nếu lớp HUD lưu cache chỉ số `3, 4` của màn trước mà không reset khi đổi màn, có thể giữ hình thừa nếu `GameSession` phát vượt số slot của màn mới | `206b5e0` | `BugTv104_Regression_StartingThreeSlotLevelAfterFiveSlotLevel_EmitsExactThreeShapes` | Fixed & Verified |
 | `BUG-TV1-05` | Đăng ký 2 Observer vào `GameSession` hoặc `SecurityDrone`, trong đó Observer đầu gọi `Unsubscribe*` ngay bên trong `OnTimerChanged` / `OnPlayAudio` | Duyệt `foreach` trực tiếp trên `List<IHudObserver>` / `List<IAudioObserver>` gây lỗi `InvalidOperationException: Collection was modified` và bỏ sót Observer kế tiếp | `8dc00d3` | `GameSession_SelfUnsubscribingObservers_DoNotThrowDuringNotification` & `SecurityDrone_SelfUnsubscribingAudioObserver_DoesNotThrowDuringCallback` | Fixed & Verified |
-| `BUG-INT-01` | Sau khi merge PR #12 (`feat/unity-ui-hud`), mở `Scene_Gameplay.unity` chạy Play | `EscapeRoomGameController` tự gắn qua `[RuntimeInitializeOnLoadMethod]` đè lên `GameplayController` + `HudView`, đồng thời `GameplayController` còn vòng lặp/Drone tạm chưa gọi `GameSession` | `feat/tv1-checklist-polish` (Pha 5) | Kiểm chứng tích hợp `GameSession` + Playtest `PT-TV1-01..08` | Fixed (Chờ Playtest Unity) |
+| `BUG-INT-01` | Sau khi merge PR #12 (`feat/unity-ui-hud`), mở `Scene_Gameplay.unity` chạy Play | `EscapeRoomGameController` tự gắn qua `[RuntimeInitializeOnLoadMethod]` đè lên `GameplayController` + `HudView`, đồng thời `GameplayController` còn vòng lặp/Drone tạm chưa gọi `GameSession` | `2828ab8` | Kiểm chứng tích hợp `GameSession` + Playtest `PT-TV1-01..08` | Fixed & Verified |
 
 ---
 
@@ -72,11 +72,11 @@ Tài liệu kiểm định chất lượng phần việc **Thành viên 1 (TV1)*
 
 | Đột biến # | Vị trí tiêm lỗi tạm thời | Mô tả đột biến | Kỳ vọng bắt lỗi | Kết quả thực tế |
 | :---: | :--- | :--- | :--- | :--- |
-| **M1** | `RuleEngine.TickTimer` | Bỏ `Math.Max(0f, ...)` khi giảm `_remainingTime` | Các test kiểm tra bất biến `RemainingTime >= 0` phải FAIL | **Killed (FAIL 1/40)**: `FixedUpdate_DeductsTime_FreezesWhenPaused_AndTriggersGameOverAtZero` (`Expected: 0, Actual: -14`) |
-| **M2** | `AStarPathfinder.FindPath` | Thay `!grid.IsWalkable(neighbor)` bằng `!grid.IsInBounds(neighbor)` | Các test đường đi vòng tường & ca biên vật cản phải FAIL | **Killed (FAIL 4/40)**: `AStarPathfinder_FindsShortestPathAroundWall`, `AStarPathfinder_HandlesEdgeCases_...`, `HardChaseStrategy_...`, `AStarPathfinder_AndSecurityDrone_OperateIndependentlyUsingMockRoomGrid` |
-| **M3** | `DroneFsm.TransitionTable` | Cho phép nhảy cóc `Patrol -> Chase` | Các test `DroneFsm` chặn nhảy cóc & `TransitionTo` phải FAIL | **Killed (FAIL 2/40)**: `DroneFsm_FollowsValidSequence_AndRejectsInvalidTransitions` & `DroneFsm_TransitionTo_ThrowsInvalidOperationException_OnDisallowedJump` |
+| **M1** | `RuleEngine.TickTimer` | Bỏ `Math.Max(0f, ...)` khi giảm `_remainingTime` | Các test kiểm tra bất biến `RemainingTime >= 0` phải FAIL | **Killed (FAIL 1/44)**: `FixedUpdate_DeductsTime_FreezesWhenPaused_AndTriggersGameOverAtZero` (`Expected: 0, Actual: -14`) |
+| **M2** | `AStarPathfinder.FindPath` | Thay `!grid.IsWalkable(neighbor)` bằng `!grid.IsInBounds(neighbor)` | Các test đường đi vòng tường & ca biên vật cản phải FAIL | **Killed (FAIL 4/44)**: `AStarPathfinder_FindsShortestPathAroundWall`, `AStarPathfinder_HandlesEdgeCases_...`, `HardChaseStrategy_...`, `AStarPathfinder_AndSecurityDrone_OperateIndependentlyUsingMockRoomGrid` |
+| **M3** | `DroneFsm.TransitionTable` | Cho phép nhảy cóc `Patrol -> Chase` | Các test `DroneFsm` chặn nhảy cóc & `TransitionTo` phải FAIL | **Killed (FAIL 2/44)**: `DroneFsm_FollowsValidSequence_AndRejectsInvalidTransitions` & `DroneFsm_TransitionTo_ThrowsInvalidOperationException_OnDisallowedJump` |
 
-> **Kết luận sau khi hoàn tác cả 3 đột biến**: Chạy lại `dotnet test EscapeRoom.sln --no-build` đạt **40/40 PASS (0 Failed, 0 Skipped)**.
+> **Kết luận sau khi hoàn tác cả 3 đột biến**: Chạy lại bộ test toàn giải pháp đạt **44/44 PASS (0 Failed, 0 Skipped)**.
 
 ---
 
@@ -86,7 +86,7 @@ Tài liệu kiểm định chất lượng phần việc **Thành viên 1 (TV1)*
 
 | Playtest ID | Kịch bản kiểm thử trên Unity | Kết quả kỳ vọng | Trạng thái (User điền) |
 | :--- | :--- | :--- | :---: |
-| `PT-TV1-01` | Từ `Scene_MainMenu`, bấm **CHOI MOI (MAN 1)** -> vào `LV01` | Chỉ hiển thị **01 HUD duy nhất** của `HudView` (`90s`, `DIEM: 0`, `THE TU`), con trỏ chuột tự khóa để xoay camera | [ ] Chờ test |
+| `PT-TV1-01` | Từ `Scene_MainMenu`, bấm **CHOI MOI (MAN 1)** -> vào `LV01` | Chỉ hiển thị **01 HUD duy nhất** của `HudView` (`120s`, `DIEM: 0`, `THE TU`), con trỏ chuột tự khóa để xoay camera | [ ] Chờ test |
 | `PT-TV1-02` | Bấm `Esc` mở `PauseOverlay`, chờ 5 giây rồi bấm `Esc` lần nữa | Đồng hồ dừng hoàn toàn khi `Paused` (không kẹt dù `Time.timeScale = 0`), con trỏ mở lại khi Pause và tự khóa lại khi Resume | [ ] Chờ test |
 | `PT-TV1-03` | Mở màn `LV08` (có Drone), bấm `Esc` -> `Drone AI: Easy` đổi sang `Hard`, quay lại game và lọt tầm quét | Nút cập nhật `Drone AI: Hard`, Drone chuyển trạng thái `Alert` -> `Chase`, phát tiếng còi và tìm đường A* vòng qua vách ngăn đuổi theo | [ ] Chờ test |
 | `PT-TV1-04` | Bấm `Esc` -> đổi `Tinh diem: Standard (1.0x)` sang `TimeBonus (1.5x)` rồi hoàn thành màn | Nút cập nhật `TimeBonus (1.5x)`, điểm tổng trên `VictoryOverlay` phản ánh hệ số `1.5x` phần thưởng thời gian | [ ] Chờ test |

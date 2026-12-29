@@ -534,10 +534,10 @@ flowchart TB
         Solver --> World
     end
 
-    UI --> AppAdapters
-    UI --> Rules
-    UI --> AI
-    UI --> DataImpl
+    Bridge --> AppAdapters
+    Bridge --> Rules
+    Bridge --> AI
+    Bridge --> DataImpl
     AppAdapters --> Contracts
     AppAdapters --> Core
     DataImpl --> Contracts

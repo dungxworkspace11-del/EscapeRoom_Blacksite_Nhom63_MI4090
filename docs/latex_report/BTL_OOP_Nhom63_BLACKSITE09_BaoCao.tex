@@ -2,7 +2,7 @@
 % ==========================================================================
 % Báo cáo Chính thức Bài tập lớn MI4090 - Lập trình Hướng đối tượng (K69)
 % Nhóm 63: Nguyễn Huy Đức (202418871) & Nguyễn Tiến Dũng (202418878)
-% Chuẩn học thuật HUST thuần trắng-đen (đồng bộ mẫu trang bìa & listings KTMT)
+% Khung học thuật 6 chương + Tài liệu tham khảo + Phụ lục A-B (chuẩn HUST)
 % Biên dịch 2 lượt:
 %   xelatex -interaction=nonstopmode BTL_OOP_Nhom63_BLACKSITE09_BaoCao.tex
 %   xelatex -interaction=nonstopmode BTL_OOP_Nhom63_BLACKSITE09_BaoCao.tex
@@ -10,7 +10,7 @@
 \documentclass[12pt,a4paper]{article}
 
 \usepackage{geometry}
-\geometry{left=3cm, right=2cm, top=2.3cm, bottom=2.3cm}
+\geometry{left=3cm, right=2cm, top=2.3cm, bottom=2.3cm, headheight=15pt}
 
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
@@ -31,12 +31,43 @@
 \usepackage{caption}
 \usepackage{float}
 \usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[titles]{tocloft}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.multipart, fit, backgrounds, calc}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks, bookmarksnumbered=true, bookmarksopen=true, bookmarksopenlevel=1]{hyperref}
 
 \setlist{topsep=3pt, itemsep=2pt, parsep=0pt, leftmargin=1.8em}
+
+% Can chinh Muc luc, Danh muc hinh ve & Danh muc bang bieu gon gang, thang hang, khong lom chom
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftfigleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cfttableader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{1.2pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftbeforefigskip}{2.2pt}
+\setlength{\cftbeforetabskip}{1.6pt}
+\setlength{\cftsecnumwidth}{1.8em}
+\setlength{\cftsubsecnumwidth}{2.6em}
+\setlength{\cftfignumwidth}{2.6em}
+\setlength{\cfttabnumwidth}{2.6em}
+\setlength{\cftfigindent}{0pt}
+\setlength{\cfttabindent}{0pt}
+\renewcommand{\cftsecfont}{\small\bfseries}
+\renewcommand{\cftsecpagefont}{\small\bfseries}
+\renewcommand{\cftsubsecfont}{\small}
+\renewcommand{\cftsubsecpagefont}{\small}
+\renewcommand{\cftfigfont}{\small}
+\renewcommand{\cftfigpagefont}{\small}
+\renewcommand{\cfttabfont}{\small}
+\renewcommand{\cfttabpagefont}{\small}
+
+% Danh so Hinh, Bang, Doan ma theo tung chuong (vd: Hinh 3.1, Bang 2.4, Doan ma 4.2)
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\AtBeginDocument{\numberwithin{lstlisting}{section}}
 
 % Chi dung 2 mau cho khung bia chuan KTMT va sac xam nhat cho khung ma nguon
 \definecolor{frameblue}{RGB}{0, 0, 175}
@@ -69,7 +100,7 @@
 }
 
 \lstset{
-    basicstyle=\fontsize{8.5pt}{9.8pt}\selectfont\ttfamily,
+    basicstyle=\fontsize{8.4pt}{9.7pt}\selectfont\ttfamily,
     keywordstyle=\bfseries,
     commentstyle=\itshape,
     stringstyle=\ttfamily,
@@ -84,8 +115,8 @@
     showstringspaces=false,
     tabsize=4,
     columns=flexible,
-    aboveskip=8pt,
-    belowskip=8pt,
+    aboveskip=7pt,
+    belowskip=7pt,
     captionpos=b
 }
 
@@ -125,6 +156,17 @@
     umldep/.style={-{Stealth[length=4.5pt]}, dashed, line width=0.65pt, draw=black}
 }
 
+% Header chay manh cho phan than bao cao (thuan trang-den)
+\fancypagestyle{mainbody}{
+    \fancyhf{}
+    \fancyhead[L]{\footnotesize\textit{MI4090 $\cdot$ BLACKSITE-09 (Nhóm 63)}}
+    \fancyhead[R]{\footnotesize\textit{\nouppercase{\leftmark}}}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0.4pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+\renewcommand{\sectionmark}[1]{\markboth{Chương \thesection. #1}{}}
+
 \linespread{1.14}
 \setlength{\parindent}{0.75cm}
 \setlength{\parskip}{2pt}
@@ -139,6 +181,8 @@
 \newgeometry{left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
 \begin{titlepage}
 \thispagestyle{empty}
+\phantomsection
+\pdfbookmark[1]{Trang bìa}{bm:cover}
 
 \begin{tikzpicture}[remember picture, overlay]
     \draw[color=framethin, line width=0.5pt]
@@ -214,145 +258,154 @@
 \restoregeometry
 
 % ==========================================================================
-% PHIEU CHECKLIST TU DANH GIA (TRANG DAU BAO CAO THEO YEU CAU MON HOC)
+% PHIEU CHECKLIST TU DANH GIA (PHAN DAU CHUAN NHOM 29, BANG KE O DAY TRANG i)
 % ==========================================================================
-\newgeometry{left=1.5cm, right=1.5cm, top=1.7cm, bottom=1.7cm}
+\newgeometry{left=1.4cm, right=1.4cm, top=1.3cm, bottom=1.3cm}
 \pagenumbering{roman}
+\phantomsection
+\pdfbookmark[1]{Phiếu tự đánh giá}{bm:checklist}
 \begin{center}
-    {\fontsize{12.5pt}{15pt}\selectfont\bfseries PHIẾU ĐÁNH GIÁ BÀI TẬP LỚN CUỐI KỲ -- LẬP TRÌNH HƯỚNG ĐỐI TƯỢNG (MI4090)}\\[2pt]
-    {\small\textbf{Loại đề tài: Lập trình Game -- Nhóm 02 người} \textbar{} Trục I: Sản phẩm (4,00đ -- 40\%) \textbar{} Trục II: Hiểu sâu A $\leftrightarrow$ B (6,00đ -- 60\%)}
+    {\fontsize{11pt}{13pt}\selectfont\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI $\cdot$ KHOA TOÁN -- TIN}\\[3pt]
+    {\fontsize{15.5pt}{18pt}\selectfont\bfseries PHIẾU TỰ ĐÁNH GIÁ BÀI TẬP LỚN}\\[2pt]
+    {\fontsize{9.8pt}{11.5pt}\selectfont MI4090 $\cdot$ Lập trình hướng đối tượng $\cdot$ BLACKSITE-09 $\cdot$ Nhóm 63}
 \end{center}
 
-\vspace{2pt}
-\noindent{\footnotesize
-\begin{tabularx}{\textwidth}{|Y|}
+\vspace{4pt}
+\noindent{\fontsize{9.2pt}{11.2pt}\selectfont
+\textbf{TV1:} Nguyễn Huy Đức (202418871)\hfill\textbf{TV2:} Nguyễn Tiến Dũng (202418878)\\[1.5pt]
+\textbf{Quy mô:} 10 phân khu JSON (\codesm{LV01}--\codesm{LV10}), 2 chế độ AI/Điểm, 8 use case, 15 Entity/VO thực chất (+8 Enum $\ge 3$ giá trị), 4 thuật toán, 7 mẫu GoF và 44/44 ca kiểm thử xUnit đạt.
+}
+
+\vspace{4pt}
+\noindent{\fontsize{7.9pt}{9.4pt}\selectfont\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{|C{0.58cm}|L{5.45cm}|C{0.65cm}|C{0.88cm}|C{0.78cm}|Y|C{0.96cm}|}
 \hline
-\textbf{Mã nhóm:} Nhóm 63 \quad \textbf{Lớp:} 174374-MI4090 (K69) \quad \textbf{Đề tài:} Xây dựng trò chơi phiêu lưu giải đố 3D bằng Unity -- BLACKSITE-09 (Phân nhánh 4) \\
-\textbf{TV1:} 202418871 -- Nguyễn Huy Đức \quad \textbar{} \quad \textbf{TV2:} 202418878 -- Nguyễn Tiến Dũng \quad \textbar{} \quad \textbf{GVHD:} TS. Trần Ngọc Thăng \\
-\textbf{Kho Git:} \codesm{https://github.com/dungxworkspace11-del/BTL\_OOP\_Nhom63\_BLACKSITE09} (nhánh \codesm{main}, \codesm{.gitignore} chuẩn Unity/VS) \\
+\textbf{Mã} & \textbf{Tiêu chí (Sheet Nhóm 02 người)} & \textbf{Mức} & \textbf{Điểm} & \textbf{Check} & \textbf{Căn cứ tự đánh giá khắt khe} & \textbf{Trang} \\
 \hline
-\textbf{TỰ KÊ KHAI KHỐI LƯỢNG (100\% kiểm chứng trên mã nguồn):} Thể loại/PCU: Nhánh 4 -- \textbf{10} phân khu JSON (\codesm{LV01}--\codesm{LV10}) + 2 chế độ AI/Điểm \textbar{} \textbf{UC:} 8 (TV1: 4 / TV2: 4) \textbar{} \textbf{Entity/UML (Khóa 1):} 15 Entity/VO thực chất (+8 Enum $>2$ giá trị) / 36 lớp thực chất + 13 Interface trong 01 UML tổng \textbar{} \textbf{Thuật toán/AI:} 4 (TV1: 2 / TV2: 2) \textbar{} \textbf{GoF:} 7 mẫu đủ 3 nhóm (không tính \codesm{VfxPool}) \textbar{} \textbf{Tests:} 30 Unit + 14 Int/Reg = \textbf{44/44 PASS} (Playtest chéo: 16/16 ĐẠT, Bug Log: 9 lỗi thật, Mutation: 5/5 KILLED) \textbar{} \textbf{Git:} 40+ commits nhánh \codesm{main} (50+ toàn nhánh) rải $> 3$ tuần; \codesm{git blame} lõi OOP \codesm{Core+Data+Tests}: \textbf{44,9\% TV1 / 55,1\% TV2}. \\
+\multicolumn{7}{|l|}{\textbf{TRỤC I -- HOÀN THIỆN SẢN PHẨM (Tự chấm: 3,375 / 4,00 điểm -- 4A, 3B, 1C)}} \\
+\hline
+\textbf{1.1} & Quy mô chơi ($\ge 7$--10 PCU) \& $\ge 8$ UC chia đều & \textbf{A} & 0,50 & X & 10 phân khu JSON độc bản, 8 UC (4 TV1 / 4 TV2). & \pageref{sec:c23}, \pageref{sec:c31} \\
+\hline
+\textbf{1.2} & Dữ liệu hóa, Save/Load 2 phân hệ, bảng điểm & \textbf{B} & 0,375 & X & Save đa slot tốt; BXH mới test Core/Data, chưa hiện HUD. & \pageref{sec:c38}, \pageref{sec:c43} \\
+\hline
+\textbf{1.3} & Chiều sâu ($\ge 4$ biến thể), Balancing, khả thắng & \textbf{A} & 0,50 & X & Đủ biến thể khóa/Laser/Drone, 10 khóa \codesm{config.json}, BFS 10/10. & \pageref{sec:c24} \\
+\hline
+\textbf{1.4} & Clean-room $\le 3$p, \codesm{.exe}, phân công, Git/blame & \textbf{B} & 0,375 & X & Có \codesm{.exe}, video demo \& slide; 45 commits, blame 44,9\%/55,1\% (chờ kiểm Clean-room). & \pageref{sec:c13}, \pageref{sec:c56} \\
+\hline
+\textbf{2.1} & Luồng chơi đồng bộ, HUD, Replay, Audio & \textbf{B} & 0,375 & X & Đủ 10 ảnh thực tế, Audio 5-bus; cần GV kiểm chứng khi demo. & \pageref{sec:c12}, \pageref{sec:c44} \\
+\hline
+\textbf{2.2} & Ổn định, chống tunneling, \codesm{CustomException} & \textbf{A} & 0,50 & X & Swept AABB, 2 ngoại lệ tùy chỉnh, 0 \codesm{catch \{\}} rỗng, chặn file hỏng. & \pageref{sec:c42}, \pageref{sec:c43} \\
+\hline
+\textbf{2.3} & Hiệu năng (\codesm{FixedUpdate}, \codesm{VfxPool}) \& Config & \textbf{C} & 0,25 & X & Có \codesm{VfxPool}, đường dẫn tương đối; chưa đo FPS Profiler. & \pageref{sec:c54} \\
+\hline
+\textbf{2.4} & Clean Code, Naming đồng nhất, 0 dead code & \textbf{A} & 0,50 & X & 44 Core + 5 Data + 55 App \codesm{.cs}, Roslyn 0 lỗi, đã dọn dead code. & \pageref{sec:c13}, \pageref{sec:c53} \\
+\hline
+\multicolumn{7}{|l|}{\textbf{TRỤC II -- ĐỘ HIỂU SÂU PHÂN TÍCH -- THIẾT KẾ -- KIỂM THỬ $\leftrightarrow$ CODE (Tự chấm: 5,50 / 6,00 điểm -- 8A, 4B, 0C)}} \\
+\hline
+\textbf{3.1} & Phân rã luật chơi, $\ge 8$ UC \& 1 Game Loop & \textbf{A} & 0,50 & X & Cây 3 mức (5 nhánh, 15 lá), 10 luật \codesm{R01--R10}, 1 \codesm{FixedUpdate}. & \pageref{sec:c22}, \pageref{sec:c25} \\
+\hline
+\textbf{3.2} & Mô hình miền $\ge 13$ Entity/VO (Khóa 1) + JSON & \textbf{A} & 0,50 & X & 15 Entity/VO thực chất (+8 Enum $\ge 3$ giá trị), 4 schema JSON. & \pageref{sec:c32} \\
+\hline
+\textbf{3.3} & $\ge 4$ Thuật toán ($\ge 2$/TV), giả mã, $O(\cdot)$, ca biên & \textbf{A} & 0,50 & X & TV1: $A^*$, \codesm{DroneFsm}; TV2: Swept AABB, BFS đủ giả mã \& biên. & \pageref{sec:c42} \\
+\hline
+\textbf{4.1} & 01 UML tổng ($\ge 20$ lớp), khớp IDE, 6 quan hệ & \textbf{A} & 0,50 & X & 01 UML tổng trang dọc A4 + Phụ lục A tra cứu kiểu, đủ 6 quan hệ. & \pageref{sec:c34}, \pageref{app:uml} \\
+\hline
+\textbf{4.2} & $\ge 4$ Sơ đồ động + Guard \& biên bản Debug & \textbf{B} & 0,375 & X & Đủ 5 sơ đồ động TV1/TV2 có Guard; cần demo Debug Call Stack IDE. & \pageref{sec:c35} \\
+\hline
+\textbf{4.3} & Kiến trúc $\ge 3$ tầng (DIP), 0 \codesm{UnityEngine} Core & \textbf{A} & 0,50 & X & 3 tầng rạch ròi, 0\% \codesm{UnityEngine} ở Core/Data, Headless 2,8s. & \pageref{sec:c33} \\
+\hline
+\textbf{4.4} & Đóng gói bất biến, Đa hình \& Cross-Module LSP & \textbf{A} & 0,50 & X & 5 bất biến miền, \codesm{IReadOnlyList}, LSP TV1$\rightarrow$TV2 không \codesm{is}/\codesm{as}. & \pageref{sec:c32}, \pageref{sec:c36} \\
+\hline
+\textbf{4.5} & SOLID (SRP, ISP, DIP/DI) \& Hợp đồng 2 phần & \textbf{A} & 0,50 & X & 13 interface tách ISP, tiêm Constructor tại \codesm{GameplayController}. & \pageref{sec:c33}, \pageref{sec:c36} \\
+\hline
+\textbf{4.6} & $\ge 3$ GoF ($\ge 2$ nhóm, $\neq$ Pool), Live OCP \& W & \textbf{B} & 0,375 & X & 7 GoF đủ 3 nhóm có đánh đổi W; 2 kịch bản Live OCP chờ demo. & \pageref{sec:c37} \\
+\hline
+\textbf{5.1} & Ma trận ca thử \& $\ge 18$ Unit Tests (Mock) & \textbf{B} & 0,375 & X & 30 Unit Tests + 7 nhóm Mock; chưa tách ảnh log chạy riêng từng TV. & \pageref{sec:c51}, \pageref{sec:c52} \\
+\hline
+\textbf{5.2} & $\ge 8$ Int/Reg, Bug Log $\ge 6$ lỗi \& Playtest chéo & \textbf{A} & 0,50 & X & 8 Int + 6 Reg PASS, Bug Log 9 lỗi (6 cột), 16 ca Playtest chéo. & \pageref{sec:c53}, \pageref{sec:c55} \\
+\hline
+\textbf{5.3} & $\ge 26$ Automated Tests, Mutation \& Live Fault & \textbf{B} & 0,375 & X & 44/44 PASS, diệt 5/5 đột biến M1--M5; cần xác nhận Live Fault trực tiếp. & \pageref{sec:c53} \\
 \hline
 \end{tabularx}
 }
 
-\vspace{3pt}
-{\fontsize{8.0pt}{9.6pt}\selectfont\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|C{0.65cm}|L{6.62cm}|C{0.90cm}|C{0.90cm}|C{0.75cm}|L{6.62cm}|}
+\vspace{5pt}
+\noindent{\fontsize{8.2pt}{10pt}\selectfont\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{|L{9.2cm}|C{2.9cm}|C{2.15cm}|Y|}
 \hline
-\textbf{Mã} & \textbf{Tiêu chí đánh giá chi tiết (Sheet Nhóm 02 người)} & \textbf{Điểm chữ} & \textbf{Điểm (/0,5)} & \textbf{Check (X)} & \textbf{Minh chứng ([TV1]/[TV2] Trang BC \textbar{} Tệp/Lớp \textbar{} Chỉ số)} \\
+\textbf{TỔNG HỢP CHẤM ĐIỂM (Tự đánh giá theo hồ sơ \& Phần Giảng viên chốt)} & \textbf{Tự đánh giá} & \textbf{GV chấm} & \textbf{Ghi chú / Chữ ký GV} \\
 \hline
-\endfirsthead
+Tổng thực tính (12 mức A, 7 mức B, 1 mức C) \textbar{} Trục I / Trục II & \textbf{8,875} (3,375 / 5,50) & & \\
 \hline
-\textbf{Mã} & \textbf{Tiêu chí đánh giá chi tiết (tiếp theo)} & \textbf{Điểm chữ} & \textbf{Điểm (/0,5)} & \textbf{Check (X)} & \textbf{Minh chứng ([TV1]/[TV2] Trang BC \textbar{} Tệp/Lớp \textbar{} Chỉ số)} \\
+\textbf{ĐIỂM CHỐT NHÓM LÀM TRÒN (Cổng 1 \& 2 Đạt -- Bước 0,5 ĐHBK)} & \textbf{9,0 / 10,0} & & \\
 \hline
-\endhead
-\hline
-\endfoot
-\multicolumn{6}{|l|}{\textbf{TRỤC I -- HOÀN THIỆN SẢN PHẨM (4,00 điểm -- 40\%): Nhóm 1 (Khối lượng Công việc \& Chức năng: 1.1--1.4)}} \\
-\hline
-\textbf{1.1} & Quy mô nội dung chơi ($\ge 7$--10 PCU) \& $\ge 8$ UC chia đều TV1--TV2, liên phân hệ thực chất, không copy-paste màn. & & & X & [TV1+TV2] Tr.~\pageref{sec:c11}--\pageref{sec:c15} \textbar{} \codesm{level\_01..10.json}, \codesm{GameSession} \textbar{} 10 PCU độc bản, 8 UC (TV1: 4 / TV2: 4). \\
-\hline
-\textbf{1.2} & Save/Load đồng bộ 2 phân hệ, dữ liệu hóa màn chơi (JSON) khôi phục 100\% trạng thái sau tắt mở app + Bảng điểm cao. & & & X & [TV2+TV1] Tr.~\pageref{sec:c15} \textbar{} \codesm{JsonLevelLoader}, \codesm{JsonSaveManager}, \codesm{SaveSlotRegistry}, \codesm{HighScoreBoard} \textbar{} 4 JSON Schema, Save đa slot + autosave. \\
-\hline
-\textbf{1.3} & Chiều sâu nội dung ($\ge 4$ biến thể hành vi/cơ chế), Balancing Table trong báo cáo, mọi màn khả thắng 100\%. & & & X & [TV1+TV2] Tr.~\pageref{sec:c13} \textbar{} \codesm{config.json}, \codesm{Locked/LinkedAtm}, \codesm{LaserTrap}, Drone Easy/Hard \textbar{} Bảng Balancing 10 khóa, BFS xác nhận 10/10 khả thắng. \\
-\hline
-\textbf{1.4} & Đóng gói Clean-room $\le 3$p, README, gói \codesm{.exe}, Phân công dọc, Git $\ge 24$ commits rải $\ge 3$ tuần, \codesm{.gitignore} chuẩn, blame 40--60\%. & & & X & [TV1+TV2] Tr.~\pageref{sec:c16} \textbar{} \codesm{README.md}, \codesm{BLACKSITE09.exe}, \codesm{.gitignore} \textbar{} 40+ commits \codesm{main} / $>3$ tuần, blame lõi OOP 44,9\%/55,1\%, 0 file rác. \\
-\hline
-\multicolumn{6}{|l|}{\textbf{TRỤC I (tiếp): Nhóm 2 (Chất lượng Sản phẩm, Trải nghiệm \& Độ tin cậy: 2.1--2.4)}} \\
-\hline
-\textbf{2.1} & Gameplay Loop đồng bộ 2 phân hệ, UI/HUD thống nhất, Replay dọn sạch trạng thái, animation khớp State, Audio lưu bền vững. & & & X & [TV2+TV1] Tr.~\pageref{sec:c32} \textbar{} \codesm{MainMenuController}, \codesm{HudView}, \codesm{AudioManager} \textbar{} 10 ảnh thực tế (Hình~\ref{fig:ui-menu-hud}--\ref{fig:ui-pause-victory}), Audio 5-bus lưu \codesm{PlayerPrefs}. \\
-\hline
-\textbf{2.2} & 0 crash/freeze, chống tunneling/rơi map/softlock; cây \codesm{CustomException} thống nhất, 0 \codesm{catch \{\}} rỗng, chặn file Save hỏng. & & & X & [TV2+TV1] Tr.~\pageref{sec:c32} \textbar{} \codesm{InvalidLevelDataException}, \codesm{SaveCorruptedException}, \codesm{CollisionDetector} \textbar{} 0 \codesm{catch \{\}} rỗng, Swept AABB, snapshot Observer. \\
-\hline
-\textbf{2.3} & Hiệu năng Real-time (\codesm{FixedUpdate(dt)}, \codesm{VfxPool}) \& Config ngoài dùng 100\% đường dẫn tương đối (0 hard-code \codesm{C:\textbackslash}). & & & X & [TV2+TV1] Tr.~\pageref{sec:c16},~\pageref{sec:c42} \textbar{} \codesm{GameSession.FixedUpdate}, \codesm{VfxPool}, \codesm{streamingAssetsPath} \textbar{} 0 đường dẫn cứng, prewarm pool 5 VFX. \\
-\hline
-\textbf{2.4} & Clean Code, Coding/Naming đồng nhất TV1--TV2, DRY dùng chung lõi, kiểm toán 0 dead code / 0 file thừa. & & & X & [TV1+TV2] Tr.~\pageref{sec:c16},~\pageref{sec:c54} \textbar{} 44 Core + 5 Data + 49 RT + 6 Editor \codesm{.cs} \textbar{} Roslyn 0 lỗi, đã dọn dead code ở \codesm{8dc00d3} \& \codesm{2828ab8}. \\
-\hline
-\multicolumn{6}{|l|}{\textbf{TRỤC II -- ĐỘ HIỂU SÂU PHÂN TÍCH -- THIẾT KẾ -- KIỂM THỬ $\leftrightarrow$ CODE (6,00 điểm -- 60\%): Nhóm 3 (Phân tích: 3.1--3.3)}} \\
-\hline
-\textbf{3.1} & Phân rã luật chơi 2 phân hệ, $\ge 8$ UC \& 1 Game Loop duy nhất (\codesm{FixedUpdate}) $\leftrightarrow$ Code; 0 luật ẩn trong đồ họa. & & & X & [TV1+TV2] Tr.~\pageref{sec:c21} \textbar{} \codesm{GameSession}, \codesm{RuleEngine}, Hình~\ref{fig:func-decomp} \textbar{} Cây phân rã 3 mức (5 nhánh, 15 lá) \& vòng lặp 8 bước. \\
-\hline
-\textbf{3.2} & Mô hình miền chung $\ge 13$ lớp Entity/VO/Enum thực chất (Khóa 1: loại DTO rỗng, Enum $\le 2$ giá trị) + dữ liệu hóa JSON. & & & X & [TV2+TV1] Tr.~\pageref{sec:c22} \textbar{} \codesm{Core/Entities}, \codesm{Devices}, \codesm{World}, \codesm{AI} \textbar{} 12 Entity + 3 VO = 15 (+8 Enum $>2$ giá trị = 23), 0 trùng định nghĩa. \\
-\hline
-\textbf{3.3} & $\ge 4$ Thuật toán phi tầm thường ($\ge 2$/TV) có giả mã, $O(\cdot)$, ca biên \& tách biên \codesm{IInputProvider}/UI. & & & X & [TV1+TV2] Tr.~\pageref{sec:c23} \textbar{} TV1: \codesm{AStarPathfinder}, \codesm{DroneFsm}; TV2: \codesm{CollisionDetector}, \codesm{PuzzleHintSolver} \textbar{} Đoạn mã~\ref{lst:astar}--\ref{lst:bfs}, $O(\cdot)$ \& ca biên. \\
-\hline
-\multicolumn{6}{|l|}{\textbf{TRỤC II (tiếp): Nhóm 4 (Thiết kế, UML, OOP/SOLID \& Design Pattern: 4.1--4.6)}} \\
-\hline
-\textbf{4.1} & 01 UML Class Diagram tổng thể ($\ge 20$ lớp thực chất) khớp IDE 100\%, đủ 6 quan hệ UML \& đúng vòng đời Composition/Aggregation. & & & X & [TV1+TV2] Tr.~\pageref{sec:c31} \textbar{} Hình~\ref{fig:uml-master} (trang dọc A4) \& Bảng~\ref{tab:uml-rel} \textbar{} 01 sơ đồ tổng hợp nhất TV1+TV2, đủ 6 quan hệ UML, 0 lớp ma. \\
-\hline
-\textbf{4.2} & $\ge 4$ Sơ đồ hành vi động ($\ge 1$ State + $\ge 1$ Sequence/TV, có luồng xuyên TV1$\leftrightarrow$TV2) + Guard chặn chuyển cấm. & & & X & [TV1+TV2] Tr.~\pageref{sec:c31} \textbar{} Hình~\ref{fig:state-machines} (3 State), Hình~\ref{fig:seq-interact}--\ref{fig:seq-saveload} (2 Sequence) \textbar{} 5 sơ đồ động TV1 \& TV2 kèm điều kiện Guard. \\
-\hline
-\textbf{4.3} & Kiến trúc $\ge 3$ tầng (Package Diagram), 0 \codesm{using UnityEngine} ở Core, 0 Circular Dep, Headless Test \& Đánh đổi (W). & & & X & [TV1+TV2] Tr.~\pageref{sec:c31} \textbar{} Hình~\ref{fig:pkg-arch} \textbar{} 0\% \codesm{UnityEngine} trong 44 file Core \& 5 file Data, 0 Circular Dep, 44/44 Headless PASS. \\
-\hline
-\textbf{4.4} & Đóng gói bất biến miền (\codesm{IReadOnlyList}), Đa hình \& Cross-Module LSP (TV1 gọi lớp con TV2 không \codesm{is}/\codesm{as} downcast). & & & X & [TV1+TV2] Tr.~\pageref{sec:c41} \textbar{} \codesm{IAtmDevice}, \codesm{IRoomGrid}, \codesm{RoomEntity}, \codesm{RuleEngine} \textbar{} 5 bất biến miền, Cross-Module LSP TV1$\leftrightarrow$TV2. \\
-\hline
-\textbf{4.5} & SOLID cấu trúc (SRP, ISP, DIP/DI) \& Hợp đồng Interface/Event TV1$\leftrightarrow$TV2 tiêm qua Constructor Injection. & & & X & [TV1+TV2] Tr.~\pageref{sec:c41} \textbar{} \codesm{CoreInterfaces.cs} (12 interface), \codesm{GameplayController} \textbar{} 0 God Object, 0 \codesm{new} hạ tầng trong lõi. \\
-\hline
-\textbf{4.6} & $\ge 3$ GoF Pattern ($\ge 2$ nhóm, cầu nối TV1$\leftrightarrow$TV2, không tính Object Pool/Singleton), Live OCP \& Đánh đổi (W). & & & X & [TV1+TV2] Tr.~\pageref{sec:c42} \textbar{} Bảng~\ref{tab:gof} \& Đoạn mã~\ref{lst:factory} \textbar{} 7 mẫu GoF đủ 3 nhóm, tách riêng \codesm{VfxPool}, có W \& Live OCP 2 TV. \\
-\hline
-\multicolumn{6}{|l|}{\textbf{TRỤC II (tiếp): Nhóm 5 (Kiểm thử \& Kiểm chứng gắn với Code: 5.1--5.3)}} \\
-\hline
-\textbf{5.1} & Ma trận truy vết (EP/BVA/State) \& $\ge 18$ Unit Tests tách Engine ($\ge 9$/TV, Mock phân hệ bạn), 100\% PASS không mở Scene. & & & X & [TV1+TV2] Tr.~\pageref{sec:c51}--\pageref{sec:c52} \textbar{} \codesm{Tv1TestDoubles.cs} (7 nhóm Mock), Hình~\ref{fig:test-runner}, Bảng~\ref{tab:test-matrix} \textbar{} 30 Unit Tests (TV1: 16 / TV2: 14) PASS. \\
-\hline
-\textbf{5.2} & $\ge 8$ Int/Reg Tests (Save/Load 2 TV + file hỏng), Bug Log $\ge 6$ lỗi thật (6 cột) \& Playtest chéo $\ge 15$ ca (TV1$\leftrightarrow$TV2). & & & X & [TV1+TV2] Tr.~\pageref{sec:c54}--\pageref{sec:c55} \textbar{} Bảng~\ref{tab:buglog} (9 lỗi thật), Bảng~\ref{tab:playtest} (16 ca chéo) \textbar{} 8 Integration + 6 Regression PASS, 16/16 Playtest ĐẠT. \\
-\hline
-\textbf{5.3} & $\ge 26$ Automated Tests PASS, Live Fault-Injection / Mutation Check \& Debug Call Stack xuyên phân hệ. & & & X & [TV1+TV2] Tr.~\pageref{sec:c53} \textbar{} Bảng~\ref{tab:mutation} (M1--M5) \textbar{} 44/44 xUnit Tests PASS (0 lỗi), 5/5 đột biến M1--M5 bị diệt (KILLED). \\
-\hline
-\end{longtable}
-}
-
-\vspace{2pt}
-\noindent{\footnotesize\renewcommand{\arraystretch}{1.28}
-\begin{tabularx}{\textwidth}{|L{9.8cm}|C{2.4cm}|C{2.4cm}|Y|}
-\hline
-\textbf{TỔNG HỢP CHẤM ĐIỂM (Phần dành cho Giảng viên chấm)} & \textbf{Cổng / Hệ số} & \textbf{Điểm số} & \textbf{Ghi chú / Chữ ký GV} \\
-\hline
-Tổng điểm thực tính (chưa áp cổng kiểm định) / 10,00 & \textbar{} \quad / 20 mục & & \\
-\hline
-Cổng 1 -- Sản phẩm (\codesm{G\_Product}: PASS=10 \textbar{} WARN=6 \textbar{} FAIL=3,5) & & & \\
-\hline
-Cổng 2 -- Hiểu sâu (\codesm{G\_Epistemic} từ Trục II: $<1,8\rightarrow 3,5$ \textbar{} $<3,0\rightarrow 6,5$) & & & \\
-\hline
-\textbf{ĐIỂM CHỐT NHÓM LÀM TRÒN (Thang 10 -- Bước 0,5 ĐHBK)} & & & \\
-\hline
-Điểm cá nhân TV1 (Nguyễn Huy Đức -- 202418871) & Hệ số: \hspace{0.9cm} & & \\
-\hline
-Điểm cá nhân TV2 (Nguyễn Tiến Dũng -- 202418878) & Hệ số: \hspace{0.9cm} & & \\
+Điểm cá nhân TV1 (202418871) \textbar{} TV2 (202418878) \textit{(chưa áp hệ số)} & \quad \textbar{} \quad & & \\
 \hline
 \end{tabularx}
+}
+
+\vspace{4pt}
+\noindent{\fontsize{8.5pt}{10.5pt}\selectfont
+\textbf{Điểm nhóm đề xuất: 8,875/10, làm tròn thành 9,0/10.} Có 12 mức A, 7 mức B và 1 mức C; Trục I đạt 3,375/4,00 và Trục II đạt 5,50/6,00 (đạt cả Cổng chạy và Cổng chiều sâu, làm tròn theo bước 0,5 của phiếu nhóm hai người~\cite{rubric}). Điểm trên là tự đánh giá theo hồ sơ, chưa áp dụng hệ số cá nhân.
 }
 
 \clearpage
 \restoregeometry
 
 % ==========================================================================
-% MUC LUC
+% MUC LUC, LOI MO DAU, DANH MUC HINH VE & DANH MUC BANG BIEU
 % ==========================================================================
-\tableofcontents
+\setcounter{tocdepth}{2}
+\phantomsection
+\pdfbookmark[1]{Mục lục}{bm:toc}
+{\linespread{1.02}\selectfont\tableofcontents}
 \clearpage
-\setcounter{table}{0}
-\pagenumbering{arabic}
-\setcounter{page}{1}
 
-% ==========================================================================
-% LOI MO DAU (DE TRONG DE NHOM BO SUNG SAU)
-% ==========================================================================
 \section*{Lời mở đầu}
 \addcontentsline{toc}{section}{Lời mở đầu}
 
-\vspace{0.5cm}
-\noindent\textit{(Phần Lời mở đầu được để trống theo yêu cầu để nhóm trực tiếp biên soạn và bổ sung hoàn thiện trước khi in nộp.)}
+Lập trình hướng đối tượng không chỉ dừng lại ở các khái niệm như lớp, kế thừa hay đa hình, mà quan trọng hơn là cách vận dụng chúng để tổ chức một hệ thống rõ ràng, dễ kiểm thử và dễ mở rộng. Trò chơi là một môi trường thích hợp để thực hành điều đó, bởi nó đòi hỏi nhiều đối tượng, trạng thái và quy tắc cùng tương tác theo thời gian thực.
+
+Xuất phát từ suy nghĩ ấy, cùng với đề tài được giao là ``Xây dựng trò chơi phiêu lưu giải đố 3D bằng Unity'', chúng em đã xây dựng thành công dự án BLACKSITE-09. Người chơi vào vai Đối tượng 07, tỉnh dậy trong một cơ sở nghiên cứu ngầm bị phong tỏa và phải vượt qua 10 phân khu bằng cách giải các bảng khóa, né bẫy laser và tránh drone truy bắt.
+
+Bên cạnh việc hoàn thiện một trò chơi chơi được trọn vẹn, nhóm đặt trọng tâm vào thiết kế phần mềm: tách logic cốt lõi khỏi Unity bằng kiến trúc 3 tầng, áp dụng các nguyên lý SOLID, mẫu thiết kế GoF và kiểm thử tự động.
+
+Ngoài phần kết luận, tài liệu tham khảo và phụ lục, báo cáo gồm 5 chương:
+\begin{itemize}
+    \item \textbf{Chương 1:} Giới thiệu đề tài, phạm vi sản phẩm và tổ chức thực hiện.
+    \item \textbf{Chương 2:} Khảo sát, luật chơi, thông số cân bằng và phân cấp chức năng.
+    \item \textbf{Chương 3:} Phân tích và thiết kế hệ thống (Use Case, Mô hình miền, Kiến trúc 3 tầng, UML, SOLID, Mẫu thiết kế GoF, Giao diện và Dữ liệu).
+    \item \textbf{Chương 4:} Cài đặt trò chơi (Vòng lặp mô phỏng, 4 thuật toán cốt lõi, Lưu trữ/Ngoại lệ và Giao diện 3D).
+    \item \textbf{Chương 5:} Kiểm thử, kết quả và bàn giao (xUnit 44/44, Mutation Check, Bug Log, Playtest chéo và Clean-room/Git).
+\end{itemize}
 
 \clearpage
+\phantomsection
+\renewcommand{\listfigurename}{Danh mục hình vẽ}
+\addcontentsline{toc}{section}{Danh mục hình vẽ}
+\listoffigures
+\clearpage
+
+\phantomsection
+\renewcommand{\listtablename}{Danh mục bảng biểu}
+\addcontentsline{toc}{section}{Danh mục bảng biểu}
+\listoftables
+\clearpage
+
+% Bat dau phan than bao cao: trang A4 so A-rap, header chay manh
+\setcounter{table}{0}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{mainbody}
 
 % ==========================================================================
-% PHAN 1: KHAO SAT BAI TOAN, GIOI THIEU TRO CHOI & PHAN CONG NHOM 02 NGUOI
+% CHUONG 1: GIOI THIEU DE TAI
 % ==========================================================================
-\section{Khảo sát Bài toán, Giới thiệu Trò chơi và Phân công Nhóm 02 người}
+\section{Giới thiệu đề tài}
 
-\subsection{Bối cảnh bài toán}
+\subsection{Bối cảnh và mục tiêu}
 \label{sec:c11}
 Trong thực tế phát triển trò chơi bằng Unity, lỗi kiến trúc phổ biến nhất là viết trực tiếp toàn bộ luật chơi, trạng thái thiết bị, thuật toán AI và logic đọc/ghi tệp vào các lớp \code{MonoBehaviour}. Cách làm này khiến logic nghiệp vụ dính chặt vào engine, không thể chạy kiểm thử đơn vị độc lập (\emph{Headless}) và vi phạm các nguyên lý SOLID.
 
@@ -363,32 +416,103 @@ Dự án BLACKSITE-09 của chúng em khắc phục triệt để vấn đề n�
     \item \textbf{Tầng Trình diễn Unity (\code{EscapeRoom.App}):} Xây dựng trên Unity 6 (\code{6000.3.29f1} URP), gồm 49 tệp Runtime và 6 tệp Editor \code{.cs}, đóng vai trò tầng hiển thị không gian 3D, âm thanh, giao diện người dùng (UI/HUD) mỏng và là điểm khởi tạo, tiêm phụ thuộc duy nhất (\emph{Composition Root}) nối liền các tầng với nhau.
 \end{itemize}
 
-\subsection{Giới thiệu Trò chơi BLACKSITE-09 và Khảo sát bài toán}
+Mục tiêu của đồ án là xây dựng đồng thời một trò chơi giải đố thoát hiểm 3D hoàn chỉnh có thể chạy độc lập trên Windows 64-bit và một hệ thống mã nguồn hướng đối tượng đạt chuẩn kiểm chứng: tách hoàn toàn lõi khỏi Unity để chạy tự động 44/44 ca kiểm thử xUnit không cần mở Editor, áp dụng nhất quán 5 nguyên lý SOLID cùng 7 mẫu thiết kế GoF và phân công dọc cân đối giữa hai thành viên.
+
+\subsection{Phạm vi và sản phẩm bàn giao}
 \label{sec:c12}
+\textbf{BLACKSITE-09} là trò chơi phiêu lưu giải đố thoát hiểm 3D góc nhìn thứ nhất (hỗ trợ chuyển đổi góc nhìn thứ ba bằng phím \code{[V]}) lấy bối cảnh tại cơ sở nghiên cứu ngầm bị phong tỏa mang tên \emph{Blacksite-09}. Người chơi nhập vai \textbf{Đối tượng 07}, đột ngột tỉnh dậy trong \textbf{Buồng giam số 09} tại Phân khu A1 lúc 03:14 sáng khi lưới điện chính sụt áp làm chốt điện từ buồng giam tự bung, trong khi toàn bộ cổng thoát hiểm của 10 phân khu khóa cứng theo giao thức phong tỏa tự động.
 
-\subsubsection{Bối cảnh cốt truyện và thế giới trò chơi}
-\textbf{BLACKSITE-09} là trò chơi phiêu lưu giải đố thoát hiểm 3D góc nhìn thứ nhất (hỗ trợ chuyển đổi góc nhìn thứ ba bằng phím \code{[V]}) lấy bối cảnh tại một cơ sở nghiên cứu ngầm bị phong tỏa mang tên \emph{Blacksite-09}. Người chơi nhập vai \textbf{Đối tượng 07}, đột ngột tỉnh dậy trong \textbf{Buồng giam số 09} tại Phân khu A1 vào lúc 03:14 sáng khi lưới điện chính sụt áp khiến chốt điện từ buồng giam tự bung, trong khi toàn bộ cổng thoát hiểm của 10 phân khu vẫn khóa cứng theo giao thức phong tỏa tự động.
+Đồng hành cùng người chơi là \textbf{K.A.I.} (\emph{Knowledge Assistance Interface}) --- trợ lý trí tuệ nhân tạo còn hoạt động trong mạng nội bộ cơ sở. Ngay đầu màn 1, người chơi nhặt điện thoại bộ đàm (\textbf{Walkie-Phone}) để kết nối với K.A.I., hack trạm máy tính nội bộ từng phân khu và lần theo hồ sơ mật do nhân vật ký tên \textbf{K.} để lại. Xuyên suốt 10 phân khu từ Khu Buồng Giam (A1) đến \textbf{Lõi MNEMOS (E2)}, người chơi dần khám phá ra sự thật: chính \textbf{Kỹ sư trưởng Khải (K.)} là Đối tượng 07; ông đã tự nguyện bước vào khoang ngủ đông số 07 để xóa công thức hệ thống thao túng ký ức MNEMOS khỏi đầu mình nhằm ngăn Hội đồng lạm dụng, và để lại K.A.I. dẫn chính mình quay lại tắt hoàn toàn Lõi MNEMOS.
 
-Đồng hành cùng người chơi xuyên suốt hành trình là \textbf{K.A.I.} (\emph{Knowledge Assistance Interface}) --- một hệ thống trợ lý trí tuệ nhân tạo bị đánh dấu ``lỗi thời'' nhưng vẫn còn hoạt động trong mạng nội bộ cơ sở. Ngay đầu màn 1, người chơi tìm chiếc điện thoại bộ đàm (\textbf{Walkie-Phone}) đặt trên thùng phuy có ánh đèn vàng để thiết lập liên lạc với K.A.I., từ đó lần theo dấu vết các bản ghi, hồ sơ mật và cổng hậu trên từng trạm máy tính phân khu do một nhân vật bí ẩn ký tên \textbf{K.} để lại. Càng tiến sâu qua 10 phân khu --- từ Khu Buồng Giam (A1), Buồng Khử Trùng (A2), Phòng Máy Chủ (B1), Kho Mẫu Vật (B2), Phòng Mạch Điện (C1), Khoang Ngủ Đông (C2), Hành Lang Cách Ly Laser (D1), Trạm An Ninh (D2), Kho Lưu Trữ Ký Ức (E1) tới \textbf{Lõi MNEMOS (E2)} --- người chơi dần ghép nối được sự thật: chính \textbf{Kỹ sư trưởng Khải (K.)} là Đối tượng 07; ông đã tự nguyện bước vào khoang ngủ đông số 07 để xóa công thức của hệ thống thao túng ký ức MNEMOS khỏi đầu mình nhằm ngăn Hội đồng lạm dụng, đồng thời để lại K.A.I. dẫn chính mình quay lại tắt hoàn toàn Lõi MNEMOS và bước ra ánh sáng tự do.
+\begin{figure}[H]
+\centering
+\fboxsep=0.8pt\fbox{\includegraphics[width=0.76\textwidth]{fig-000.png}}
+\caption[Giao diện Menu chính của BLACKSITE-09 trên Unity 6 URP]{Giao diện Menu chính (\codesm{Scene\_MainMenu}) của trò chơi BLACKSITE-09 trên Unity 6 URP}
+\label{fig:mainmenu}
+\end{figure}
 
-\subsubsection{Vòng lặp trải nghiệm và cơ chế chơi cốt lõi}
-Thay vì chỉ đặt các câu đố rời rạc, mỗi phân khu trong BLACKSITE-09 tuân theo một vòng lặp phiêu lưu giải đố nhất quán và nâng dần độ khó:
-\begin{enumerate}
-    \item \textbf{Thiết lập liên lạc \& Hack máy tính phân khu:} Khi bước vào mỗi phân khu mới, K.A.I. thông báo tình hình an ninh và hướng dẫn người chơi tìm trạm máy tính nội bộ gần nhất. Nhấn \code{[E]} kích hoạt hoạt ảnh phóng camera vào màn hình \textbf{Hologram 2 cột} (giải mã trong $1{,}3\text{s}$), tự động trích xuất \emph{Mã cửa phân khu} cùng các tệp hồ sơ mật (\code{.log}, \code{.note}, \code{.aud}, \code{.key}) và đồng bộ toàn bộ vào \textbf{Điện thoại Walkie-Phone \code{[J]}} gồm 3 tab (\emph{Hướng dẫn}, \emph{Dữ liệu đã hack}, \emph{Trợ giúp}).
-    \item \textbf{Giải mã hệ thống bảng khóa quang-cơ:} Cổng thoát hiểm mỗi phân khu được niêm phong bởi 3 đến 5 cột hình học (gồm \emph{Khối Vuông}, \emph{Khối Cầu}, \emph{Khối Trụ}, và mở rộng thêm \emph{Viên Nhộng} từ Phân khu C2). Người chơi đối chiếu mã cửa trong Điện thoại \code{[J]}, di chuyển tới từng bảng khóa màu trên tường và nhấn \code{[E]} xoay hình cho khớp mục tiêu; K.A.I. liên tục cập nhật trạng thái từng khóa trên góc HUD để tránh bấm quá tay.
-    \item \textbf{Mở khóa niêm phong thẻ từ và mạch liên kết chéo:} Từ Phân khu B2 trở đi xuất hiện các bảng khóa bị niêm phong yêu cầu tìm \textbf{Thẻ từ} (\code{KEY\_01}, \code{KEY\_02}) phát sáng màu vàng trên sàn (có vách kính chống đạn buộc đi vòng lối cổng vòm). Từ Phân khu C1 xuất hiện bảng khóa \textbf{Liên kết} đấu dây tác động đồng thời nhiều cột hình học, đòi hỏi người chơi suy luận thứ tự xoay hợp lý (ưu tiên chỉnh khóa liên kết trước khóa đơn).
-    \item \textbf{Né bẫy an ninh Laser và AI Security Drone:} Ở các phân khu tầng sâu (D1--E2), người chơi phải căn nhịp vượt qua hàng rào tia \textbf{Laser} chạy theo chu kỳ tắt--bật (đèn cột chớp vàng cảnh báo trước $0{,}65\text{s}$; chạm tia đang bật kích hoạt kết liễu tức thì và cho phép bấm \code{[R]} thử lại ngay) và né 2 cấp độ \textbf{Security Drone}: \emph{Drone Tuần Tra} (Easy, vòng quét đỏ $1{,}9\text{m}$ bay theo lộ trình cố định) và \emph{Drone Thợ Săn} (Hard, vùng quét $2{,}2\text{m}$, dùng thuật toán $A^*$ tìm đường vòng qua vách ngăn để truy đuổi cho tới khi người chơi giữ \code{[Shift]} chạy thoát khỏi vùng quét).
-    \item \textbf{Trợ giúp thông minh K.A.I. \code{[H]} \& Chuyển phân khu Airlock:} Bất kỳ lúc nào mất phương hướng (sau khi đã hack máy tính phân khu), người chơi có thể nhấn \code{[H]} để K.A.I. chạy bộ giải đường đi ngắn nhất BFS và dựng cột sáng định vị chỉ thẳng tới thẻ từ hoặc bảng khóa cần thao tác tiếp theo. Khi mọi cột hình khớp mã, cửa thoát hiểm mở khóa và người chơi đi qua hành lang Airlock sang phân khu kế tiếp kèm tự động lưu (\code{autosave}).
-\end{enumerate}
+Phạm vi bàn giao của Nhóm 63 gồm: (i) giải pháp mã nguồn 3 tầng \code{EscapeRoom.sln} cùng 10 tệp màn chơi JSON và 1 tệp cân bằng \code{config.json}; (ii) bộ kiểm thử tự động \code{EscapeRoom.Core.Tests} đạt \textbf{44/44 xUnit PASS} độc lập không mở Unity; (iii) bản phát hành độc lập \code{Builds/BLACKSITE09\_Win64/BLACKSITE09.exe} (456,3 MB) kèm 12/12 tệp dữ liệu trong \code{StreamingAssets}; và (iv) bộ hồ sơ thiết kế, sơ đồ UML, nhật ký lỗi và báo cáo học thuật này.
 
-\subsubsection{Khảo sát bài toán theo mô hình 4W1H}
-Toàn bộ góc độ bài toán sản phẩm và kỹ thuật phần mềm của BLACKSITE-09 được tổng hợp theo mô hình 4W1H tại Bảng~\ref{tab:4w1h}.
+\subsection{Công nghệ và tổ chức thực hiện}
+\label{sec:c13}
+Các nền tảng và thư viện sử dụng trong dự án được tổng hợp tại Bảng~\ref{tab:techstack}, còn ma trận phân công dọc không chồng chéo giữa TV1 và TV2 được trình bày tại Bảng~\ref{tab:division}.
 
 \begin{table}[H]
 \centering
-\caption{Khảo sát bài toán BLACKSITE-09 theo mô hình 4W1H}
+\caption[Công nghệ, công cụ và môi trường xây dựng hệ thống]{Công nghệ, công cụ và môi trường xây dựng hệ thống BLACKSITE-09}
+\label{tab:techstack}
+\renewcommand{\arraystretch}{1.18}
+{\small
+\begin{tabularx}{\textwidth}{L{3.4cm} L{4.2cm} Y}
+\toprule
+\textbf{Thành phần} & \textbf{Công nghệ / Phiên bản} & \textbf{Vai trò trong kiến trúc hệ thống} \\
+\midrule
+Engine đồ họa 3D & Unity 6 (\codesm{6000.3.29f1}, URP) & Dựng không gian 10 phân khu 3D, ánh sáng, âm thanh 5-bus, giao diện UI/HUD và xuất bản \codesm{BLACKSITE09.exe}. \\
+Ngôn ngữ \& Lõi Pure C\# & C\# / \codesm{.NET Standard 2.1} & Xây dựng 44 tệp \codesm{EscapeRoom.Core} và 5 tệp \codesm{EscapeRoom.Data} hoàn toàn độc lập với Unity. \\
+Dữ liệu hóa JSON & \codesm{Newtonsoft.Json 13.0.4} & Đọc/ghi 10 màn chơi, \codesm{config.json}, đa ô lưu tiến trình và bảng điểm cao kèm kiểm tra biên. \\
+Kiểm thử tự động & \codesm{xUnit 2.9.3} / \codesm{.NET 10.0} & Chạy 44/44 ca kiểm thử Unit, Integration và Regression độc lập qua dòng lệnh \codesm{dotnet test}. \\
+Quản lý mã nguồn & Git / GitHub (nhánh \codesm{main}) & Lưu trữ lịch sử 40+ commits rải trên 3 tuần, đối chiếu \codesm{git blame} và cấu hình \codesm{.gitignore} chuẩn Unity/VS. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption[Ma trận phân công dọc giữa TV1 và TV2]{Ma trận Phân công Dọc giữa TV1 và TV2 trên nhánh \codesm{main}}
+\label{tab:division}
+\renewcommand{\arraystretch}{1.18}
+{\small
+\begin{tabularx}{\textwidth}{L{3.1cm} L{4.7cm} L{3.6cm} Y}
+\toprule
+\textbf{Thành viên} & \textbf{Phạm vi sở hữu mã nguồn (\codesm{main})} & \textbf{Thuật toán \& Patterns} & \textbf{Kiểm thử \& Hồ sơ} \\
+\midrule
+\textbf{TV1 -- Nguyễn Huy Đức}\\{\footnotesize MSSV: 202418871} & \codesm{Core/States/} (7), \codesm{Commands/} (3), \codesm{Rules/} (3), \codesm{AI/} (6); tích hợp Pha 5 \codesm{GameplayController} $\leftrightarrow$ \codesm{GameSession}; nâng cấp Stage 1--3B. & $A^*$ Min-Heap, Drone FSM; State, Command, Observer, Strategy (AI \& Scoring). & \textbf{24/44 Tests} + 7 nhóm Mocks (\codesm{Tv1TestDoubles.cs}), \codesm{docs/Design/*}, \codesm{docs/QA/*}. \\
+\addlinespace[4pt]
+\textbf{TV2 -- Nguyễn Tiến Dũng}\\{\footnotesize MSSV: 202418878} & \codesm{Core/Interfaces/}, \codesm{Entities/}, \codesm{DTOs/}, \codesm{Enums/}, \codesm{Devices/} (10), \codesm{World/} (5), \codesm{Collision/} (2), \codesm{Solver/} (2); toàn bộ \codesm{Data/} (5 + 10 JSON) \& nền tảng \codesm{App/} (2 Scenes, Prefabs, Views/UI/Input/Pool). & Swept AABB (Slab Method), BFS \codesm{PuzzleHintSolver}; Factory Method, Decorator, Adapter, \codesm{VfxPool}. & \textbf{20/44 Tests} (4 tệp kiểm thử, duyệt đủ 10 JSON), \codesm{README.md}, Unity 3D/UI. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\subsection{Quy trình thực hiện và đầu ra}
+\label{sec:c14}
+Đồ án được triển khai tuần tự qua 4 giai đoạn chính từ ngày 27/11/2026 đến 29/12/2026 ($\ge 3$ tuần), với đầu ra kiểm chứng rõ ràng ở từng mốc (Bảng~\ref{tab:phases}).
+
+\begin{table}[H]
+\centering
+\caption[Quy trình thực hiện đồ án theo 4 giai đoạn]{Quy trình thực hiện đồ án theo 4 giai đoạn và đầu ra kiểm chứng}
+\label{tab:phases}
+\renewcommand{\arraystretch}{1.18}
+{\small
+\begin{tabularx}{\textwidth}{C{1.4cm} L{3.6cm} L{5.4cm} Y}
+\toprule
+\textbf{Giai đoạn} & \textbf{Mục tiêu chính} & \textbf{Công việc thực hiện (TV1 \& TV2)} & \textbf{Đầu ra kiểm chứng} \\
+\midrule
+\textbf{Pha 1--2} & Hợp đồng giao diện \& Lõi Pure C\# & TV2 dựng \codesm{CoreInterfaces}, Entities, Devices (Factory/Decorator), World, Swept AABB, BFS; TV1 dựng States, Commands, \codesm{RuleEngine}, \codesm{GameSession}, $A^*$ \& \codesm{DroneFsm}. & 44 tệp \codesm{Core} biên dịch độc lập, 0\% \codesm{UnityEngine}. \\
+\textbf{Pha 3--4} & Tầng Data JSON \& Kiểm thử Headless & TV2 dựng \codesm{JsonLevelLoader}, \codesm{JsonSaveManager}, \codesm{HighScoreBoard}, 10 tệp \codesm{level\_01..10.json}, 20 ca test; TV1 dựng 7 nhóm Mocks \& 24 ca test. & 44/44 xUnit PASS trong 2,8s; 5/5 đột biến M1--M5 bị diệt. \\
+\textbf{Pha 5} & Tích hợp Unity 6 URP \& Dọn dead code & Ghép \codesm{GameplayController} làm Composition Root, đồng bộ 10 View 3D, \codesm{HudView}, \codesm{AudioManager}, \codesm{VfxPool}, sửa \codesm{BUG-INT-01} \& \codesm{TV2-BUG-02/03}. & Chạy thông 10 phân khu qua Airlock, 16/16 Playtest chéo ĐẠT. \\
+\textbf{Stage 1--3B} & Hoàn thiện trải nghiệm \& Đóng gói & Bổ sung Walkie-Phone \codesm{[J]}, Hologram 2 cột, trợ lý K.A.I., lưu đa slot tùy tên, Admin Mode \codesm{[F1]} và đóng gói Win64 \codesm{.exe}. & \codesm{BLACKSITE09.exe} (456,3 MB) + Hồ sơ báo cáo hoàn chỉnh. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+% ==========================================================================
+% CHUONG 2: KHAO SAT, LUAT CHOI VA CHUC NANG
+% ==========================================================================
+\clearpage
+\section{Khảo sát, luật chơi và chức năng}
+
+\subsection{Khảo sát bài toán theo mô hình 4W1H}
+\label{sec:c21}
+Toàn bộ góc độ bài toán sản phẩm và kỹ thuật phần mềm của hệ thống BLACKSITE-09 được khảo sát theo mô hình 4W1H tại Bảng~\ref{tab:4w1h}.
+
+\begin{table}[H]
+\centering
+\caption[Khảo sát bài toán BLACKSITE-09 theo mô hình 4W1H]{Khảo sát bài toán BLACKSITE-09 theo mô hình 4W1H}
 \label{tab:4w1h}
-\renewcommand{\arraystretch}{1.20}
+\renewcommand{\arraystretch}{1.18}
 {\small
 \begin{tabularx}{\textwidth}{>{\bfseries}L{3.0cm} Y}
 \toprule
@@ -404,66 +528,71 @@ How (Điều khiển) & \codesm{WASD} + \codesm{[Shift]} chạy, \codesm{[E]} t�
 }
 \end{table}
 
-\subsection{Quy tắc trò chơi và Bảng Thông số Cân bằng (\code{config.json})}
-\label{sec:c13}
-Mọi luật chơi nằm trong \code{GameSession}, \code{RuleEngine}, \code{ScoreCalculator} (tầng Core), còn toàn bộ tham số cân bằng nằm ngoài mã nguồn tại \code{config.json} (Bảng~\ref{tab:balancing}). Khi toàn bộ \code{ShapeSlot} khớp đích, \code{DoorLock.Unlock()} mở cửa thoát hiểm; bước qua cửa chuyển sang \code{Victory} (hoặc qua Airlock sang phòng kế kèm \code{autosave}). Hết giờ (\code{RemainingTime == 0}) chuyển sang \code{GameOver}; ở tầng App, chạm Laser đang bật (sau pha cảnh báo $0{,}65\text{s}$) mở ngay \code{ShowLaserDeathOverlay} cho phép bấm \code{[R]} thử lại tức thì. Điểm chiến thắng hỗ trợ hoán đổi nóng 2 chiến lược: \code{StandardScoringStrategy} và \code{TimeBonusScoringStrategy} ($1{,}5\times$ thưởng thời gian dư).
+\subsection{Luật chơi và vòng lặp trải nghiệm}
+\label{sec:c22}
+Mỗi phân khu trong BLACKSITE-09 tuân theo một vòng lặp trải nghiệm phiêu lưu giải đố nhất quán gồm 5 bước: (1) nhận dẫn dắt của K.A.I. qua bộ đàm Walkie-Phone và bấm \code{[E]} hack trạm máy tính nội bộ mở màn hình \textbf{Hologram 2 cột} (giải mã $1{,}3\text{s}$) để lưu mã cửa cùng hồ sơ mật vào \textbf{Điện thoại \code{[J]}}; (2) di chuyển đối chiếu và xoay 3--5 bảng khóa quang-cơ (\emph{Khối Vuông, Khối Cầu, Khối Trụ}, mở rộng thêm \emph{Viên Nhộng} từ Phân khu C2); (3) tìm thẻ từ \code{KEY\_01}/\code{KEY\_02} mở khóa niêm phong và ưu tiên xử lý bảng khóa đấu dây liên kết trước khóa đơn; (4) căn nhịp vượt hàng rào \textbf{Laser} chu kỳ (đèn trụ chớp vàng cảnh báo trước $0{,}65\text{s}$) và tránh 2 cấp \textbf{Security Drone}; (5) gọi gợi ý BFS \code{[H]} nếu cần, rồi bước qua cổng thoát hiểm mở khóa để sang phân khu kế tiếp qua hành lang Airlock kèm tự động lưu (\code{autosave}).
+
+Về mặt kỹ thuật, toàn bộ vòng lặp xử lý tập trung tại duy nhất \code{GameSession.FixedUpdate(dt)} (Hình~\ref{fig:gameloop}) và tuân thủ 10 luật cốt lõi \code{R01--R10} tại Bảng~\ref{tab:rules}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    stepbox/.style={rectangle, rounded corners=4pt, draw=black, line width=0.7pt, fill=white, minimum width=2.95cm, minimum height=1.12cm, inner sep=5pt, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=4.5pt]}, line width=0.7pt, draw=black}
+]
+    \node[stepbox, fill=gray!8] (n1) at (0.0, 0) {\textbf{1. Đọc Input}\\\codesm{IInputProvider}\\(\codesm{WASD, E, H, Esc})};
+    \node[stepbox] (n2) at (3.7, 0) {\textbf{2. Pause \& State}\\\codesm{GameStateMachine}\\(đóng băng khi Pause)};
+    \node[stepbox] (n3) at (7.4, 0) {\textbf{3. Đồng hồ \& Bẫy}\\\codesm{RuleEngine.TickTimer}\\\codesm{LaserTrap.Update}};
+    \node[stepbox] (n4) at (11.1, 0) {\textbf{4. Va chạm}\\\codesm{CollisionDetector}\\AABB \& Swept AABB};
+    \node[stepbox] (n5) at (14.8, 0) {\textbf{5. Lệnh \& AI}\\\codesm{Interact/HintCommand}\\\codesm{SecurityDrone} ($A^*$)};
+    \node[stepbox, fill=gray!8, minimum width=12.4cm] (n6) at (7.4, -2.05) {\textbf{6. Xét Thắng/Thua \& Phát Sự kiện Snapshot \codesm{.ToArray()}}\\Qua \codesm{DoorLock} mở $\rightarrow$ Victory/Airlock \textbar{} \codesm{Time=0} $\rightarrow$ GameOver \textbar{} Thông báo \codesm{IHudObserver} \& \codesm{IAudioObserver}};
+
+    \draw[arr] (n1) -- (n2);
+    \draw[arr] (n2) -- (n3);
+    \draw[arr] (n3) -- (n4);
+    \draw[arr] (n4) -- (n5);
+    \draw[arr] (n5.south) |- (n6.east);
+    \draw[arr] (n6.west) -| node[left, font=\scriptsize, pos=0.75] {Chu kỳ kế ($\Delta t$)} (n1.south);
+\end{tikzpicture}%
+}
+\caption[Sơ đồ vòng lặp trò chơi duy nhất trên GameSession.FixedUpdate]{Sơ đồ vòng lặp trò chơi duy nhất trên \codesm{GameSession.FixedUpdate(dt)}}
+\label{fig:gameloop}
+\end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Bảng Thông số Cân bằng (Balancing Table -- đối chiếu trực tiếp \codesm{config.json})}
-\label{tab:balancing}
-\renewcommand{\arraystretch}{1.20}
+\caption[Tập 10 luật chơi cốt lõi R01--R10 trong tầng Core]{Tập 10 luật chơi cốt lõi (\codesm{R01--R10}) gắn trực tiếp với tầng lõi \codesm{EscapeRoom.Core}}
+\label{tab:rules}
+\renewcommand{\arraystretch}{1.16}
 {\small
-\begin{tabularx}{\textwidth}{>{\ttfamily\footnotesize}L{4.0cm} C{2.2cm} C{2.1cm} Y}
+\begin{tabularx}{\textwidth}{C{0.95cm} C{1.85cm} Y L{4.2cm}}
 \toprule
-{\normalfont\textbf{Khóa tham số (\codesm{config.json})}} & \textbf{Giá trị} & \textbf{Phân hệ} & \textbf{Ý nghĩa cân bằng độ khó \& Luật áp dụng} \\
+\textbf{Mã} & \textbf{Phân hệ} & \textbf{Nội dung luật chơi thực thi trong hệ thống} & \textbf{Lớp / Phương thức cài đặt} \\
 \midrule
-BaseClearScore & 1000 điểm & [TV1] & Điểm cơ bản thưởng khi giải mã mở cửa và hoàn thành phân khu. \\
-TimeBonusPerSecond & 10 đ/giây & [TV1] & Thưởng mỗi giây thời gian dư (nhân $1{,}5\times$ khi dùng \codesm{TimeBonusScoringStrategy}). \\
-OptimalStepBonus & 300 điểm & [TV1+TV2] & Thưởng giải tối ưu khi $\text{StepCount} \le \text{OptimalStepCount}$ từ BFS \codesm{PuzzleHintSolver}. \\
-LaserPenaltySeconds / Score & $-10\text{s}$ / $-150\text{đ}$ & [TV1+TV2] & Phạt tầng Core khi \codesm{CollisionDetector} bắt trúng \codesm{LaserTrap} đang bật (cooldown $1{,}5\text{s}$). \\
-DroneCatchPenalty\-Seconds / Score & $-15\text{s}$ / $-200\text{đ}$ & [TV1] & Phạt khi \codesm{SecurityDrone.HasCaughtPlayer()} kích hoạt (cooldown $2{,}0\text{s}$, $\text{CatchRadius} = 1{,}2\text{m}$). \\
-HintPenaltyScore & $-50$ điểm & [TV1+TV2] & Chi phí mỗi lần yêu cầu gợi ý BFS \codesm{[H]} (tầng App thêm cooldown $1{,}5\text{s}$ \& khóa trước khi hack PC). \\
+\textbf{R01} & [TV2] & Xoay bảng khóa ATM làm cột hình xoay vòng modulo $k = \text{ShapeCount} \in [2,4]$; khớp hết mọi cột thì \codesm{DoorLock.Unlock()} mở cửa (guard idempotent). & \codesm{ShapeSlot.CycleNext}, \codesm{DoorLock.Unlock} \\
+\textbf{R02} & [TV2] & Bảng khóa niêm phong (\codesm{LockedAtmDecorator}) chặn xoay nếu thiếu thẻ từ; mở bằng thẻ hợp lệ không tăng \codesm{StepCount} (\codesm{BUG-TV1-03}). & \codesm{LockedAtmDecorator.\allowbreak Interact}, \codesm{RoomLevel} \\
+\textbf{R03} & [TV2] & Bảng khóa liên kết (\codesm{LinkedAtmDecorator}) xoay đồng thời nhiều cột chỉ định; có thể xếp chồng cùng \codesm{LockedAtmDecorator}. & \codesm{LinkedAtmDecorator}, \codesm{PuzzleDeviceFactory} \\
+\textbf{R04} & [TV2] & Gợi ý \codesm{[H]} chạy BFS trên không gian trạng thái $k^m$ trả về chuỗi bấm ngắn nhất; xử lý biên đã giải (0 bước) hoặc vô nghiệm ($-1$); khóa trước khi hack PC ở App. & \codesm{PuzzleHintSolver.Solve}, \codesm{HintCommand} \\
+\textbf{R05} & [TV2+TV1] & Bẫy Laser chạy theo chu kỳ tắt--bật xác định theo pha; Swept AABB bắt mọi chuyển động xuyên tia đang bật (trừ giờ/điểm có cooldown $1{,}5\text{s}$ ở Core; mở màn hồi sinh \codesm{[R]} ở App). & \codesm{LaserTrap.Update}, \codesm{CollisionDetector} \\
+\textbf{R06} & [TV1] & AI Security Drone chuyển 4 trạng thái \codesm{Patrol $\rightarrow$ Alert $\rightarrow$ Chase $\rightarrow$ Return} qua bảng tra cứu $O(1)$; chạm vùng \codesm{CatchRadius} bị phạt giờ/điểm (cooldown $2{,}0\text{s}$). & \codesm{SecurityDrone}, \codesm{DroneFsm}, \codesm{AStarPathfinder} \\
+\textbf{R07} & [TV1] & Hết thời gian (\codesm{RemainingTime} kẹp $\ge 0$) lập tức chuyển \codesm{GameOver}; trạng thái \codesm{Paused} đóng băng hoàn toàn đồng hồ và AI. & \codesm{RuleEngine.TickTimer}, \codesm{GameStateMachine} \\
+\textbf{R08} & [TV1] & Điểm chiến thắng tính từ điểm gốc + thưởng thời gian dư (nhân $1{,}5\times$ khi chọn \codesm{TimeBonusScoringStrategy}) + thưởng bước tối ưu; luôn bảo toàn $\text{Score} \ge 0$. & \codesm{ScoreCalculator}, \codesm{IScoringStrategy} \\
+\textbf{R09} & [TV2+TV1] & Lưu/tải JSON khôi phục đồng bộ 100\% trạng thái TV1 \& TV2; tệp hỏng ném \codesm{SaveCorruptedException}, không gây sập ứng dụng. & \codesm{JsonSaveManager}, \codesm{GameSession.LoadGame} \\
+\textbf{R10} & [TV1+TV2] & Chế độ quản trị Admin \codesm{[F1]} (dịch chuyển, giải mã, GodMode, đóng băng giờ, NoClip \codesm{[F2]}) chỉ thao tác qua API công khai của Core, không phá vỡ bất biến miền. & \codesm{AdminModeService}, \codesm{AdminConsoleOverlay} \\
 \bottomrule
 \end{tabularx}
 }
 \end{table}
 
-\subsection{Đặc tả 8 Ca sử dụng chính (UC01--UC08) phân chia TV1--TV2}
-\label{sec:c14}
-\begin{table}[H]
-\centering
-\caption{Danh mục 8 Ca sử dụng cốt lõi của hệ thống BLACKSITE-09 phân chia TV1--TV2}
-\label{tab:usecases}
-\renewcommand{\arraystretch}{1.18}
-{\small
-\begin{tabularx}{\textwidth}{C{1.0cm} C{2.05cm} L{3.15cm} Y}
-\toprule
-\textbf{Mã} & \textbf{Sở hữu} & \textbf{Tên Ca sử dụng} & \textbf{Luồng xử lý chính \& Nhánh biên / Ràng buộc} \\
-\midrule
-\textbf{UC01} & [TV2+TV1] & Khởi chạy \& Chọn phân khu & Vào \codesm{Scene\_MainMenu} chạy chiến dịch \codesm{LV01}--\codesm{LV10}, chơi tiếp bản lưu gần nhất hoặc chọn phân khu; cutscene Portal $\rightarrow$ \codesm{LoadingScreenOverlay}, tự khóa chuột khi vào màn. \\
-\textbf{UC02} & [TV1] & Vòng lặp \codesm{FixedUpdate}, Pause \& Đổi Strategy & Chạy \codesm{GameSession.FixedUpdate(dt)}, tạm dừng/tiếp tục qua \codesm{PauseCommand} (\codesm{[Esc]}) đóng băng đồng hồ \& AI; hoán đổi nóng AI Drone \& Scoring Strategy; hết giờ kẹp $0\text{s} \rightarrow$ \codesm{GameOver}. \\
-\textbf{UC03} & [TV2] & Nhặt Bộ đàm \& Hack Máy tính Hologram & Nhặt Walkie-Phone \codesm{[E]} ở \codesm{LV01} kết nối K.A.I.; bấm \codesm{[E]} tại máy tính phân khu mở Hologram 2 cột giải mã $1{,}3\text{s}$; chưa hack PC thì K.A.I. chưa mở gợi ý BFS \codesm{[H]}. \\
-\textbf{UC04} & [TV2] & Thu thập Thẻ từ \& Mở khóa ATM niêm phong & \codesm{CollisionDetector} bắt nhặt \codesm{KeycardItem} vào \codesm{PlayerInventory}; mở \codesm{LockedAtmDecorator} bằng thẻ không tăng \codesm{StepCount}, thiếu thẻ phát \codesm{AtmLocked}. \\
-\textbf{UC05} & [TV2+TV1] & Khóa Liên kết \& Gợi ý BFS & Tương tác \codesm{LinkedAtmDecorator} xoay đồng thời nhiều \codesm{ShapeSlot} theo modulo; bấm \codesm{[H]} chạy \codesm{PuzzleHintSolver} (BFS) xử lý biên đã giải sẵn (0 bước) hoặc vô nghiệm ($-1$). \\
-\textbf{UC06} & [TV1+TV2] & Né Bẫy Laser \& AI Security Drone & Quan sát chu kỳ \codesm{LaserTrap} (nháy báo $0{,}65\text{s}$) và radar \codesm{SecurityDrone} (Easy $R=1{,}9\text{m}$ / Hard $A^*$ $R=2{,}2\text{m}$); Swept AABB chống xuyên Laser, $A^*$ né vách ngăn. \\
-\textbf{UC07} & [TV2+TV1] & Lưu/Tải Đa Slot, BXH \& Cài đặt & Tạo không giới hạn bản lưu tùy tên qua \codesm{SaveSlotMenuModal} (kèm \codesm{autosave}), lưu điểm cao \codesm{HighScoreBoard}, chỉnh âm lượng \& đổi phím; chặn tệp hỏng qua \codesm{SaveCorruptedException}. \\
-\textbf{UC08} & [TV1+TV2] & Chế độ Quản trị (Admin Mode) & Bấm \codesm{[F1]} mở \codesm{AdminConsoleOverlay} (dịch chuyển 10 phòng, giải mã ngay, GodMode, đóng băng giờ, NoClip \codesm{[F2]}, ẩn HUD \codesm{[F3]}) chỉ gọi API công khai của Core. \\
-\bottomrule
-\end{tabularx}
-}
-\end{table}
-
-\subsection{Dữ liệu hóa 10 Phân khu (PCU) và Schema 4 Nhóm Tệp JSON}
-\label{sec:c15}
-Cả 10 phân khu (10 PCU) chạy trên duy nhất \code{Scene\_Gameplay.unity}, nạp 100\% thông số từ \code{level\_01.json} đến \code{level\_10.json} (đồng bộ SHA-256 giữa \code{EscapeRoom.Data/Levels/} và \code{StreamingAssets/Levels/}, tổng hợp tại Bảng~\ref{tab:10levels}).
-
-\noindent\textit{Ghi chú minh bạch về Bảng xếp hạng (\code{HighScoreBoard}):} Lớp \code{HighScoreBoard} (tầng \code{EscapeRoom.Data}) và \code{ScoreCalculator} (tầng \code{EscapeRoom.Core}) được cài đặt hoàn chỉnh và kiểm chứng tự động qua \code{DataPersistenceAnd\allowbreak ExceptionsTests} (sắp xếp giảm dần, giới hạn top 20, bắt tệp hỏng \code{SaveCorrupted\allowbreak Exception}). Ở bản phát hành nhập vai BLACKSITE-09 trên tầng Unity App, giao diện HUD chủ động ẩn số điểm trực tiếp trong màn chơi nhằm tăng tính nhập vai; mọi API tính điểm và lưu điểm cao trong Core/Data đều hoạt động đầy đủ.
+\subsection{Chế độ chơi và tiến trình 10 phân khu}
+\label{sec:c23}
+Toàn bộ 10 phân khu (10 PCU độc bản) chạy trên duy nhất \code{Scene\_Gameplay.unity}, nạp 100\% thông số từ \code{level\_01.json} đến \code{level\_10.json} (Bảng~\ref{tab:10levels}). Trong khi chơi, người chơi có thể hoán đổi nóng qua Menu Tạm dừng giữa 2 chế độ AI Drone (\code{EasyPatrolStrategy} vs \code{HardChaseStrategy}) và 2 chiến lược tính điểm (\code{StandardScoring\allowbreak Strategy} vs \code{TimeBonusScoring\allowbreak Strategy}). Hình~\ref{fig:lv01-walkie} minh họa không gian 3D, bảng khóa và bộ đàm Walkie-Phone tại Phân khu A1 (\code{LV01}).
 
 {\small\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.16}
+\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{C{0.95cm} L{3.15cm} C{1.85cm} C{0.85cm} C{2.15cm} C{1.2cm} L{3.45cm}}
-\caption{Thông số dữ liệu hóa của 10 phân khu (PCU) trong BLACKSITE-09} \label{tab:10levels} \\
+\caption[Thông số dữ liệu hóa 10 phân khu (PCU) BLACKSITE-09]{Thông số dữ liệu hóa của 10 phân khu (PCU) trong BLACKSITE-09} \label{tab:10levels} \\
 \toprule
 \textbf{Mã} & \textbf{Tên Phân khu (JSON)} & \textbf{Lưới / Giờ} & \textbf{Hình} & \textbf{ATM (Lock/Link)} & \textbf{Thẻ / Laser} & \textbf{Drone AI \& Điểm nhấn} \\
 \midrule
@@ -487,48 +616,46 @@ Cả 10 phân khu (10 PCU) chạy trên duy nhất \code{Scene\_Gameplay.unity},
 \end{longtable}
 }
 
-\noindent\begin{minipage}{\textwidth}
-\begin{lstlisting}[language=CSharp, caption={Schema 4 nhóm tệp JSON thống nhất giữa TV1 và TV2 (\codesm{GameDtos.cs})}, label={lst:json-schema}]
-// 1. level_01..10.json (LevelDataDto)
-{
-    LevelId, LevelName, RoomPrefabName, TimeLimitSeconds, ShapeCount,
-    GridWidth, GridHeight, CellSize, GridOrigin,
-    PlayerSpawn, DoorPosition, ClueText, TargetShapes[], BlockedCells[],
-    Atms[{ Id, Color, Position, TargetSlotIndex, InitialShape,
-           RequiredKeycardId, LinkedSlotIndices[] }],
-    Keycards[{ Id, DisplayName, Position }],
-    Lasers[{ Id, Position, ActiveDuration, InactiveDuration, InitialPhaseOffset }],
-    Drones[{ Id, Difficulty, Speed, AlertRadius, CatchRadius, Waypoints[] }]
-}
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-001.png}}
+    \par\vspace{3pt}{\footnotesize (a) Không gian 3D, HUD, Khóa ATM \& 3 cột hình (LV01)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-002.png}}
+    \par\vspace{3pt}{\footnotesize (b) Nhặt Bộ đàm Walkie-Phone \codesm{[E]} tại thùng phuy phát sáng}
+\end{minipage}
+\caption[Không gian 3D và cơ chế nhặt Walkie-Phone tại Phân khu A1 (LV01)]{Ảnh chụp thực tế không gian chơi 3D và cơ chế nhặt Walkie-Phone tại Phân khu A1 (LV01)}
+\label{fig:lv01-walkie}
+\end{figure}
 
-// 2. config.json (GameConfigDto): 10 balancing keys (Score, Penalties, Cooldowns)
-// 3. save_slot_*.json (GameSaveDto)
-{
-    LevelId, RemainingTime, Score, StepCount, PlayerPosition,
-    CurrentShapes[], CollectedKeycardIds[], UnlockedAtmIds[],
-    LaserStates[], DroneStates[]
-}
+\subsection{Tham số cân bằng và hệ thống thiết bị}
+\label{sec:c24}
+Toàn bộ 10 tham số cân bằng độ khó và điểm thưởng được tách khỏi mã nguồn vào tệp \code{config.json} (Bảng~\ref{tab:balancing}). Bảng~\ref{tab:variants} tổng hợp 5 biến thể thiết bị và chướng ngại vật tạo chiều sâu chiến thuật tăng dần qua 10 phân khu.
 
-// 4. highscore.json (List<HighScoreEntryDto>, top 20 descending)
-{ PlayerName, LevelId, Score, CompletedAtUtc }
-\end{lstlisting}
-\end{minipage}\par\vspace{4pt}
-
-\subsection{Ma trận Phân công Dọc, Thống kê Git và Hướng dẫn Clean-room}
-\label{sec:c16}
 \begin{table}[H]
 \centering
-\caption{Ma trận Phân công Dọc giữa TV1 và TV2 trên nhánh \codesm{main}}
-\label{tab:division}
-\renewcommand{\arraystretch}{1.20}
+\caption[Bảng thông số cân bằng đầy đủ 10 khóa từ config.json]{Bảng Thông số Cân bằng đầy đủ 10 khóa từ \codesm{config.json}}
+\label{tab:balancing}
+\renewcommand{\arraystretch}{1.16}
 {\small
-\begin{tabularx}{\textwidth}{L{3.1cm} L{4.7cm} L{3.6cm} Y}
+\begin{tabularx}{\textwidth}{>{\ttfamily\footnotesize}L{4.25cm} C{1.9cm} C{1.9cm} Y}
 \toprule
-\textbf{Thành viên} & \textbf{Phạm vi sở hữu mã nguồn (\codesm{main})} & \textbf{Thuật toán \& Patterns} & \textbf{Kiểm thử \& Hồ sơ} \\
+{\normalfont\textbf{Khóa tham số (\codesm{config.json})}} & \textbf{Giá trị} & \textbf{Phân hệ} & \textbf{Ý nghĩa cân bằng độ khó \& Luật áp dụng} \\
 \midrule
-\textbf{TV1 -- Nguyễn Huy Đức}\\{\footnotesize MSSV: 202418871} & \codesm{Core/States/} (7), \codesm{Commands/} (3), \codesm{Rules/} (3), \codesm{AI/} (6); tích hợp Pha 5 \codesm{GameplayController} $\leftrightarrow$ \codesm{GameSession}; nâng cấp Stage 1--3B. & $A^*$ Min-Heap, Drone FSM; State, Command, Observer, Strategy (AI \& Scoring). & \textbf{24/44 Tests} + 7 nhóm Mocks (\codesm{Tv1TestDoubles.cs}), \codesm{docs/TV1\_*.md}. \\
-\addlinespace[4pt]
-\textbf{TV2 -- Nguyễn Tiến Dũng}\\{\footnotesize MSSV: 202418878} & \codesm{Core/Interfaces/}, \codesm{Entities/}, \codesm{DTOs/}, \codesm{Enums/}, \codesm{Devices/} (10), \codesm{World/} (5), \codesm{Collision/} (2), \codesm{Solver/} (2); toàn bộ \codesm{Data/} (5 + 10 JSON) \& nền tảng \codesm{App/} (2 Scenes, Prefabs, Views/UI/Input/Pool). & Swept AABB (Slab Method), BFS \codesm{PuzzleHintSolver}; Factory Method, Decorator, Adapter, \codesm{VfxPool}. & \textbf{20/44 Tests} (4 tệp kiểm thử, duyệt đủ 10 JSON), \codesm{README.md}, Unity 3D/UI. \\
+BaseClearScore & 1000 điểm & [TV1] & Điểm cơ bản thưởng khi giải mã mở cửa hoàn thành phân khu. \\
+TimeBonusPerSecond & 10 đ/giây & [TV1] & Thưởng mỗi giây dư (nhân $1{,}5\times$ với \codesm{TimeBonusScoringStrategy}). \\
+OptimalStepBonus & 300 điểm & [TV1+TV2] & Thưởng giải tối ưu khi $\text{StepCount} \le \text{OptimalStepCount}$ (từ BFS). \\
+LaserPenaltySeconds & $10{,}0\text{s}$ & [TV1+TV2] & Thời gian bị trừ tầng Core khi chạm tia \codesm{LaserTrap} đang bật. \\
+LaserPenaltyScore & 150 điểm & [TV1+TV2] & Điểm bị trừ tầng Core khi chạm tia \codesm{LaserTrap} đang bật. \\
+LaserHitCooldownSeconds & $1{,}5\text{s}$ & [TV1] & Thời gian miễn phạt liên tiếp sau mỗi lần va chạm Laser. \\
+DroneCatchPenaltySeconds & $15{,}0\text{s}$ & [TV1] & Thời gian bị trừ khi \codesm{SecurityDrone.HasCaughtPlayer()} kích hoạt. \\
+DroneCatchPenaltyScore & 200 điểm & [TV1] & Điểm bị trừ khi bị AI Security Drone bắt trúng. \\
+DroneHitCooldownSeconds & $2{,}0\text{s}$ & [TV1] & Thời gian miễn phạt liên tiếp giữa hai lần Drone bắt trúng. \\
+HintPenaltyScore & 50 điểm & [TV1+TV2] & Chi phí điểm mỗi lần yêu cầu gợi ý BFS \codesm{[H]} (App thêm cooldown $1{,}5\text{s}$). \\
 \bottomrule
 \end{tabularx}
 }
@@ -536,37 +663,27 @@ Cả 10 phân khu (10 PCU) chạy trên duy nhất \code{Scene\_Gameplay.unity},
 
 \begin{table}[H]
 \centering
-\caption{Thống kê lịch sử Git và đóng góp mã nguồn thực tế (\codesm{git log} \& \codesm{git blame})}
-\label{tab:gitstats}
-\renewcommand{\arraystretch}{1.18}
+\caption[Tổng hợp 5 biến thể thiết bị giải đố và chướng ngại vật]{Tổng hợp 5 biến thể thiết bị giải đố và chướng ngại vật an ninh trong BLACKSITE-09}
+\label{tab:variants}
+\renewcommand{\arraystretch}{1.16}
 {\small
-\begin{tabularx}{\textwidth}{L{4.5cm} C{3.0cm} C{3.0cm} Y}
+\begin{tabularx}{\textwidth}{L{3.1cm} C{1.75cm} L{3.6cm} Y}
 \toprule
-\textbf{Hạng mục kiểm toán Git} & \textbf{TV1 (Nguyễn Huy Đức)} & \textbf{TV2 (Nguyễn Tiến Dũng)} & \textbf{Tổng / Ghi chú xác minh} \\
+\textbf{Biến thể / Cơ chế} & \textbf{Phân khu} & \textbf{Lớp cài đặt (Core)} & \textbf{Hành vi và tác động chiến thuật} \\
 \midrule
-Kho lưu trữ GitHub & \codesm{jackOfNoneTrade} & \codesm{Nguyen Tien Dung} & \codesm{dungxworkspace11-del/}\allowbreak\codesm{BTL\_OOP\_Nhom63\_BLACKSITE09} \\
-Thời gian \& Số commits & 10 trên \codesm{main} (17 toàn nhánh) & 30+ trên \codesm{main} (18+ non-merge) & \textbf{40+ commits \codesm{main}} (\textbf{50+} toàn nhánh) từ 27/11 đến 29/12/2026 ($\ge$ \textbf{3 tuần}). \\
-\codesm{git blame} Lõi OOP (\codesm{Core + Data + Tests}, 56 \codesm{.cs}) & \textbf{3.446 dòng (44,9\%)} & \textbf{4.233 dòng (55,1\%)} & Tổng 7.679 dòng mã logic thuần C\# -- đạt chuẩn cân đối 40--60\%. \\
-Tầng \codesm{App/Scripts} (49 RT + 6 Editor \codesm{.cs}) & Hoàn thiện Stage 1--3B \& Editor Builders & Dựng nền 2 Scenes, Prefabs, Views/UI & Tách sạch \codesm{.gitignore}: \textbf{0} tệp \codesm{Library/}, \codesm{Temp/}, \codesm{bin/}, \codesm{obj/}. \\
+ATM Đơn & LV01--10 & \codesm{AtmDevice} & Xoay độc lập 1 cột hình tương ứng theo màu tín hiệu (từ LV02 đảo vị trí vật lý). \\
+ATM Niêm phong Thẻ & LV04, 06, 09, 10 & \codesm{LockedAtmDecorator}, \codesm{KeycardItem} & Khóa tương tác tới khi nhặt đúng thẻ \codesm{KEY\_01}/\codesm{KEY\_02}; mở niêm phong không tính bước. \\
+ATM Mạch Liên kết & LV05, 06, 09, 10 & \codesm{LinkedAtmDecorator} & Tác động đồng thời nhiều cột; buộc giải khóa liên kết trước khóa đơn (tối đa $4^5=1024$ trạng thái). \\
+Bẫy Tia Laser Chu kỳ & LV07, LV10 & \codesm{LaserTrap}, \codesm{CollisionDetector} & Tắt--bật theo pha lệch nhau, nháy vàng báo $0{,}65\text{s}$; Swept AABB chống chạy xuyên tia. \\
+AI Security Drone & LV08--10 & \codesm{SecurityDrone}, \codesm{Easy/HardStrategy} & Easy: tuần tra vòng quét $1{,}9\text{m}$; Hard: vùng quét $2{,}2\text{m}$ dùng $A^*$ truy đuổi vòng qua vách ngăn. \\
 \bottomrule
 \end{tabularx}
 }
 \end{table}
 
-\noindent\textbf{Hướng dẫn Chạy sạch Clean-room ($\le 3$ phút):}
-\begin{enumerate}[noitemsep, topsep=2pt]
-    \item \textbf{Kiểm thử Pure Core độc lập:} Chạy \code{dotnet test EscapeRoom.sln} tại thư mục gốc $\rightarrow$ xác nhận \textbf{44/44 PASS} trong $\sim 2{,}8$ giây không cần mở Unity Editor.
-    \item \textbf{Chạy bản phát hành độc lập hoặc Unity Editor:} Chạy trực tiếp gói phát hành Windows x64 \code{Builds/BLACKSITE09\_Win64/BLACKSITE09.exe} (456,3 MB, tích hợp sẵn 12/12 tệp JSON trong \code{StreamingAssets}), hoặc mở \code{src/EscapeRoom.App} bằng Unity 6 URP (\code{6000.3.29f1}), mở \code{Assets/\_Project/Scenes/Scene\_MainMenu.unity} và nhấn \textbf{Play}. Toàn bộ đường dẫn cấu hình dùng đường dẫn tương đối (\code{Application.streamingAssetsPath} và \code{Application.persistentDataPath}), không hard-code đường dẫn máy cá nhân.
-\end{enumerate}
-
-% ==========================================================================
-% PHAN 2: PHAN TICH HE THONG - PHAN RA CHUC NANG, MO HINH MIEN & 4 THUAT TOAN
-% ==========================================================================
-\section{Phân tích Hệ thống -- Phân rã Chức năng, Mô hình Miền và 4 Thuật toán}
-
-\subsection{Phân rã Chức năng 3 mức và Vòng lặp \code{GameSession.FixedUpdate(dt)}}
-\label{sec:c21}
-Hệ thống BLACKSITE-09 được phân rã thành 5 phân hệ chức năng ở mức 2 và 15 chức năng lá ở mức 3 (Hình~\ref{fig:func-decomp}), ánh xạ trực tiếp sang cấu trúc tầng kiến trúc và các lớp cài đặt thực tế (Bảng~\ref{tab:func-map}). Toàn bộ vòng lặp nghiệp vụ tập trung tại duy nhất \code{GameSession.FixedUpdate(float deltaTime)} (Đoạn mã~\ref{lst:gameloop}), không có luật chơi ẩn trong script đồ họa.
+\subsection{Cây phân cấp chức năng}
+\label{sec:c25}
+Hệ thống BLACKSITE-09 được phân rã 3 mức gồm 5 phân hệ chức năng và 15 chức năng lá (Hình~\ref{fig:func-decomp}), ánh xạ trực tiếp sang cấu trúc tầng và các lớp thực thi tại Bảng~\ref{tab:func-map}.
 
 \begin{figure}[H]
 \centering
@@ -617,15 +734,15 @@ Hệ thống BLACKSITE-09 được phân rã thành 5 phân hệ chức năng �
     }
 \end{tikzpicture}%
 }
-\caption{Sơ đồ Phân rã Chức năng 3 mức của hệ thống BLACKSITE-09}
+\caption[Cây phân cấp chức năng 3 mức của BLACKSITE-09]{Cây phân cấp chức năng 3 mức của hệ thống BLACKSITE-09}
 \label{fig:func-decomp}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Ánh xạ các phân hệ chức năng sang tầng kiến trúc và lớp cài đặt thực tế}
+\caption[Ánh xạ 5 phân hệ chức năng sang tầng và lớp cài đặt]{Ánh xạ 5 phân hệ chức năng sang tầng kiến trúc và các lớp cài đặt thực tế}
 \label{tab:func-map}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.16}
 {\small
 \begin{tabularx}{\textwidth}{L{2.7cm} L{4.2cm} C{1.9cm} Y}
 \toprule
@@ -641,48 +758,93 @@ Hệ thống BLACKSITE-09 được phân rã thành 5 phân hệ chức năng �
 }
 \end{table}
 
-\noindent\begin{minipage}{\textwidth}
-\begin{lstlisting}[language=Pseudo, caption={Vòng lặp mô phỏng cố định duy nhất \codesm{GameSession.FixedUpdate(float deltaTime)}}, label={lst:gameloop}]
-FUNCTION GameSession.FixedUpdate(deltaTime):
-    // Step 1: Poll decoupled input from IInputProvider (UnityInputAdapter)
-    inputState = inputProvider.ReadFrameInput()
+% ==========================================================================
+% CHUONG 3: PHAN TICH VA THIET KE HE THONG
+% ==========================================================================
+\clearpage
+\section{Phân tích và thiết kế hệ thống}
 
-    // Step 2: Execute PauseCommand; freeze timer and AI while Paused
-    IF inputState.PausePressed: pauseCommand.Execute()
-    IF stateMachine.CurrentState != Playing: RETURN
+\subsection{Phân tích yêu cầu từ góc nhìn người chơi}
+\label{sec:c31}
+Hệ thống phục vụ một tác nhân chính là \textbf{Người chơi} (kiêm vai trò kiểm thử viên khi bật Admin Mode \code{[F1]}). Tám ca sử dụng cốt lõi (\code{UC01--UC08}) được phân chia đều cho hai thành viên (TV1: 4 UC, TV2: 4 UC) và minh họa tại Hình~\ref{fig:usecase}, kèm đặc tả luồng chính và điều kiện biên tại Bảng~\ref{tab:usecases}.
 
-    // Step 3: Advance countdown timer (clamped >= 0) and LaserTrap phases
-    ruleEngine.TickTimer(deltaTime)
-    currentLevel.UpdateEntities(deltaTime)
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    uc/.style={ellipse, draw=black, line width=0.65pt, fill=white, minimum width=4.05cm, minimum height=0.84cm, align=center, font=\scriptsize},
+    grp/.style={rectangle, draw=black, dashed, line width=0.6pt, inner sep=9pt},
+    conn/.style={draw=black, line width=0.6pt}
+]
+    % Actor Người chơi
+    \draw[line width=0.8pt] (-7.6, 0.75) circle (0.28cm);
+    \draw[line width=0.8pt] (-7.6, 0.47) -- (-7.6, -0.45);
+    \draw[line width=0.8pt] (-8.05, 0.15) -- (-7.15, 0.15);
+    \draw[line width=0.8pt] (-7.6, -0.45) -- (-8.0, -1.05);
+    \draw[line width=0.8pt] (-7.6, -0.45) -- (-7.2, -1.05);
+    \node[font=\footnotesize\bfseries] at (-7.6, -1.42) {Người chơi};
+    \coordinate (act) at (-7.0, 0.0);
 
-    // Step 4: Evaluate AABB (ATM) & Swept AABB (Keycard, Laser, Door)
-    frameHits = collisionDetector.EvaluateFrame(currentLevel, prevPos, currPos)
+    % Cụm TV1 (trái)
+    \node[uc] (uc2) at (-2.4, 2.05) {\textbf{UC02:} Vòng lặp \codesm{FixedUpdate},\\Pause \& Đổi Strategy};
+    \node[uc] (uc6) at (-2.4, 0.68) {\textbf{UC06:} Né Bẫy Laser \&\\AI Security Drone};
+    \node[uc] (uc7) at (-2.4, -0.68) {\textbf{UC07:} Lưu/Tải Đa Slot,\\BXH \& Cài đặt};
+    \node[uc] (uc8) at (-2.4, -2.05) {\textbf{UC08:} Chế độ Quản trị\\Admin Mode \codesm{[F1]}};
 
-    // Step 5: Execute InteractCommand (ATM) & HintCommand (BFS solver)
-    IF inputState.InteractPressed: interactCommand.Execute()
-    IF inputState.HintPressed:     hintCommand.Execute()
+    % Cụm TV2 (phải)
+    \node[uc] (uc1) at (4.4, 2.05) {\textbf{UC01:} Khởi chạy, Portal\\\& Chọn Phân khu 1--10};
+    \node[uc] (uc3) at (4.4, 0.68) {\textbf{UC03:} Nhặt Walkie-Phone\\\& Hack PC Hologram};
+    \node[uc] (uc4) at (4.4, -0.68) {\textbf{UC04:} Thu thập Thẻ từ \&\\Mở khóa ATM niêm phong};
+    \node[uc] (uc5) at (4.4, -2.05) {\textbf{UC05:} Khóa Liên kết \&\\Gợi ý BFS \codesm{[H]}};
 
-    // Step 6: Update all SecurityDrone agents (FSM + A*) & check catch penalty
-    FOR drone IN drones:
-        drone.Update(deltaTime, currPos)
-        IF drone.HasCaughtPlayer(currPos): ruleEngine.ApplyDronePenalty()
+    \begin{scope}[on background layer]
+        \node[grp, fit=(uc2)(uc6)(uc7)(uc8), label={[font=\scriptsize\bfseries]above:Cụm Điều phối, AI \& Lưu trữ (TV1)}] (g1) {};
+        \node[grp, fit=(uc1)(uc3)(uc4)(uc5), label={[font=\scriptsize\bfseries]above:Cụm Khởi chạy, Giải đố \& Thiết bị (TV2)}] (g2) {};
+        \node[rectangle, draw=black, line width=0.85pt, fit=(g1)(g2), inner xsep=14pt, inner ysep=16pt, label={[font=\footnotesize\bfseries]above:Hệ thống BLACKSITE-09 (MI4090 -- Nhóm 63)}] (sys) {};
+    \end{scope}
 
-    // Step 7: Evaluate Victory (passed open DoorLock) or GameOver (Time == 0)
-    EvaluateWinLossTransitions(frameHits.PassedOpenDoor, ruleEngine.RemainingTime)
+    \foreach \u in {uc2, uc6, uc7, uc8} { \draw[conn] (act) -- (\u.west); }
+    \draw[conn] (act) -- (-5.65, 3.15) -| (uc1.north);
+    \draw[conn] (act) -- (-5.65, -3.15) -| (uc5.south);
+    \draw[umldep] (uc5.west) -- node[above, font=\tiny, fill=white, inner sep=1pt] {\textless\textless include\textgreater\textgreater} (uc8.east);
+    \draw[umldep] (uc4.west) -- node[above, font=\tiny, fill=white, inner sep=1pt] {\textless\textless extend\textgreater\textgreater} (uc7.east);
+\end{tikzpicture}%
+}
+\caption[Sơ đồ Use Case tổng quan (8 ca sử dụng TV1--TV2)]{Sơ đồ Use Case tổng quan của BLACKSITE-09 gồm 8 ca sử dụng chia đều TV1--TV2}
+\label{fig:usecase}
+\end{figure}
 
-    // Step 8: Dispatch events safely via .ToArray() snapshot to HUD & Audio
-    NotifyObserversSnapshot()
-\end{lstlisting}
-\end{minipage}\par\vspace{4pt}
+\begin{table}[H]
+\centering
+\caption[Đặc tả 8 ca sử dụng cốt lõi (UC01--UC08)]{Đặc tả 8 Ca sử dụng cốt lõi (\codesm{UC01--UC08}) kèm điều kiện và nhánh biên}
+\label{tab:usecases}
+\renewcommand{\arraystretch}{1.16}
+{\small
+\begin{tabularx}{\textwidth}{C{1.0cm} C{1.95cm} L{3.15cm} Y}
+\toprule
+\textbf{Mã} & \textbf{Sở hữu} & \textbf{Tên Ca sử dụng} & \textbf{Luồng xử lý chính \& Nhánh thay thế / Ngoại lệ biên} \\
+\midrule
+\textbf{UC01} & [TV2+TV1] & Khởi chạy \& Chọn phân khu & Vào \codesm{Scene\_MainMenu} chạy chiến dịch \codesm{LV01}--\codesm{LV10}, chơi tiếp bản lưu gần nhất hoặc chọn phân khu; cutscene Portal $\rightarrow$ \codesm{LoadingScreenOverlay}; tệp màn lỗi ném \codesm{InvalidLevelDataException}. \\
+\textbf{UC02} & [TV1] & Vòng lặp \codesm{FixedUpdate}, Pause \& Đổi Strategy & Chạy \codesm{GameSession.FixedUpdate(dt)}, tạm dừng qua \codesm{PauseCommand} (\codesm{[Esc]}) đóng băng đồng hồ \& AI; hoán đổi nóng AI Drone \& Scoring Strategy; hết giờ kẹp $0\text{s} \rightarrow$ \codesm{GameOver}. \\
+\textbf{UC03} & [TV2] & Nhặt Bộ đàm \& Hack Máy tính Hologram & Nhặt Walkie-Phone \codesm{[E]} ở \codesm{LV01} kết nối K.A.I.; bấm \codesm{[E]} tại PC mở Hologram 2 cột giải mã $1{,}3\text{s}$; nhánh biên: chưa nhặt bộ đàm hoặc chưa hack PC bị chặn dùng \codesm{[J]}/\codesm{[H]}. \\
+\textbf{UC04} & [TV2] & Thu thập Thẻ từ \& Mở khóa ATM niêm phong & \codesm{CollisionDetector} bắt nhặt \codesm{KeycardItem} vào \codesm{PlayerInventory}; mở \codesm{LockedAtmDecorator} bằng thẻ không tăng \codesm{StepCount}; nhánh biên: thiếu thẻ phát \codesm{AtmLocked}. \\
+\textbf{UC05} & [TV2+TV1] & Khóa Liên kết \& Gợi ý BFS & Tương tác \codesm{LinkedAtmDecorator} xoay đồng thời nhiều \codesm{ShapeSlot} theo modulo; bấm \codesm{[H]} chạy \codesm{PuzzleHintSolver} (BFS) xử lý biên đã giải sẵn (0 bước) hoặc vô nghiệm ($-1$). \\
+\textbf{UC06} & [TV1+TV2] & Né Bẫy Laser \& AI Security Drone & Quan sát chu kỳ \codesm{LaserTrap} (nháy báo $0{,}65\text{s}$) và radar \codesm{SecurityDrone} (Easy $1{,}9\text{m}$ / Hard $A^*$ $2{,}2\text{m}$); Swept AABB chống xuyên Laser; chạm tia bật mở màn hồi sinh \codesm{[R]}. \\
+\textbf{UC07} & [TV2+TV1] & Lưu/Tải Đa Slot, BXH \& Cài đặt & Tạo không giới hạn ô lưu tùy tên qua \codesm{SaveSlotMenuModal} (kèm \codesm{autosave}), lưu \codesm{HighScoreBoard}, chỉnh âm lượng \& đổi phím; tệp save hỏng ném \codesm{SaveCorruptedException}, 0 crash. \\
+\textbf{UC08} & [TV1+TV2] & Chế độ Quản trị (Admin Mode) & Bấm \codesm{[F1]} mở \codesm{AdminConsoleOverlay} (dịch chuyển 10 phòng, giải mã ngay, GodMode, đóng băng giờ, NoClip \codesm{[F2]}, ẩn HUD \codesm{[F3]}) chỉ gọi API công khai của Core. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
 
-\subsection{Mô hình BCE và Đặc tả 15 Lớp Miền Thực chất}
-\label{sec:c22}
-Tuân thủ quy tắc đếm lớp thực chất (Khóa 1: loại trừ 13 DTO get/set thuần trong \code{GameDtos.cs}, Enum $\le 2$ giá trị và các script Editor), tầng \code{EscapeRoom.Core} sở hữu \textbf{15 lớp/cấu trúc miền thực chất} gồm 12 lớp Entity và 3 Value Object bất biến (\code{Vec3}, \code{GridCoord}, \code{AabbBounds}) cùng \textbf{8 Enum miền} có $\ge 3$ giá trị (\code{GameStateType}, \code{ShapeType}, \code{AtmColor}, \code{AtmStateType}, \code{DroneStateType}, \code{GridCellType}, \code{InputActionType}, \code{AudioEventType}), được đặc tả tại Bảng~\ref{tab:entities}.
+\subsection{Từ Use Case đến Mô hình Miền}
+\label{sec:c32}
+Tuân thủ quy tắc đếm lớp thực chất (Khóa 1: loại trừ 13 DTO get/set thuần trong \code{GameDtos.cs}, Enum $\le 2$ giá trị và script Editor), tầng \code{EscapeRoom.Core} sở hữu \textbf{15 lớp/cấu trúc miền thực chất} gồm 12 lớp Entity và 3 Value Object bất biến (\code{Vec3}, \code{GridCoord}, \code{AabbBounds}) cùng \textbf{8 Enum miền} có $\ge 3$ giá trị (\code{GameStateType}, \code{ShapeType}, \code{AtmColor}, \code{AtmStateType}, \code{DroneStateType}, \code{GridCellType}, \code{InputActionType}, \code{AudioEventType}), được đặc tả tại Bảng~\ref{tab:entities}.
 
 {\small\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.16}
+\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{>{\ttfamily\footnotesize}L{2.8cm} L{3.3cm} L{4.5cm} L{4.2cm}}
-\caption{Đặc tả 15 lớp/cấu trúc miền thực chất (12 Entity + 3 Value Object) trong \codesm{EscapeRoom.Core}} \label{tab:entities} \\
+\caption[Đặc tả 15 lớp/cấu trúc miền thực chất trong tầng Core]{Đặc tả 15 lớp/cấu trúc miền thực chất (12 Entity + 3 Value Object) trong \codesm{EscapeRoom.Core}} \label{tab:entities} \\
 \toprule
 {\normalfont\textbf{Lớp Miền (Core)}} & \textbf{Thuộc tính cốt lõi} & \textbf{Bất biến bảo vệ (Invariants)} & \textbf{Hành vi thực tế (Methods)} \\
 \midrule
@@ -697,7 +859,7 @@ RoomEntity {\normalfont(abstract)} & \codesm{\_id}, \codesm{\_position: Vec3}, \
 AtmDevice & \codesm{\_color}, \codesm{\_rotationY}, \codesm{\_primarySlotIndex}, \codesm{\_state} & Kế thừa \codesm{RoomEntity}, thực thi \codesm{IAtmDevice}; \codesm{PrimarySlotIndex} $\ge 0$. & \codesm{CanInteract()}, \codesm{Interact()}, \codesm{Unlock()}, \codesm{MarkSolved()} \\
 DoorLock & \codesm{\_isUnlocked: bool} & Guard idempotent: \codesm{Unlock()} trả về \codesm{false} nếu đã mở. & \codesm{Unlock(): bool}, \codesm{Lock()}, \codesm{Update(dt)} \\
 ShapeSlot & \codesm{\_slotIndex}, \codesm{\_shapeCount}, \codesm{\_currentShape}, \codesm{\_targetShape} & $\text{ShapeCount} \in [2, 4]$; xoay modulo không vượt miền enum. & \codesm{CycleNext()}, \codesm{SetShape()}, \codesm{IsMatched} \\
-KeycardItem & \codesm{\_displayName}, \codesm{\_isCollected: bool} & Mỗi thẻ chỉ nhặt tối đa 1 lần (nhặt lại trả \codesm{false}, tắt \codesm{\_isActive}). & \codesm{Collect()}, \codesm{RestoreCollectedState(bool)} \\
+KeycardItem & \codesm{\_displayName}, \codesm{\_isCollected: bool} & Mỗi thẻ chỉ nhặt tối đa 1 lần (nhặt lại trả \codesm{false}, tắt \codesm{\_isActive}). & \codesm{Collect()}, \codesm{RestoreCollected\allowbreak State(bool)} \\
 LaserTrap & \codesm{\_activeDuration}, \codesm{\_inactiveDuration}, \codesm{\_elapsedCycleTime} & $\text{\_activeDuration} > 0$, $\text{\_inactiveDuration} \ge 0$; pha xác định theo modulo. & \codesm{Update(dt)}, \codesm{ExportSaveState()}, \codesm{RestoreSaveState()} \\
 SecurityDrone & \codesm{\_fsm}, \codesm{\_strategy}, \codesm{\_alertRadius}, \codesm{\_catchRadius}, \codesm{\_waypoints} & $\text{AlertRadius} > \text{CatchRadius} > 0$; chuyển trạng thái chỉ qua \codesm{DroneFsm}. & \codesm{SetStrategy()}, \codesm{Update(dt, pos)}, \codesm{HasCaughtPlayer()} \\
 RoomLevel & \codesm{Grid}, \codesm{Door}, \codesm{Inventory}, \codesm{ShapeSlots}, \codesm{Atms}, \codesm{Keycards}, \codesm{Lasers} & Composition vòng đời phòng; phơi bày qua \codesm{IReadOnlyList}. & \codesm{UpdateEntities()}, \codesm{InteractWithAtm()}, \codesm{PopulateSaveDto()}, \codesm{RestoreFromSaveDto()} \\
@@ -707,130 +869,23 @@ Vec3, GridCoord, AabbBounds {\normalfont(VO)} & \codesm{(X, Y, Z)}; \codesm{(X, 
 \end{longtable}
 }
 
-\subsection{Bốn Thuật toán Cốt lõi (2 TV1 + 2 TV2): Giả mã, Độ phức tạp và Ca biên}
-\label{sec:c23}
+\noindent\textbf{Năm bất biến miền trọng yếu và ranh giới vòng đời:} Mọi trường dữ liệu trong Core được đóng gói chặt (\code{private}/\code{protected}), chỉ phơi bày tập hợp qua \code{IReadOnlyList<T>}, bảo vệ 5 bất biến: (1) $\text{RemainingTime} \ge 0$ và $\text{Score} \ge 0$ (\code{RuleEngine}, \code{ScoreCalculator}); (2) $\text{ShapeCount} \in [2, 4]$ (\code{ShapeSlot}); (3) $\text{AlertRadius} > \text{CatchRadius} > 0$ (\code{SecurityDrone}); (4) $\text{ActiveDuration} > 0$ (\code{LaserTrap}); và (5) đồng bộ tức thì \code{AabbBounds} mỗi khi đổi vị trí (\code{RoomEntity}). Các thành phần thuộc vòng đời phiên (\code{GameStateMachine}, \code{RuleEngine}, \code{RoomGrid}, \code{DoorLock}) dùng \emph{Composition}; các thành phần có thể hoán đổi nóng hoặc bọc chồng (\code{IDroneAIStrategy}, \code{IAtmDevice} bên trong Decorator) dùng \emph{Aggregation}.
 
-\subsubsection{[TV1] Thuật toán 1: $A^*$ Pathfinding với Min-Heap và Heuristic Manhattan}
-Lớp \code{AStarPathfinder.cs} tìm đường đi ngắn nhất 4 hướng trên giao diện \code{IRoomGrid} với hàm đánh giá $f(n) = g(n) + h(n)$, trong đó heuristic Manhattan $h(n) = |x_n - x_{\text{goal}}| + |z_n - z_{\text{goal}}|$ luôn chấp nhận được (\emph{admissible}). Độ phức tạp thời gian $O(|E|\log|V|)$ và bộ nhớ $O(|V|)$. Thuật toán xử lý 4 ca biên: ngoài biên lưới, đích nằm trên vật cản, $\text{start} = \text{goal}$ và đường đi bị tường vây kín (Đoạn mã~\ref{lst:astar}).
-
-\noindent\begin{minipage}{\textwidth}
-\begin{lstlisting}[language=Pseudo, caption={Giả mã thuật toán tìm đường $A^*$ với Min-Heap (\codesm{AStarPathfinder.FindPath})}, label={lst:astar}]
-FUNCTION FindPath(grid: IRoomGrid, start: GridCoord, goal: GridCoord) -> List<GridCoord>:
-    IF grid == null OR !grid.IsInBounds(start) OR !grid.IsWalkable(goal):
-        RETURN []
-    IF start == goal:
-        RETURN [start]
-
-    openHeap = MinHeap()
-    openHeap.Enqueue(start, Manhattan(start, goal))
-    gScore[start] = 0
-
-    WHILE openHeap.Count > 0:
-        curr = openHeap.Dequeue()
-        IF curr == goal:
-            RETURN ReconstructPath(cameFrom, curr)
-        IF !closed.Add(curr):
-            CONTINUE
-
-        FOR neighbor IN FourDirections(curr):
-            IF !grid.IsWalkable(neighbor) OR neighbor IN closed:
-                CONTINUE
-            tentativeG = gScore[curr] + 1
-            IF tentativeG < gScore.GetOrDefault(neighbor, +INF):
-                cameFrom[neighbor] = curr
-                gScore[neighbor] = tentativeG
-                openHeap.Enqueue(neighbor, tentativeG + Manhattan(neighbor, goal))
-
-    RETURN [] // No path exists (completely enclosed by walls)
-\end{lstlisting}
-\end{minipage}\par\vspace{4pt}
-
-\subsubsection{[TV1] Thuật toán 2: AI FSM Bảng tra cứu (\code{DroneFsm.cs})}
-Lớp \code{DroneFsm} quản lý 4 trạng thái \code{Patrol} $\rightarrow$ \code{Alert} $\rightarrow$ \code{Chase} $\rightarrow$ \code{Return} bằng bảng tra cứu \code{Dictionary<DroneStateType, HashSet<DroneStateType>>} trong $O(1)$. Bảng chuyển trạng thái chặn nhảy cóc \code{Patrol} $\rightarrow$ \code{Chase} và \code{Chase} $\rightarrow$ \code{Patrol} (ném \code{InvalidOperationException}), đồng thời xử lý ca bước $\Delta t$ lớn về Home đi qua chuỗi hợp lệ \code{Return} $\rightarrow$ \code{Patrol}.
-
-\subsubsection{[TV2] Thuật toán 3: Va chạm AABB và Swept AABB -- Slab Method}
-Lớp \code{CollisionDetector.cs} mở rộng hộp tĩnh theo tổng Minkowski $\text{Size}_{\text{exp}} = \text{Size}_{\text{static}} + \text{Size}_{\text{player}}$ và chiếu tia $\mathbf{p}(t) = \mathbf{p}_0 + t\,\Delta\mathbf{p}$ ($t \in [0, 1]$) lên 3 trục $X, Y, Z$. Độ phức tạp $O(1)$ mỗi cặp hộp và $O(N)$ mỗi khung hình. Xử lý biên: đi xuyên Laser mỏng tốc độ cao (chống \emph{tunneling}), song song trục ($|\Delta_i| < 10^{-6}$), xuất phát/kết thúc trong hộp, dừng trước hộp hoặc đi ra xa (Đoạn mã~\ref{lst:swept}).
-
-\noindent\begin{minipage}{\textwidth}
-\begin{lstlisting}[language=Pseudo, caption={Giả mã thuật toán phát hiện va chạm Swept AABB (\codesm{CollisionDetector.CheckSweptAabb})}, label={lst:swept}]
-FUNCTION CheckSweptAabb(start, end, movingSize, staticBounds) -> bool:
-    minkowski = AabbBounds(staticBounds.Center, staticBounds.Size + movingSize)
-    delta = end - start
-    tEnter = 0.0
-    tExit  = 1.0
-
-    FOR axis IN (X, Y, Z):
-        IF Abs(delta[axis]) < 1e-6:
-            // Ray is parallel to slab; must lie strictly within bounds
-            IF start[axis] < minkowski.Min[axis] OR start[axis] > minkowski.Max[axis]:
-                RETURN false
-        ELSE:
-            t1 = (minkowski.Min[axis] - start[axis]) / delta[axis]
-            t2 = (minkowski.Max[axis] - start[axis]) / delta[axis]
-            IF t1 > t2:
-                SWAP(t1, t2)
-            tEnter = Max(tEnter, t1)
-            tExit  = Min(tExit, t2)
-            IF tEnter > tExit:
-                RETURN false
-
-    RETURN tEnter <= tExit
-\end{lstlisting}
-\end{minipage}\par\vspace{4pt}
-
-\subsubsection{[TV2] Thuật toán 4: Bộ giải Gợi ý Ngắn nhất BFS (\code{PuzzleHintSolver.cs})}
-Lớp \code{PuzzleHintSolver} mã hóa cấu hình $m$ cột hình ở hệ cơ số $k = \text{ShapeCount}$ thành số nguyên $S \in [0, k^m)$ (tối đa $4^5 = 1024$ trạng thái ở \code{LV10}). Duyệt rộng BFS bảo đảm tìm chuỗi bấm ATM ngắn nhất trong $O(V + E) = O(k^m \cdot |A|)$. Xử lý biên: đã khớp đích ($0$ bước), tổ hợp vô nghiệm ($-1$), và ATM đang khóa thẻ từ (vẫn tìm lời giải và nhắc lấy thẻ, Đoạn mã~\ref{lst:bfs}).
-
-\noindent\begin{minipage}{\textwidth}
-\begin{lstlisting}[language=Pseudo, caption={Giả mã bộ giải gợi ý đường đi ngắn nhất BFS (\codesm{PuzzleHintSolver.Solve})}, label={lst:bfs}]
-FUNCTION Solve(initialShapes, targetShapes, k, transitions) -> PuzzleHintResult:
-    startCode  = EncodeBaseK(initialShapes, k)
-    targetCode = EncodeBaseK(targetShapes, k)
-    IF startCode == targetCode:
-        RETURN PuzzleHintResult.AlreadySolved()
-    IF transitions.Count == 0:
-        RETURN PuzzleHintResult.Unsolvable()
-
-    queue = Queue([startCode])
-    visited = Set([startCode])
-    parent = Map(); usedAtm = Map()
-
-    WHILE queue.Count > 0:
-        curr = queue.Dequeue()
-        FOR tr IN transitions:
-            next = ApplyModuloRotation(curr, tr.AffectedSlotIndices, k)
-            IF !visited.Add(next):
-                CONTINUE
-            parent[next]  = curr
-            usedAtm[next] = tr.AtmId
-            IF next == targetCode:
-                RETURN ReconstructSequence(startCode, targetCode, parent, usedAtm)
-            queue.Enqueue(next)
-
-    RETURN PuzzleHintResult.Unsolvable()
-\end{lstlisting}
-\end{minipage}\par\vspace{4pt}
-
-% ==========================================================================
-% PHAN 3: KIEN TRUC 3 TANG, UML, SO DO DONG & MINH CHUNG GIAO DIEN 3D
-% ==========================================================================
-\section{Kiến trúc 3 Tầng, UML, Sơ đồ Động và Minh chứng Giao diện 3D}
-
-\subsection{Kiến trúc 3 Tầng (DIP), 6 Quan hệ UML và 5 Sơ đồ Hành vi Động}
-\label{sec:c31}
-Cả \code{EscapeRoom.App} (49 Runtime + 6 Editor \code{.cs}) và \code{EscapeRoom.Data} (5 \code{.cs}) chỉ phụ thuộc một chiều vào \code{EscapeRoom.Core} (44 \code{.cs}, \textbf{0\% \code{using UnityEngine;}}, \textbf{0 Circular Dependency}) thông qua 12 giao diện tại \code{CoreInterfaces.cs} (Hình~\ref{fig:pkg-arch}). Việc tách lõi Pure C\# khỏi \code{MonoBehaviour.Update()} đánh đổi thêm một lớp Adapter mỏng, nhưng giúp chạy 44/44 test trong $2{,}8$ giây và triệt tiêu xung đột Git trên tệp \code{.scene}/\code{.prefab} giữa TV1 và TV2.
+\subsection{Kiến trúc 3 tầng và hợp đồng giữa các tầng}
+\label{sec:c33}
+Cả \code{EscapeRoom.App} (49 Runtime + 6 Editor \code{.cs}) và \code{EscapeRoom.Data} (5 \code{.cs}) chỉ phụ thuộc một chiều vào \code{EscapeRoom.Core} (44 \code{.cs}, \textbf{0\% \code{using UnityEngine;}}, \textbf{0 Circular Dependency}) thông qua 13 giao diện hợp đồng (Hình~\ref{fig:pkg-arch} và Bảng~\ref{tab:contracts}). Đánh đổi của kiến trúc này là phải duy trì thêm lớp cầu nối mỏng (\code{GameplayController}, \code{UnityInputAdapter}), nhưng đổi lại bộ kiểm thử lõi chạy độc lập 44/44 ca trong $2{,}8$ giây và triệt tiêu xung đột Git trên tệp \code{.scene}/\code{.prefab} giữa TV1 và TV2.
 
 \begin{figure}[H]
 \centering
-\resizebox{0.96\textwidth}{!}{%
+\resizebox{0.94\textwidth}{!}{%
 \begin{tikzpicture}[
     pkg/.style={rectangle, draw=black, line width=0.8pt, fill=white, minimum width=5.0cm, minimum height=1.55cm, align=center, font=\small},
     dep/.style={-{Stealth[length=5.5pt]}, dashed, line width=0.75pt, draw=black}
 ]
-    \node[pkg] (app) at (0, 4.0) {\textbf{EscapeRoom.App (Unity 6 URP)}\\ \scriptsize Bridge, UI, Views, Player, Audio, Input, Pool\\ \scriptsize \textit{49 Runtime + 6 Editor .cs (Composition Root)}};
-    \node[pkg] (data) at (-5.9, 1.2) {\textbf{EscapeRoom.Data}\\ \scriptsize JsonLevelLoader, JsonSaveManager,\\ \scriptsize HighScoreBoard, Custom Exceptions\\ \scriptsize \textit{5 .cs (Newtonsoft.Json)}};
-    \node[pkg, fill=gray!6] (core) at (0, -2.0) {\textbf{EscapeRoom.Core (Pure C\# .NET)}\\ \scriptsize Entities, Devices, World, AI, Rules, States, Commands, Interfaces\\ \scriptsize \textit{44 .cs --- 0\% UnityEngine}};
-    \node[pkg] (tests) at (5.9, 1.2) {\textbf{EscapeRoom.Core.Tests}\\ \scriptsize xUnit 2.9.3 Suite (44/44 PASS)\\ \scriptsize \textit{7 .cs (7 nhóm Test Doubles)}};
+    \node[pkg] (app) at (0, 3.8) {\textbf{EscapeRoom.App (Unity 6 URP)}\\ \scriptsize Bridge, UI, Views, Player, Audio, Input, Pool\\ \scriptsize \textit{49 Runtime + 6 Editor .cs (Composition Root)}};
+    \node[pkg] (data) at (-5.9, 1.1) {\textbf{EscapeRoom.Data}\\ \scriptsize JsonLevelLoader, JsonSaveManager,\\ \scriptsize HighScoreBoard, Custom Exceptions\\ \scriptsize \textit{5 .cs (Newtonsoft.Json)}};
+    \node[pkg, fill=gray!6] (core) at (0, -1.9) {\textbf{EscapeRoom.Core (Pure C\# .NET)}\\ \scriptsize Entities, Devices, World, AI, Rules, States, Commands, Interfaces\\ \scriptsize \textit{44 .cs --- 0\% UnityEngine}};
+    \node[pkg] (tests) at (5.9, 1.1) {\textbf{EscapeRoom.Core.Tests}\\ \scriptsize xUnit 2.9.3 Suite (44/44 PASS)\\ \scriptsize \textit{7 .cs (7 nhóm Test Doubles)}};
 
     \draw[dep] (app.south west) -- node[fill=white, inner sep=1.5pt, font=\scriptsize] {depends on} (data.north);
     \draw[dep] (app.south) -- node[fill=white, inner sep=2pt, font=\scriptsize, pos=0.5] {implements IInput, IHud, IAudio} (core.north);
@@ -838,32 +893,42 @@ Cả \code{EscapeRoom.App} (49 Runtime + 6 Editor \code{.cs}) và \code{EscapeRo
     \draw[dep] (tests.south) -- node[fill=white, inner sep=1.5pt, font=\scriptsize, pos=0.52] {verifies Core \& Data} (core.east);
 \end{tikzpicture}%
 }
-\caption{Sơ đồ Gói (Package Diagram) kiến trúc 3 tầng và nguyên lý Đảo ngược Phụ thuộc (DIP)}
+\caption[Sơ đồ gói kiến trúc 3 tầng và nguyên lý DIP]{Sơ đồ Gói (Package Diagram) kiến trúc 3 tầng và nguyên lý Đảo ngược Phụ thuộc (DIP)}
 \label{fig:pkg-arch}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Bảng kiểm chứng đủ 6 loại quan hệ UML 2.5 và ngữ nghĩa vòng đời trong mã nguồn}
-\label{tab:uml-rel}
-\renewcommand{\arraystretch}{1.18}
+\caption[Danh mục 13 giao diện hợp đồng phân định TV1--TV2]{Danh mục 13 giao diện hợp đồng (\codesm{CoreInterfaces.cs} + \codesm{IScoringStrategy}) phân định ranh giới TV1 $\leftrightarrow$ TV2}
+\label{tab:contracts}
+\renewcommand{\arraystretch}{1.15}
 {\small
-\begin{tabularx}{\textwidth}{>{\bfseries}L{2.5cm} L{5.8cm} Y}
+\begin{tabularx}{\textwidth}{>{\ttfamily\footnotesize}L{3.25cm} C{1.7cm} L{4.05cm} Y}
 \toprule
-Quan hệ UML & Cặp lớp / Giao diện thực tế & Ý nghĩa vòng đời trong mã nguồn C\# \\
+{\normalfont\textbf{Giao diện (Core)}} & \textbf{Cài đặt} & \textbf{Phương thức chính} & \textbf{Vai trò tách tầng / Cầu nối TV1 $\leftrightarrow$ TV2} \\
 \midrule
-1. Kế thừa & \codesm{AtmDevice}, \codesm{DoorLock}, \codesm{LaserTrap}, \codesm{KeycardItem} $\rightarrow$ \codesm{RoomEntity}; \codesm{Locked/LinkedAtmDecorator} $\rightarrow$ \codesm{AtmDecoratorBase} & Chia sẻ \codesm{\_id}, \codesm{\_position}, \codesm{\_bounds} và đa hình \codesm{Update(dt)} (LSP). \\
-2. Thực thi & \codesm{AtmDevice} $\rightarrow$ \codesm{IAtmDevice}; \codesm{RoomGrid} $\rightarrow$ \codesm{IRoomGrid}; \codesm{Easy/HardStrategy} $\rightarrow$ \codesm{IDroneAIStrategy}; \codesm{HudView} $\rightarrow$ \codesm{IHudObserver}; \codesm{HighScoreBoard} $\rightarrow$ \codesm{IHighScoreStorage} & Cam kết hợp đồng giao diện tách lõi khỏi Unity và hỗ trợ tiêm Mock khi test. \\
-3. Hợp thành ($\blacklozenge$) & \codesm{RoomLevel} $\blacklozenge$--- \codesm{RoomGrid}, \codesm{DoorLock}, \codesm{ShapeSlot}, \codesm{PlayerInventory}; \codesm{GameSession} $\blacklozenge$--- \codesm{GameStateMachine}, \codesm{RuleEngine}, \codesm{SecurityDrone} & Thành phần được tạo nội bộ và hủy cùng vòng đời phiên/màn chơi. \\
-4. Tập hợp ($\lozenge$) & \codesm{SecurityDrone} $\lozenge$--- \codesm{IDroneAIStrategy}; \codesm{AtmDecoratorBase} $\lozenge$--- \codesm{IAtmDevice}; \codesm{PlayerInventory} $\lozenge$--- \codesm{KeycardItem} & Chiến lược AI hoặc lõi ATM được hoán đổi/bọc nóng mà không hủy đối tượng chủ. \\
-5. Kết hợp ($\rightarrow$) & \codesm{GameplayController} $\rightarrow$ \codesm{GameSession}, \codesm{HudView}; \codesm{GameSession} $\rightarrow$ \codesm{RoomLevel}, \codesm{IHudObserver}, \codesm{IAudioObserver} & Tham chiếu ổn định điều phối luồng giữa Composition Root và tầng lõi TV1 $\leftrightarrow$ TV2. \\
-6. Phụ thuộc ($\dashrightarrow$) & \codesm{PuzzleDeviceFactory} $\dashrightarrow$ Decorators; \codesm{PuzzleHintSolver}, \codesm{CollisionDetector} $\dashrightarrow$ \codesm{RoomLevel} & Chỉ sử dụng tạm thời qua tham số phương thức (\codesm{SolveForLevel}, \codesm{EvaluateFrame}). \\
+IInputProvider & App [TV2] & \codesm{IsActionPressed}, \codesm{RebindKey} & Tách Core khỏi Unity New Input System; tiêm \codesm{MockInputProvider} khi test. \\
+IHudObserver & App [TV2] & \codesm{OnShapeChanged}, \codesm{OnDoorUnlocked} & Cầu nối Observer đẩy sự kiện trạng thái từ \codesm{GameSession} lên \codesm{HudView}. \\
+IAudioObserver & App [TV2] & \codesm{OnPlayAudio(\allowbreak AudioEventType)} & Tách sự kiện âm thanh khỏi \codesm{AudioManager} 5-bus của Unity. \\
+ILevelRepository & Data [TV2] & \codesm{LoadLevel}, \codesm{LoadGameConfig} & Nạp 10 tệp JSON màn và \codesm{config.json} vào \codesm{GameSession}. \\
+ISaveStorage & Data [TV2] & \codesm{Save}, \codesm{Load}, \codesm{Exists}, \codesm{Delete} & Lưu/tải đa slot JSON đồng bộ cả TV1 và TV2. \\
+IHighScoreStorage & Data [TV2] & \codesm{LoadAll}, \codesm{SaveEntry} & Lưu trữ và đọc bảng xếp hạng \codesm{highscore.json}. \\
+IInteractable & Core [TV2] & \codesm{CanInteract}, \codesm{Interact} & Giao diện gốc cho mọi thiết bị người chơi bấm \codesm{[E]} tương tác. \\
+IAtmDevice & Core [TV2] & \codesm{Unlock}, \codesm{MarkSolved}, \codesm{IsLocked} & Kế thừa \codesm{IInteractable}; nền tảng xếp chồng \codesm{Locked}/\codesm{LinkedAtmDecorator}. \\
+IRoomGrid & Core [TV2] & \codesm{IsWalkable}, \codesm{WorldToGrid} & Hợp đồng lưới bản đồ để \codesm{AStarPathfinder} (TV1) chạy độc lập. \\
+IDroneAIStrategy & Core [TV1] & \codesm{ComputeNextPosition} & Strategy hoán đổi nóng \codesm{EasyPatrolStrategy} $\leftrightarrow$ \codesm{HardChaseStrategy}. \\
+IGameState & Core [TV1] & \codesm{Enter}, \codesm{Update}, \codesm{Exit} & Hợp đồng State Pattern cho 5 trạng thái vòng đời trong \codesm{GameStateMachine}. \\
+ICommand & Core [TV1] & \codesm{Execute()} & Đóng gói 3 thao tác \codesm{Interact}, \codesm{Hint}, \codesm{Pause} tách khỏi phím bấm. \\
+IScoringStrategy & Core [TV1] & \codesm{CalculateVictoryScore} & Strategy hoán đổi nóng \codesm{Standard} ($1{,}0\times$) $\leftrightarrow$ \codesm{TimeBonus} ($1{,}5\times$). \\
 \bottomrule
 \end{tabularx}
 }
 \end{table}
 
-% --- TRANG DOC A4: 01 SO DO LOP UML TONG THE DUY NHAT (VECTOR TIKZ DOC A4) ---
+\subsection{Thiết kế lớp và các quan hệ UML}
+\label{sec:c34}
+Toàn bộ lớp trọng tâm của TV1, TV2, tầng Data và Composition Root được hợp nhất trong duy nhất 01 Sơ đồ Lớp UML tổng thể trình bày thẳng đứng trên trang dọc A4 (Hình~\ref{fig:uml-master}, không xoay ngang khi in) kèm danh mục tra cứu đầy đủ kiểu tại Phụ lục~\ref{app:uml} và bảng kiểm chứng đủ 6 loại quan hệ UML 2.5 tại Bảng~\ref{tab:uml-rel}.
+
 \begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
@@ -1093,8 +1158,7 @@ Quan hệ UML & Cặp lớp / Giao diện thực tế & Ý nghĩa vòng đời t
         + AwardVictoryScore()
     };
 
-    % === 6 QUAN HE UML 2.5 (ORTOGONAL SACH SE) ===
-    % 1. Ke thua & Thuc thi (Hang 1 <-> Hang 2)
+    % === 6 QUAN HE UML 2.5 (ORTOGONAL SACH SE, 0 DE KHUNG) ===
     \draw[umlinherit] (iatm.west) -- (iinter.east);
     \draw[umlrealize] (decbase.north) -- ++(0, 0.7) -| (iatm.south west);
     \draw[umlaggr] (decbase.north east) -- node[below right, font=\tiny, inner sep=1pt] {wraps 1} (iatm.south);
@@ -1105,11 +1169,9 @@ Quan hệ UML & Cặp lớp / Giao diện thực tế & Ý nghĩa vòng đời t
     \draw[umlinherit] (keycard.north) -- ++(0, 0.65) -| (rent.south);
     \draw[umlinherit] (laser.north) -- ++(0, 0.65) -| (rent.south);
 
-    % 2. Concrete Decorators -> AtmDecoratorBase
     \draw[umlinherit] (locked.north) -- ++(0, 0.55) -| (decbase.south);
     \draw[umlinherit] (linked.north) -- ++(0, 0.55) -| (decbase.south);
 
-    % 3. RoomLevel Composition & Dependencies
     \draw[umlcomp] (room.north west) -- ++(0, 0.55) -| (atm.south);
     \draw[umlcomp] (room.north) -- ++(0, 0.55) -| (door.south);
     \draw[umlcomp] (room.north east) -- ++(0, 0.55) -| (keycard.south);
@@ -1121,14 +1183,12 @@ Quan hệ UML & Cặp lớp / Giao diện thực tế & Ý nghĩa vòng đời t
     \draw[umldep] (factory.north east) -- ++(0, 0.35) -| (linked.south);
     \draw[umldep] (solver.north) -- ++(0, 0.5) -| (room.south west);
 
-    % 4. GameSession Composition & Associations
     \draw[umlcomp] (session.north) -- (gsm.south);
     \draw[umlcomp] (session.south) -- (rule.north);
     \draw[umlcomp] (session.south west) -- ++(0, -0.45) -| (drone.north);
     \draw[umlassoc] ([xshift=-0.85cm]session.north) -- (14.15, 14.65) -| (ihud.south east);
     \draw[umlassoc] (session.west) -- (12.85, 8.4) -- (12.85, 10.25) -| ([xshift=0.35cm]room.north east);
 
-    % 5. RuleEngine, Drone & Composition Root (Hang 4 <-> Hang 5)
     \draw[umlcomp] (rule.south) -- (score.north);
     \draw[umlaggr] (drone.south) -- (idrone.north);
     \draw[umldep] (idrone.west) -- ++(-0.2, 0) |- (grid.south east);
@@ -1140,17 +1200,40 @@ Quan hệ UML & Cặp lớp / Giao diện thực tế & Ý nghĩa vòng đời t
     \draw[umldep] (data.south) -- ++(0, -0.85) -- (17.75, -1.45) |- (session.south east);
 \end{tikzpicture}%
 }
-\caption{Sơ đồ Lớp UML Tổng thể duy nhất (trang dọc A4) hợp nhất TV1 $\leftrightarrow$ TV2 với đủ 6 quan hệ UML 2.5 khớp mã nguồn thực tế}
+\caption[Sơ đồ Lớp UML tổng thể duy nhất (trang dọc A4)]{Sơ đồ Lớp UML Tổng thể duy nhất (trang dọc A4) hợp nhất TV1 $\leftrightarrow$ TV2 với đủ 6 quan hệ UML 2.5}
 \label{fig:uml-master}
 \end{figure}
 
-\subsubsection*{Hệ thống 5 Sơ đồ Hành vi Động (đủ $\ge 1$ State + $\ge 1$ Sequence mỗi thành viên)}
+\begin{table}[H]
+\centering
+\caption[Kiểm chứng 6 loại quan hệ UML 2.5 và vòng đời đối tượng]{Bảng kiểm chứng đủ 6 loại quan hệ UML 2.5 và ngữ nghĩa vòng đời trong mã nguồn}
+\label{tab:uml-rel}
+\renewcommand{\arraystretch}{1.16}
+{\small
+\begin{tabularx}{\textwidth}{>{\bfseries}L{2.5cm} L{5.8cm} Y}
+\toprule
+Quan hệ UML & Cặp lớp / Giao diện thực tế & Ý nghĩa vòng đời trong mã nguồn C\# \\
+\midrule
+1. Kế thừa & \codesm{AtmDevice}, \codesm{DoorLock}, \codesm{LaserTrap}, \codesm{KeycardItem} $\rightarrow$ \codesm{RoomEntity}; \codesm{Locked/LinkedAtmDecorator} $\rightarrow$ \codesm{AtmDecoratorBase} & Chia sẻ \codesm{\_id}, \codesm{\_position}, \codesm{\_bounds} và đa hình \codesm{Update(dt)} (LSP). \\
+2. Thực thi & \codesm{AtmDevice} $\rightarrow$ \codesm{IAtmDevice}; \codesm{RoomGrid} $\rightarrow$ \codesm{IRoomGrid}; \codesm{Easy/HardStrategy} $\rightarrow$ \codesm{IDroneAIStrategy}; \codesm{HudView} $\rightarrow$ \codesm{IHudObserver}; \codesm{HighScoreBoard} $\rightarrow$ \codesm{IHighScoreStorage} & Cam kết hợp đồng giao diện tách lõi khỏi Unity và hỗ trợ tiêm Mock khi test. \\
+3. Hợp thành ($\blacklozenge$) & \codesm{RoomLevel} $\blacklozenge$--- \codesm{RoomGrid}, \codesm{DoorLock}, \codesm{ShapeSlot}, \codesm{PlayerInventory}; \codesm{GameSession} $\blacklozenge$--- \codesm{GameStateMachine}, \codesm{RuleEngine}, \codesm{SecurityDrone} & Thành phần được tạo nội bộ và hủy cùng vòng đời phiên/màn chơi. \\
+4. Tập hợp ($\lozenge$) & \codesm{SecurityDrone} $\lozenge$--- \codesm{IDroneAIStrategy}; \codesm{AtmDecoratorBase} $\lozenge$--- \codesm{IAtmDevice}; \codesm{PlayerInventory} $\lozenge$--- \codesm{KeycardItem} & Chiến lược AI hoặc lõi ATM được hoán đổi/bọc nóng mà không hủy đối tượng chủ. \\
+5. Kết hợp ($\rightarrow$) & \codesm{GameplayController} $\rightarrow$ \codesm{GameSession}, \codesm{HudView}; \codesm{GameSession} $\rightarrow$ \codesm{RoomLevel}, \codesm{IHudObserver}, \codesm{IAudioObserver} & Tham chiếu ổn định điều phối luồng giữa Composition Root và tầng lõi TV1 $\leftrightarrow$ TV2. \\
+6. Phụ thuộc ($\dashrightarrow$) & \codesm{PuzzleDeviceFactory} $\dashrightarrow$ Decorators; \codesm{PuzzleHintSolver}, \codesm{CollisionDetector} $\dashrightarrow$ \codesm{RoomLevel} & Chỉ sử dụng tạm thời qua tham số phương thức (\codesm{SolveForLevel}, \codesm{EvaluateFrame}). \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\subsection{Thiết kế hành vi động}
+\label{sec:c35}
+Hệ thống hành vi động được mô hình hóa qua \textbf{5 sơ đồ} (3 Sơ đồ Trạng thái tại Hình~\ref{fig:state-machines} và 2 Sơ đồ Tuần tự xuyên phân hệ TV1 $\leftrightarrow$ TV2 tại Hình~\ref{fig:seq-interact}--\ref{fig:seq-saveload}), bảo đảm mọi chuyển trạng thái cấm đều bị chặn bởi điều kiện \emph{Guard}:
 \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-    \item \textbf{[TV1] State 1 -- \code{GameStateMachine} (5 trạng thái):} \code{MainMenu} $\rightarrow$ \code{Playing} $\leftrightarrow$ \code{Paused}; từ \code{Playing} $\rightarrow$ \code{Victory} (qua cửa mở) hoặc \code{GameOver} (\code{Time == 0}); Guard chặn nhảy \code{MainMenu} $\rightarrow$ \code{Paused}/\code{Victory}/\code{GameOver} (Hình~\ref{fig:state-machines}a).
-    \item \textbf{[TV1] State 2 -- \code{DroneFsm} (4 trạng thái):} \code{Patrol} $\rightarrow$ \code{Alert} $\rightarrow$ \code{Chase} $\rightarrow$ \code{Return} $\rightarrow$ \code{Patrol} (kèm nhánh \code{Return} $\rightarrow$ \code{Alert} khi phát hiện lại); Guard $O(1)$ cấm nhảy cóc \code{Patrol} $\rightarrow$ \code{Chase} và \code{Chase} $\rightarrow$ \code{Patrol} (Hình~\ref{fig:state-machines}b).
-    \item \textbf{[TV2] State 3 -- \code{AtmDevice}/\code{LockedAtmDecorator} \& \code{DoorLock}:} ATM chuyển \code{Locked} $\rightarrow$ \code{Active} $\rightarrow$ \code{Solved} (thiếu thẻ giữ nguyên \code{Locked}; mở bằng thẻ không tăng \code{StepCount}; trạng thái \code{Solved} chặn xoay thừa). \code{DoorLock} chuyển \code{Locked} $\leftrightarrow$ \code{Unlocked} với Guard idempotent \code{if (\_isUnlocked) return false;} (Hình~\ref{fig:state-machines}c).
-    \item \textbf{[TV1 $\leftrightarrow$ TV2] Sequence 1 -- Tương tác Khóa ATM \& Mở cửa:} \code{GameplayController} $\rightarrow$ \code{GameSession.}\allowbreak\code{FixedUpdate(dt)} $\rightarrow$ \code{RoomLevel.}\allowbreak\code{InteractWithAtm()} $\rightarrow$ \code{LockedAtmDecorator.}\allowbreak\code{Interact()} (khung \emph{alt}: mở khóa thẻ từ vs ủy quyền \code{LinkedAtmDecorator} xoay nhiều cột \& \code{DoorLock.}\allowbreak\code{Unlock()}) $\rightarrow$ phát Snapshot \code{OnShapeChanged} / \code{OnDoorUnlocked} tới \code{HudView}, \code{AudioManager} và \code{VfxPool.}\allowbreak\code{SpawnAt()} (Hình~\ref{fig:seq-interact}).
-    \item \textbf{[TV2 $\leftrightarrow$ TV1] Sequence 2 -- Lưu \& Tải JSON 2 phân hệ:} \code{SaveGame()} gom \code{RoomLevel.}\allowbreak\code{PopulateSaveDto()} + \code{drone.}\allowbreak\code{ExportSaveState()} ghi qua \code{JsonSaveManager.}\allowbreak\code{Save()}; \code{LoadGame()} đọc/validate (nếu lỗi cú pháp hoặc số âm ném \code{SaveCorruptedException} để \code{SaveSlotRegistry} đánh dấu \code{IsCorrupted = true}, 0 crash, Hình~\ref{fig:seq-saveload}).
+    \item \textbf{[TV1] \code{GameStateMachine} (5 trạng thái):} \code{MainMenu} $\rightarrow$ \code{Playing} $\leftrightarrow$ \code{Paused}; từ \code{Playing} $\rightarrow$ \code{Victory} hoặc \code{GameOver}; Guard chặn nhảy cóc \code{MainMenu} $\rightarrow$ \code{Paused}/\code{Victory}/\code{GameOver}.
+    \item \textbf{[TV1] \code{DroneFsm} (4 trạng thái):} \code{Patrol} $\rightarrow$ \code{Alert} $\rightarrow$ \code{Chase} $\rightarrow$ \code{Return} $\rightarrow$ \code{Patrol}; Guard $O(1)$ cấm nhảy cóc \code{Patrol} $\rightarrow$ \code{Chase} và \code{Chase} $\rightarrow$ \code{Patrol}.
+    \item \textbf{[TV2] \code{AtmDevice}/\code{LockedAtmDecorator} \& \code{DoorLock}:} ATM chuyển \code{Locked} $\rightarrow$ \code{Active} $\rightarrow$ \code{Solved} (mở khóa thẻ không tăng \code{StepCount}); \code{DoorLock.Unlock()} có Guard idempotent \code{if (\_isUnlocked) return false;}.
+    \item \textbf{[TV1 $\leftrightarrow$ TV2] Sequence 1 -- Tương tác ATM \& Mở cửa:} Từ \code{GameplayController} $\rightarrow$ \code{GameSession} $\rightarrow$ \code{RoomLevel} $\rightarrow$ \code{LockedAtmDecorator} (khung \emph{alt} mở thẻ vs xoay liên kết) $\rightarrow$ phát snapshot \code{.ToArray()} tới \code{HudView}, \code{AudioManager} và \code{VfxPool}.
+    \item \textbf{[TV2 $\leftrightarrow$ TV1] Sequence 2 -- Lưu \& Tải JSON 2 phân hệ:} Gom trạng thái \code{RoomLevel} + \code{SecurityDrone} lưu qua \code{JsonSaveManager}; khi tải tệp hỏng ném \code{SaveCorruptedException} để \code{SaveSlotRegistry} đánh dấu hỏng mà không sập ứng dụng.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -1196,7 +1279,7 @@ Quan hệ UML & Cặp lớp / Giao diện thực tế & Ý nghĩa vòng đời t
     \draw[tr] (dopen) to[bend left=14] node[below] {Lock()} (dlock);
 \end{tikzpicture}%
 }
-\caption{Ba Sơ đồ Trạng thái (State Machines) cốt lõi của TV1 và TV2 kèm điều kiện Guard}
+\caption[Ba sơ đồ trạng thái (State Machines) của TV1 và TV2]{Ba Sơ đồ Trạng thái (State Machines) cốt lõi của TV1 và TV2 kèm điều kiện Guard}
 \label{fig:state-machines}
 \end{figure}
 
@@ -1226,7 +1309,7 @@ Quan hệ UML & Cặp lớp / Giao diện thực tế & Ý nghĩa vòng đời t
     \draw[msg] (0, -5.80) -- node[above] {7: ToastView + VfxPool.SpawnAt(pos)} (14.8, -5.80);
 \end{tikzpicture}%
 }
-\caption{Sơ đồ Tuần tự 1 (TV1 $\leftrightarrow$ TV2): Luồng tương tác Khóa ATM, Decorator và Mở cửa}
+\caption[Sơ đồ tuần tự 1: Tương tác khóa ATM, Decorator và mở cửa]{Sơ đồ Tuần tự 1 (TV1 $\leftrightarrow$ TV2): Luồng tương tác Khóa ATM, Decorator và Mở cửa}
 \label{fig:seq-interact}
 \end{figure}
 
@@ -1254,125 +1337,43 @@ Quan hệ UML & Cặp lớp / Giao diện thực tế & Ý nghĩa vòng đời t
     \draw[msg] (3.9, -5.45) -- node[above] {7: RestoreFromSaveDto() + RestoreFromSaveState() [100\% 2 TV]} (7.8, -5.45);
 \end{tikzpicture}%
 }
-\caption{Sơ đồ Tuần tự 2 (TV2 $\leftrightarrow$ TV1): Lưu và Tải tiến trình JSON đồng bộ 2 phân hệ}
+\caption[Sơ đồ tuần tự 2: Lưu và tải tiến trình JSON đồng bộ 2 phân hệ]{Sơ đồ Tuần tự 2 (TV2 $\leftrightarrow$ TV1): Lưu và Tải tiến trình JSON đồng bộ 2 phân hệ}
 \label{fig:seq-saveload}
 \end{figure}
 
-\subsection{Cây Ngoại lệ Tùy chỉnh và Minh chứng Thực tế Giao diện 3D / HUD}
-\label{sec:c32}
-Tầng \code{EscapeRoom.Data/Exceptions/} kế thừa \code{System.Exception} với 2 lớp ngoại lệ chuyên biệt, kết hợp kiểm toán \textbf{0 khối \code{catch \{\}} rỗng} trên toàn bộ mã nguồn dự án (\code{Core}, \code{Data}, \code{App}):
-\begin{itemize}[noitemsep, topsep=3pt]
-    \item \code{InvalidLevelDataException} (thuộc tính \code{LevelId}): ném bởi \code{JsonLevelLoader} khi thiếu tệp, JSON sai cú pháp, $\text{TimeLimit} \le 0$, $\text{ShapeCount} \notin [2, 4]$ hoặc trùng mã \code{AtmId}.
-    \item \code{SaveCorruptedException} (thuộc tính \code{SlotOrFileName}): ném bởi \code{JsonSaveManager} và \code{HighScoreBoard} khi tệp lưu hỏng cấu trúc hoặc chứa giá trị số âm bất hợp lệ.
-\end{itemize}
+\subsection{Nguyên lý SOLID và Cross-Module LSP}
+\label{sec:c36}
+Cả 5 nguyên lý SOLID cùng tính thay thế xuyên phân hệ (\emph{Cross-Module LSP}) giữa TV1 và TV2 được cài đặt có chủ đích và kiểm chứng bằng các ca kiểm thử độc lập (Bảng~\ref{tab:solid}).
 
-Các hình từ Hình~\ref{fig:ui-menu-hud} đến Hình~\ref{fig:ui-pause-victory} trình bày ảnh chụp thực tế sản phẩm vận hành trên Unity 6 URP.
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.485\textwidth}
-    \centering
-    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-000.png}}
-    \par\vspace{3pt}{\footnotesize (a) Giao diện Menu chính (\codesm{Scene\_MainMenu} -- 6 chức năng)}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.485\textwidth}
-    \centering
-    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-001.png}}
-    \par\vspace{3pt}{\footnotesize (b) Gameplay HUD, Khóa ATM \& 3 cột hình phát sáng (LV01)}
-\end{minipage}
-\caption{Ảnh chụp thực tế giao diện Menu chính và không gian 3D + HUD tại Phân khu A1 (LV01)}
-\label{fig:ui-menu-hud}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.485\textwidth}
-    \centering
-    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-002.png}}
-    \par\vspace{3pt}{\footnotesize (a) Nhặt Bộ đàm K.A.I. \codesm{[E]} tại thùng phuy phát tín hiệu}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.485\textwidth}
-    \centering
-    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-003.png}}
-    \par\vspace{3pt}{\footnotesize (b) Kết nối K.A.I. (\codesm{RadioCommsView}) \& hướng dẫn điều khiển}
-\end{minipage}
-\caption{Ảnh chụp thực tế cơ chế thu thập Walkie-Phone và hệ thống trợ lý K.A.I. (\codesm{CompanionDirector})}
-\label{fig:ui-walkie-kai}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.485\textwidth}
-    \centering
-    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-004.png}}
-    \par\vspace{3pt}{\footnotesize (a) Trạm máy tính phân khu (\codesm{HackableComputerView} -- LV03)}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.485\textwidth}
-    \centering
-    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-005.png}}
-    \par\vspace{3pt}{\footnotesize (b) Giao diện Hologram 2 cột (\codesm{ComputerHologramModal})}
-\end{minipage}
-\caption{Ảnh chụp thực tế trạm máy tính và màn hình giải mã Hologram tra cứu mã cửa phân khu}
-\label{fig:ui-computer-holo}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.485\textwidth}
-    \centering
-    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-006.png}}
-    \par\vspace{3pt}{\footnotesize (a) Bẫy tia Laser chu kỳ 4 tia \& vùng cảnh báo sàn (LV07)}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.485\textwidth}
-    \centering
-    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-007.png}}
-    \par\vspace{3pt}{\footnotesize (b) AI Security Drone kèm 2 vòng radar Alert/Catch (LV08)}
-\end{minipage}
-\caption{Ảnh chụp thực tế hệ thống chướng ngại vật an ninh 3D: \codesm{LaserView} (TV2) và \codesm{DroneView} (TV1)}
-\label{fig:ui-laser-drone}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[b]{0.55\textwidth}
-    \centering
-    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-008.png}}
-    \par\vspace{3pt}{\footnotesize (a) Menu Tạm dừng \codesm{[Esc]} (Lưu/Tải, đổi Drone AI \& Luật điểm)}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.41\textwidth}
-    \centering
-    \fboxsep=0.5pt\fbox{\includegraphics[height=3.65cm, keepaspectratio]{fig-009.png}}
-    \par\vspace{3pt}{\footnotesize (b) Màn hình Chiến thắng hoàn thành Lõi MNEMOS (LV10)}
-\end{minipage}
-\caption{Ảnh chụp thực tế giao diện \codesm{PauseOverlay} (hoán đổi Strategy nóng) và \codesm{VictoryOverlay} (LV10)}
-\label{fig:ui-pause-victory}
-\end{figure}
-
-% ==========================================================================
-% PHAN 4: CAI DAT OOP/SOLID, CROSS-MODULE LSP & MAU THIET KE GOF
-% ==========================================================================
-\section{Cài đặt OOP/SOLID, Cross-Module LSP và Mẫu Thiết kế GoF}
-
-\subsection{Đóng gói Bất biến Miền, Cross-Module LSP và 5 Nguyên lý SOLID}
-\label{sec:c41}
-Toàn bộ \code{EscapeRoom.Core} đóng gói chặt trường dữ liệu (\code{private}/\code{protected}), chỉ phơi bày danh sách qua \code{IReadOnlyList<T>} và bảo vệ 5 bất biến miền trọng yếu:
-\begin{itemize}[noitemsep, topsep=3pt]
-    \item $\text{RemainingTime} \ge 0$ và $\text{Score} \ge 0$ (\code{RuleEngine}, \code{ScoreCalculator});
-    \item $\text{ShapeCount} \in [2, 4]$ (\code{ShapeSlot});
-    \item $\text{AlertRadius} > \text{CatchRadius} > 0$ (\code{SecurityDrone});
-    \item $\text{ActiveDuration} > 0$ (\code{LaserTrap});
-    \item Đồng bộ tức thì \code{AabbBounds} mỗi khi đổi vị trí (\code{RoomEntity}).
-\end{itemize}
-
-\noindent\textbf{Minh chứng Cross-Module LSP (TV1 $\leftrightarrow$ TV2) và SOLID (SRP/ISP/DIP):} Tầng điều phối TV1 (\code{GameSession}, \code{AStarPathfinder}, \code{SecurityDrone}) gọi hoàn toàn đa hình sang lớp con của TV2 mà không dùng \code{is}/\code{as} downcast: truyền \code{LockedAtmDecorator(LinkedAtmDecorator(AtmDevice))} qua \code{IAtmDevice}; truyền \code{RoomGrid} hoặc \code{MockRoomGrid} qua \code{IRoomGrid}; tiêm \code{JsonLevelLoader}, \code{JsonSaveManager}, \code{HighScoreBoard} hoặc Mock vào \code{GameSession} qua \emph{Constructor Injection} tại Composition Root (\code{GameplayController}). Các giao diện được phân tách gọn theo ISP (12 interface trong \code{CoreInterfaces.cs}, không có \emph{Fat Interface} hay \emph{God Object}).
-
-\subsection{Hệ thống 7 Mẫu GoF (Đủ 3 Nhóm) cùng \code{VfxPool}, Trích đoạn Mã và Đánh đổi (W)}
-\label{sec:c42}
 \begin{table}[H]
 \centering
-\caption{Tổng hợp 7 Mẫu thiết kế GoF (đủ 3 nhóm) + \codesm{VfxPool} và phân tích đánh đổi (W)}
+\caption[Phân tích 5 nguyên lý SOLID và vị trí kiểm chứng thực tế]{Phân tích quyết định thiết kế theo 5 nguyên lý SOLID và cách kiểm chứng thực tế}
+\label{tab:solid}
+\renewcommand{\arraystretch}{1.16}
+{\small
+\begin{tabularx}{\textwidth}{C{1.35cm} L{5.6cm} Y}
+\toprule
+\textbf{Nguyên lý} & \textbf{Quyết định thiết kế trong BLACKSITE-09} & \textbf{Vị trí kiểm chứng thực tế trên mã nguồn} \\
+\midrule
+\textbf{SRP} & Tách rạch ròi trách nhiệm: \codesm{RuleEngine} (đồng hồ/phạt), \codesm{ScoreCalculator} (tính điểm), \codesm{CollisionDetector} (va chạm), \codesm{PuzzleHintSolver} (BFS), \codesm{JsonSaveManager} (I/O) -- không có God Object. & 44 tệp \codesm{Core} phân vào 11 thư mục chuyên trách; mỗi lớp chỉ có một lý do thay đổi. \\
+\textbf{OCP} & Mở rộng hành vi không sửa lớp cũ: thêm Decorator khóa ATM mới kế thừa \codesm{AtmDecoratorBase}, thêm AI Drone mới kế thừa \codesm{DroneAIStrategyBase}, thêm luật điểm mới thực thi \codesm{IScoringStrategy}. & \codesm{PuzzleDeviceFactory.CreateAtm()}, \codesm{SecurityDrone.SetStrategy()}, \codesm{ScoreCalculator.SetStrategy()}. \\
+\textbf{LSP} {\footnotesize (Cross)} & TV1 (\codesm{GameSession}, \codesm{AStarPathfinder}) gọi đa hình lớp con TV2 qua \codesm{IAtmDevice}, \codesm{IRoomGrid}, \codesm{RoomEntity} không dùng \codesm{is}/\codesm{as} downcast. & Xếp chồng \codesm{Locked(Linked(AtmDevice))} chạy đồng nhất; thay \codesm{RoomGrid} bằng \codesm{MockRoomGrid} trong xUnit. \\
+\textbf{ISP} & Tách nhỏ 13 giao diện chuyên biệt (\codesm{IHudObserver} tách riêng \codesm{IAudioObserver}, \codesm{ILevelRepository} tách riêng \codesm{ISaveStorage}), không có Fat Interface. & \codesm{src/EscapeRoom.Core/Interfaces/CoreInterfaces.cs} (Bảng~\ref{tab:contracts}). \\
+\textbf{DIP/DI} & Tầng lõi không \codesm{new} đối tượng hạ tầng; toàn bộ dịch vụ (\codesm{IInputProvider}, \codesm{ILevelRepository}, \codesm{ISaveStorage}, \codesm{IHighScoreStorage}) tiêm qua Constructor tại \codesm{GameplayController}. & 0\% \codesm{using UnityEngine} ở Core/Data; 7 nhóm Test Doubles tiêm sạch vào \codesm{GameSession}. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\subsection{Mẫu thiết kế GoF và đánh đổi (W)}
+\label{sec:c37}
+Hệ thống áp dụng \textbf{7 mẫu thiết kế GoF} phủ đủ cả 3 nhóm (\emph{Creational, Structural, Behavioral}), tách riêng \code{VfxPool} làm mẫu tối ưu hiệu năng bổ trợ (không tính vào số lượng GoF). Bảng~\ref{tab:gof} đối chiếu vị trí cài đặt và nhược điểm đánh đổi (W), còn Đoạn mã~\ref{lst:factory} minh họa sự kết hợp giữa \emph{Factory Method} và \emph{Decorator} cùng 2 kịch bản mở rộng Live OCP.
+
+\begin{table}[H]
+\centering
+\caption[Tổng hợp 7 mẫu thiết kế GoF, VfxPool và đánh đổi (W)]{Tổng hợp 7 Mẫu thiết kế GoF (đủ 3 nhóm) + \codesm{VfxPool} và phân tích đánh đổi (W)}
 \label{tab:gof}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.16}
 {\small
 \begin{tabularx}{\textwidth}{L{2.2cm} C{1.9cm} L{5.7cm} Y}
 \toprule
@@ -1416,28 +1417,439 @@ public override IAtmDevice CreateAtm(AtmConfigDto config)
 \end{lstlisting}
 \end{minipage}\par\vspace{4pt}
 
-% ==========================================================================
-% PHAN 5: KIEM THU TU DONG, MUTATION CHECK, BUG LOG & PLAYTEST CHEO
-% ==========================================================================
-\section{Kiểm thử Tự động, Mutation Check, Bug Log và Playtest Chéo}
-
-\subsection{Cô lập Engine (7 nhóm Test Doubles) và Kết quả 44/44 xUnit Tests PASS}
-\label{sec:c51}
-Bộ kiểm thử \code{EscapeRoom.Core.Tests} (\code{xUnit 2.9.3}, \code{net10.0}) tuân thủ cấu trúc AAA (\emph{Arrange--Act--Assert}) và sử dụng 7 nhóm Test Double trong \code{Mocks/Tv1TestDoubles.cs} (\code{MockInputProvider}, \code{MockRoomGrid}, \code{MockLevelRepository}, \code{MockSaveStorage}, \code{MockHighScoreStorage}, \code{SpyHudObserver} / \code{SpyAudioObserver}, \code{SelfUnsubscribing*Observer}) để chạy độc lập hoàn toàn mà không cần mở Unity Editor (Hình~\ref{fig:test-runner}).
+\subsection{Thiết kế giao diện và dữ liệu JSON}
+\label{sec:c38}
+Luồng chuyển đổi giữa các màn hình và hộp thoại giao diện được mô hình hóa tại Hình~\ref{fig:screenflow}, ánh xạ sang lớp Unity và Ca sử dụng tại Bảng~\ref{tab:screens}. Cấu trúc dữ liệu trao đổi thống nhất giữa TV1 và TV2 gồm 4 nhóm tệp JSON đặc tả tại Đoạn mã~\ref{lst:json-schema}.
 
 \begin{figure}[H]
 \centering
-\fboxsep=1.5pt\fbox{\includegraphics[width=0.92\textwidth]{fig-010.png}}
-\caption{Ảnh chụp thực tế kết quả chạy \codesm{dotnet test EscapeRoom.sln} đạt 44/44 PASS (0 lỗi, 2,8 giây) không mở Unity}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    scr/.style={rectangle, rounded corners=4pt, draw=black, line width=0.7pt, fill=white, minimum width=2.85cm, minimum height=0.92cm, inner sep=4pt, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=4.5pt]}, line width=0.65pt, draw=black, font=\tiny}
+]
+    \node[scr, fill=gray!8] (menu) at (0.0, 0) {\textbf{Scene\_MainMenu}\\(New / Continue /\\Select / Load / Settings)};
+    \node[scr] (portal) at (4.4, 0) {\textbf{Portal Cutscene}\\+\codesm{LoadingOverlay}};
+    \node[scr, fill=gray!8] (hud) at (8.8, 0) {\textbf{Scene\_Gameplay}\\\codesm{HudView} + \codesm{ToastView}\\+ \codesm{RadioCommsView}};
+    \node[scr] (holo) at (8.8, 2.15) {\textbf{Hologram PC \codesm{[E]}}\\2 cột giải mã 1,3s};
+    \node[scr] (phone) at (13.4, 2.15) {\textbf{Walkie-Phone \codesm{[J]}}\\3 tab dữ liệu};
+    \node[scr] (pause) at (13.4, 0) {\textbf{PauseOverlay \codesm{[Esc]}}\\Save/Load, AI, Score};
+    \node[scr] (admin) at (4.4, -2.15) {\textbf{AdminOverlay \codesm{[F1]}}\\Teleport / GodMode};
+    \node[scr] (endscr) at (13.4, -2.15) {\textbf{Victory / GameOver}\\hoặc \codesm{LaserDeath [R]}};
+
+    \draw[arr] (menu) -- node[above, fill=white, inner sep=1pt] {Play} (portal);
+    \draw[arr] (portal) -- node[above, fill=white, inner sep=1pt] {Nạp JSON} (hud);
+    \draw[arr] (hud) edge[<->] node[right, fill=white, inner sep=1pt] {\codesm{[E]} / \codesm{[Esc]}} (holo);
+    \draw[arr] (hud.north east) edge[<->] node[above, sloped, fill=white, inner sep=1pt] {\codesm{[J]}} (phone.south west);
+    \draw[arr] (hud) edge[<->] node[above, fill=white, inner sep=1pt] {\codesm{[Esc]}} (pause);
+    \draw[arr] (hud.south west) edge[<->] node[above, sloped, fill=white, inner sep=1pt] {\codesm{[F1]}} (admin.north east);
+    \draw[arr] (hud.south east) -- node[above, sloped, fill=white, inner sep=1pt] {Win / Lose / Laser} (endscr.north west);
+    \draw[arr] (pause.east) -- ++(0.55, 0) -- ++(0, -3.15) -| node[below, fill=white, inner sep=1pt, pos=0.25] {Về Menu} (menu.south);
+    \draw[arr] (endscr.south) -- ++(0, -0.55) -| ([xshift=0.35cm]menu.south);
+\end{tikzpicture}%
+}
+\caption[Sơ đồ luồng màn hình (Screen Flow) của ứng dụng Unity]{Sơ đồ luồng màn hình (\emph{Screen Flow}) của ứng dụng Unity \codesm{EscapeRoom.App}}
+\label{fig:screenflow}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption[Ánh xạ màn hình giao diện sang Ca sử dụng và lớp Unity]{Ánh xạ màn hình/hộp thoại giao diện sang Ca sử dụng và lớp thực thi trong \codesm{EscapeRoom.App}}
+\label{tab:screens}
+\renewcommand{\arraystretch}{1.15}
+{\small
+\begin{tabularx}{\textwidth}{L{3.2cm} C{1.55cm} L{4.05cm} Y}
+\toprule
+\textbf{Màn hình / Overlay} & \textbf{UC liên quan} & \textbf{Lớp Unity (\codesm{App/UI})} & \textbf{Dữ liệu hiển thị \& Trạng thái khóa chuột} \\
+\midrule
+Menu chính \& Chọn màn & UC01, UC07 & \codesm{MainMenuController}, \codesm{SaveSlotMenuModal} & Chiến dịch, chơi tiếp, chọn 10 phân khu, quản lý ô lưu, cài đặt (hiện con trỏ). \\
+HUD Gameplay \& K.A.I. & UC02, UC05 & \codesm{HudView}, \codesm{ToastView}, \codesm{RadioCommsView} & Đồng hồ, trạng thái cột hình, thẻ từ, thông báo góc phải (khóa con trỏ góc nhìn). \\
+Hologram Máy tính & UC03 & \codesm{ComputerHologramModal} & Zoom camera + 2 cột tệp phân khu giải mã $1{,}3\text{s}$ (tự mở khóa con trỏ khi đọc). \\
+Điện thoại Walkie-Phone & UC03 & \codesm{WalkiePhoneOverlay} & 3 tab (\emph{Hướng dẫn}, \emph{Dữ liệu đã hack}, \emph{Trợ giúp}) đồng bộ tự động từ PC. \\
+Menu Tạm dừng \& Cài đặt & UC02, UC07 & \codesm{PauseOverlay} & Đóng băng đồng hồ/AI, đổi Drone Easy/Hard, đổi Scoring, Lưu/Tải, Audio \& Đổi phím. \\
+Màn kết thúc \& Admin & UC06, UC08 & \codesm{VictoryOverlay}, \codesm{AdminConsoleOverlay} & Tổng kết hoàn thành/hết giờ/chết Laser \codesm{[R]}; bảng Admin \codesm{[F1]}/\codesm{[F2]}/\codesm{[F3]}. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[language=CSharp, caption={Schema 4 nhóm tệp JSON thống nhất giữa TV1 và TV2 (\codesm{GameDtos.cs})}, label={lst:json-schema}]
+// 1. level_01..10.json (LevelDataDto)
+{
+    LevelId, LevelName, RoomPrefabName, TimeLimitSeconds, ShapeCount,
+    GridWidth, GridHeight, CellSize, GridOrigin,
+    PlayerSpawn, DoorPosition, ClueText, TargetShapes[], BlockedCells[],
+    Atms[{ Id, Color, Position, TargetSlotIndex, InitialShape,
+           RequiredKeycardId, LinkedSlotIndices[] }],
+    Keycards[{ Id, DisplayName, Position }],
+    Lasers[{ Id, Position, ActiveDuration, InactiveDuration, InitialPhaseOffset }],
+    Drones[{ Id, Difficulty, Speed, AlertRadius, CatchRadius, Waypoints[] }]
+}
+
+// 2. config.json (GameConfigDto): 10 balancing keys (Score, Penalties, Cooldowns)
+// 3. save_slot_*.json (GameSaveDto)
+{
+    LevelId, RemainingTime, Score, StepCount, PlayerPosition,
+    CurrentShapes[], CollectedKeycardIds[], UnlockedAtmIds[],
+    LaserStates[], DroneStates[]
+}
+
+// 4. highscore.json (List<HighScoreEntryDto>, top 20 descending)
+{ PlayerName, LevelId, Score, CompletedAtUtc }
+\end{lstlisting}
+\end{minipage}\par\vspace{4pt}
+
+\subsection{Truy vết từ Use Case đến Mã nguồn và Kiểm thử}
+\label{sec:c39}
+Bảng~\ref{tab:traceability} khép kín vòng truy vết hai chiều từ Ca sử dụng (\code{UC01--UC08}) qua Luật chơi (\code{R01--R10}) xuống lớp cài đặt thực tế và các mã ca kiểm thử tự động (\code{TC}) cùng Playtest chéo (\code{PT}).
+
+\begin{table}[H]
+\centering
+\caption[Ma trận truy vết khép kín Use Case -- Luật -- Code -- Test]{Ma trận truy vết khép kín từ Use Case $\rightarrow$ Luật $\rightarrow$ Mã nguồn $\rightarrow$ Kiểm thử}
+\label{tab:traceability}
+\renewcommand{\arraystretch}{1.15}
+{\small
+\begin{tabularx}{\textwidth}{C{1.05cm} C{1.65cm} L{5.35cm} Y}
+\toprule
+\textbf{UC} & \textbf{Luật} & \textbf{Lớp / Phương thức thực thi chính} & \textbf{Ca Kiểm thử \& Playtest} \\
+\midrule
+\textbf{UC01} & R01, R09 & \codesm{MainMenuController}, \codesm{JsonLevelLoader.LoadLevel} & TC-40, TC-43; PT-01, PT-14 \\
+\textbf{UC02} & R07, R08 & \codesm{GameSession.FixedUpdate}, \codesm{GameStateMachine}, \codesm{RuleEngine} & TC-12..17; PT-09, PT-11, PT-12, PT-13 \\
+\textbf{UC03} & R04 & \codesm{WalkiePhoneOverlay}, \codesm{ComputerHologramModal}, \codesm{CompanionDirector} & PT-02, PT-04 \\
+\textbf{UC04} & R02 & \codesm{LockedAtmDecorator}, \codesm{KeycardItem}, \codesm{PlayerInventory} & TC-23, TC-33, TC-35; PT-03 \\
+\textbf{UC05} & R01, R03, R04 & \codesm{LinkedAtmDecorator}, \codesm{PuzzleHintSolver.Solve}, \codesm{HintCommand} & TC-34, TC-36, TC-37..40; PT-03, PT-04 \\
+\textbf{UC06} & R05, R06 & \codesm{LaserTrap}, \codesm{CollisionDetector}, \codesm{SecurityDrone}, \codesm{AStarPathfinder} & TC-01..11, TC-19, TC-25..32; PT-05, PT-10 \\
+\textbf{UC07} & R08, R09 & \codesm{JsonSaveManager}, \codesm{SaveSlotRegistry}, \codesm{HighScoreBoard}, \codesm{UnityInputAdapter} & TC-18, TC-41..44; PT-06, PT-07, PT-08, PT-16 \\
+\textbf{UC08} & R10 & \codesm{AdminModeService}, \codesm{AdminConsoleOverlay} & PT-15 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+% ==========================================================================
+% CHUONG 4: CAI DAT TRO CHOI
+% ==========================================================================
+\clearpage
+\section{Cài đặt trò chơi}
+
+\subsection{Tổ chức mã nguồn và vòng lặp mô phỏng cố định}
+\label{sec:c41}
+Thư mục dự án \code{BTL\_OOP\_Nhom63\_BLACKSITE09} tổ chức gọn thành 3 dự án C\#/Unity tách biệt (\code{src/EscapeRoom.Core}, \code{src/EscapeRoom.Data}, \code{src/EscapeRoom.App}) cùng 1 dự án kiểm thử (\code{tests/EscapeRoom.Core.Tests}). Toàn bộ luồng mô phỏng mỗi bước thời gian cố định chạy tập trung trong \code{GameSession.FixedUpdate(float deltaTime)} (Đoạn mã~\ref{lst:gameloop}), đảm bảo tính tất định giữa môi trường Unity và môi trường kiểm thử Headless.
+
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[language=Pseudo, caption={Vòng lặp mô phỏng cố định duy nhất \codesm{GameSession.FixedUpdate(float deltaTime)}}, label={lst:gameloop}]
+FUNCTION GameSession.FixedUpdate(deltaTime):
+    // Step 1: Poll decoupled input from IInputProvider (UnityInputAdapter)
+    inputState = inputProvider.ReadFrameInput()
+
+    // Step 2: Execute PauseCommand; freeze timer and AI while Paused
+    IF inputState.PausePressed: pauseCommand.Execute()
+    IF stateMachine.CurrentState != Playing: RETURN
+
+    // Step 3: Advance countdown timer (clamped >= 0) and LaserTrap phases
+    ruleEngine.TickTimer(deltaTime)
+    currentLevel.UpdateEntities(deltaTime)
+
+    // Step 4: Evaluate AABB (ATM) & Swept AABB (Keycard, Laser, Door)
+    frameHits = collisionDetector.EvaluateFrame(currentLevel, prevPos, currPos)
+
+    // Step 5: Execute InteractCommand (ATM) & HintCommand (BFS solver)
+    IF inputState.InteractPressed: interactCommand.Execute()
+    IF inputState.HintPressed:     hintCommand.Execute()
+
+    // Step 6: Update all SecurityDrone agents (FSM + A*) & check catch penalty
+    FOR drone IN drones:
+        drone.Update(deltaTime, currPos)
+        IF drone.HasCaughtPlayer(currPos): ruleEngine.ApplyDronePenalty()
+
+    // Step 7: Evaluate Victory (passed open DoorLock) or GameOver (Time == 0)
+    EvaluateWinLossTransitions(frameHits.PassedOpenDoor, ruleEngine.RemainingTime)
+
+    // Step 8: Dispatch events safely via .ToArray() snapshot to HUD & Audio
+    NotifyObserversSnapshot()
+\end{lstlisting}
+\end{minipage}\par\vspace{4pt}
+
+\subsection{Bốn thuật toán cốt lõi (2 TV1 + 2 TV2)}
+\label{sec:c42}
+
+\subsubsection{[TV1] Thuật toán 1: $A^*$ Pathfinding với Min-Heap và Heuristic Manhattan}
+Lớp \code{AStarPathfinder.cs} tìm đường đi ngắn nhất 4 hướng trên giao diện \code{IRoomGrid} với hàm đánh giá:
+\begin{equation}
+f(n) = g(n) + h(n), \qquad h(n) = |x_n - x_{\text{goal}}| + |z_n - z_{\text{goal}}|
+\end{equation}
+Vì di chuyển 4 hướng trên lưới đều có chi phí bước bằng $1$, heuristic Manhattan $h(n)$ luôn chấp nhận được (\emph{admissible}) và nhất quán. Độ phức tạp thời gian $O(|E|\log|V|)$ và bộ nhớ $O(|V|)$. Thuật toán xử lý 4 ca biên: ngoài biên lưới, đích nằm trên vật cản, $\text{start} = \text{goal}$ và đường đi bị tường vây kín (Đoạn mã~\ref{lst:astar}).
+
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[language=Pseudo, caption={Giả mã thuật toán tìm đường $A^*$ với Min-Heap (\codesm{AStarPathfinder.FindPath})}, label={lst:astar}]
+FUNCTION FindPath(grid: IRoomGrid, start: GridCoord, goal: GridCoord) -> List<GridCoord>:
+    IF grid == null OR !grid.IsInBounds(start) OR !grid.IsWalkable(goal):
+        RETURN []
+    IF start == goal:
+        RETURN [start]
+
+    openHeap = MinHeap()
+    openHeap.Enqueue(start, Manhattan(start, goal))
+    gScore[start] = 0
+
+    WHILE openHeap.Count > 0:
+        curr = openHeap.Dequeue()
+        IF curr == goal:
+            RETURN ReconstructPath(cameFrom, curr)
+        IF !closed.Add(curr):
+            CONTINUE
+
+        FOR neighbor IN FourDirections(curr):
+            IF !grid.IsWalkable(neighbor) OR neighbor IN closed:
+                CONTINUE
+            tentativeG = gScore[curr] + 1
+            IF tentativeG < gScore.GetOrDefault(neighbor, +INF):
+                cameFrom[neighbor] = curr
+                gScore[neighbor] = tentativeG
+                openHeap.Enqueue(neighbor, tentativeG + Manhattan(neighbor, goal))
+
+    RETURN [] // No path exists (completely enclosed by walls)
+\end{lstlisting}
+\end{minipage}\par\vspace{4pt}
+
+\subsubsection{[TV1] Thuật toán 2: AI FSM Bảng tra cứu $O(1)$ (\code{DroneFsm.cs})}
+Lớp \code{DroneFsm} điều khiển 4 trạng thái \code{Patrol} $\rightarrow$ \code{Alert} $\rightarrow$ \code{Chase} $\rightarrow$ \code{Return} bằng bảng tra cứu \code{Dictionary<DroneStateType, HashSet<DroneStateType>>} trong $O(1)$ (Bảng~\ref{tab:dronefsm}). Bảng tra cứu chặn nhảy cóc cấm \code{Patrol} $\rightarrow$ \code{Chase} và \code{Chase} $\rightarrow$ \code{Patrol} (ném \code{InvalidOperationException}), đồng thời đảm bảo ca bước $\Delta t$ lớn quay về Home đi qua chuỗi hợp lệ \code{Chase} $\rightarrow$ \code{Return} $\rightarrow$ \code{Patrol} (\code{BUG-TV1-02}).
+
+\begin{table}[H]
+\centering
+\caption[Bảng chuyển trạng thái hợp lệ và Guard trong DroneFsm]{Bảng chuyển trạng thái hợp lệ và điều kiện chặn Guard trong \codesm{DroneFsm}}
+\label{tab:dronefsm}
+\renewcommand{\arraystretch}{1.14}
+{\small
+\begin{tabularx}{\textwidth}{L{2.5cm} L{4.0cm} Y}
+\toprule
+\textbf{Trạng thái gốc} & \textbf{Đích hợp lệ ($O(1)$)} & \textbf{Chuyển cấm bị Guard chặn (ném \codesm{InvalidOperationException})} \\
+\midrule
+\codesm{Patrol} & \codesm{Alert} & \codesm{Patrol} $\rightarrow$ \codesm{Chase} (cấm bỏ qua cảnh báo), \codesm{Patrol} $\rightarrow$ \codesm{Return} \\
+\codesm{Alert} & \codesm{Chase} (Hard), \codesm{Patrol} & \codesm{Alert} $\rightarrow$ \codesm{Return} \\
+\codesm{Chase} & \codesm{Return} & \codesm{Chase} $\rightarrow$ \codesm{Patrol} (cấm về tuần tra không qua \codesm{Return}), \codesm{Chase} $\rightarrow$ \codesm{Alert} \\
+\codesm{Return} & \codesm{Patrol}, \codesm{Alert} & \codesm{Return} $\rightarrow$ \codesm{Chase} \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\subsubsection{[TV2] Thuật toán 3: Va chạm AABB và Swept AABB -- Slab Method}
+Lớp \code{CollisionDetector.cs} mở rộng hộp tĩnh theo tổng Minkowski $\mathbf{S}_{\text{exp}} = \mathbf{S}_{\text{static}} + \mathbf{S}_{\text{player}}$ và chiếu đoạn chuyển động $\mathbf{p}(t) = \mathbf{p}_0 + t(\mathbf{p}_1 - \mathbf{p}_0)$ với $t \in [0, 1]$ lên 3 cặp mặt phẳng song song trên các trục $X, Y, Z$:
+\begin{equation}
+t_{\text{enter}} = \max_{i \in \{X,Y,Z\}} \min(t_{1,i}, t_{2,i}), \qquad t_{\text{exit}} = \min_{i \in \{X,Y,Z\}} \max(t_{1,i}, t_{2,i})
+\end{equation}
+Va chạm xảy ra khi và chỉ khi $t_{\text{enter}} \le t_{\text{exit}}$ trong đoạn $[0, 1]$. Độ phức tạp $O(1)$ mỗi cặp hộp và $O(N)$ mỗi khung hình, triệt tiêu lỗi xuyên tia Laser mỏng $0{,}2\text{m}$ ở tốc độ chạy cao (\emph{tunneling}, Đoạn mã~\ref{lst:swept}).
+
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[language=Pseudo, caption={Giả mã thuật toán phát hiện va chạm Swept AABB (\codesm{CollisionDetector.CheckSweptAabb})}, label={lst:swept}]
+FUNCTION CheckSweptAabb(start, end, movingSize, staticBounds) -> bool:
+    minkowski = AabbBounds(staticBounds.Center, staticBounds.Size + movingSize)
+    delta = end - start
+    tEnter = 0.0
+    tExit  = 1.0
+
+    FOR axis IN (X, Y, Z):
+        IF Abs(delta[axis]) < 1e-6:
+            // Ray is parallel to slab; must lie strictly within bounds
+            IF start[axis] < minkowski.Min[axis] OR start[axis] > minkowski.Max[axis]:
+                RETURN false
+        ELSE:
+            t1 = (minkowski.Min[axis] - start[axis]) / delta[axis]
+            t2 = (minkowski.Max[axis] - start[axis]) / delta[axis]
+            IF t1 > t2:
+                SWAP(t1, t2)
+            tEnter = Max(tEnter, t1)
+            tExit  = Min(tExit, t2)
+            IF tEnter > tExit:
+                RETURN false
+
+    RETURN tEnter <= tExit
+\end{lstlisting}
+\end{minipage}\par\vspace{4pt}
+
+\subsubsection{[TV2] Thuật toán 4: Bộ giải Gợi ý Ngắn nhất BFS (\code{PuzzleHintSolver.cs})}
+Lớp \code{PuzzleHintSolver} mã hóa cấu hình $m$ cột hình ở hệ cơ số $k = \text{ShapeCount}$ thành số nguyên $S = \sum_{j=0}^{m-1} c_j k^j \in [0, k^m)$ (tối đa $4^5 = 1024$ trạng thái ở \code{LV10}). Duyệt rộng BFS tìm chuỗi bấm ATM ngắn nhất trong $O(k^m \cdot |A|)$ (Đoạn mã~\ref{lst:bfs}), đồng thời hỗ trợ kiểm chứng 10/10 tệp JSON màn chơi khả thắng trong xUnit.
+
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[language=Pseudo, caption={Giả mã bộ giải gợi ý đường đi ngắn nhất BFS (\codesm{PuzzleHintSolver.Solve})}, label={lst:bfs}]
+FUNCTION Solve(initialShapes, targetShapes, k, transitions) -> PuzzleHintResult:
+    startCode  = EncodeBaseK(initialShapes, k)
+    targetCode = EncodeBaseK(targetShapes, k)
+    IF startCode == targetCode:
+        RETURN PuzzleHintResult.AlreadySolved()
+    IF transitions.Count == 0:
+        RETURN PuzzleHintResult.Unsolvable()
+
+    queue = Queue([startCode])
+    visited = Set([startCode])
+    parent = Map(); usedAtm = Map()
+
+    WHILE queue.Count > 0:
+        curr = queue.Dequeue()
+        FOR tr IN transitions:
+            next = ApplyModuloRotation(curr, tr.AffectedSlotIndices, k)
+            IF !visited.Add(next):
+                CONTINUE
+            parent[next]  = curr
+            usedAtm[next] = tr.AtmId
+            IF next == targetCode:
+                RETURN ReconstructSequence(startCode, targetCode, parent, usedAtm)
+            queue.Enqueue(next)
+
+    RETURN PuzzleHintResult.Unsolvable()
+\end{lstlisting}
+\end{minipage}\par\vspace{4pt}
+
+\begin{table}[H]
+\centering
+\caption[Tổng hợp 4 thuật toán cốt lõi, độ phức tạp và ca biên]{Tổng hợp 4 thuật toán cốt lõi, độ phức tạp và các ca biên đã kiểm thử}
+\label{tab:algo-summary}
+\renewcommand{\arraystretch}{1.15}
+{\small
+\begin{tabularx}{\textwidth}{C{0.9cm} L{3.1cm} C{2.25cm} Y}
+\toprule
+\textbf{TV} & \textbf{Thuật toán \& Lớp} & \textbf{Độ phức tạp} & \textbf{Các ca biên đã cài đặt và kiểm thử tự động} \\
+\midrule
+TV1 & $A^*$ Min-Heap (\codesm{AStarPathfinder}) & $O(|E|\log|V|)$ & Ngoài biên lưới, đích bị chặn, $\text{start}=\text{goal}$, phòng vây kín không có đường đi. \\
+TV1 & Drone FSM (\codesm{DroneFsm}) & $O(1)$ / chuyển & Cấm nhảy cóc \codesm{Patrol$\rightarrow$Chase} \& \codesm{Chase$\rightarrow$Patrol}; ca bước $\Delta t$ lớn về Home (\codesm{BUG-TV1-02}). \\
+TV2 & Swept AABB (\codesm{CollisionDetector}) & $O(1)$ / cặp hộp & Xuyên tia Laser mỏng $0{,}2\text{m}$, song song trục ($|\Delta_i|<10^{-6}$), trong hộp, dừng trước, đi xa. \\
+TV2 & BFS (\codesm{PuzzleHintSolver}) & $O(k^m \cdot |A|)$ & Đã khớp đích (0 bước), tổ hợp vô nghiệm ($-1$), ATM khóa thẻ từ, giải thông 10/10 JSON. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\subsection{Lưu trận, phục hồi và hệ thống ngoại lệ}
+\label{sec:c43}
+Hệ thống lưu trữ gồm \code{JsonLevelLoader}, \code{JsonSaveManager}, \code{HighScoreBoard} (tầng Data) và \code{SaveSlotRegistry} (tầng App hỗ trợ không giới hạn ô lưu tùy tên cộng ô \code{autosave}). Hai lớp ngoại lệ chuyên biệt kế thừa \code{System.Exception} chặn toàn bộ lỗi dữ liệu biên mà không có bất kỳ khối \code{catch \{\}} rỗng nào trên toàn bộ mã nguồn (Bảng~\ref{tab:exceptions}).
+
+\begin{table}[H]
+\centering
+\caption[Cây ngoại lệ tùy chỉnh và cơ chế xử lý lỗi dữ liệu biên]{Cây ngoại lệ tùy chỉnh và cơ chế xử lý lỗi dữ liệu biên trong \codesm{EscapeRoom.Data}}
+\label{tab:exceptions}
+\renewcommand{\arraystretch}{1.16}
+{\small
+\begin{tabularx}{\textwidth}{>{\ttfamily\footnotesize}L{4.25cm} L{3.25cm} Y}
+\toprule
+{\normalfont\textbf{Lớp Ngoại lệ (\codesm{System.Exception})}} & \textbf{Nơi ném \& Thuộc tính} & \textbf{Điều kiện kích hoạt \& Cách xử lý (0 \codesm{catch \{\}} rỗng)} \\
+\midrule
+InvalidLevelDataException & \codesm{JsonLevelLoader} (\codesm{LevelId}) & Thiếu tệp JSON, sai cú pháp, $\text{TimeLimit} \le 0$, $\text{ShapeCount} \notin [2,4]$ hoặc trùng \codesm{AtmId}; ghi log rõ lỗi và từ chối nạp màn hỏng. \\
+SaveCorruptedException & \codesm{JsonSaveManager}, \codesm{HighScoreBoard} (\codesm{SlotOrFileName}) & Tệp save hoặc BXH hỏng cấu trúc JSON, thiếu trường bắt buộc hoặc giá trị âm; \codesm{SaveSlotRegistry} bắt cụ thể và đánh dấu \codesm{IsCorrupted = true}, 0 crash. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\noindent\textit{Ghi chú minh bạch về Bảng xếp hạng (\code{HighScoreBoard}):} Lớp \code{HighScoreBoard} (tầng Data) và \code{ScoreCalculator} (tầng Core) đã cài đặt đầy đủ và kiểm chứng qua \code{DataPersistenceAnd\allowbreak ExceptionsTests} (sắp xếp giảm dần, cắt top 20, bắt tệp hỏng \code{SaveCorrupted\allowbreak Exception}). Trên tầng Unity App, \code{HighScoreBoard} được hiển thị tại \code{Scene\_MainMenu} (\textit{Bảng xếp hạng}), trong khi giao diện HUD trong màn chơi chủ động ẩn số điểm trực tiếp nhằm giữ không khí giải đố; do đó tiêu chí \code{1.2} được tự đánh giá khắt khe ở mức \textbf{B}.
+
+\subsection{Trình bày giao diện 3D, HUD và phản hồi người chơi}
+\label{sec:c44}
+Tầng \code{EscapeRoom.App} kết nối đồng bộ hình ảnh 3D, giao diện Hologram/Walkie-Phone, phản hồi hạt qua \code{VfxPool} (prewarm 5 hạt tái sử dụng) và hệ thống âm thanh 5-bus (\code{AudioManager} lưu âm lượng bền vững qua \code{PlayerPrefs}). Các Hình~\ref{fig:ui-kai} đến Hình~\ref{fig:ui-pause-victory} trình bày ảnh chụp thực tế sản phẩm vận hành trên Unity 6 URP.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-003.png}}
+    \par\vspace{3pt}{\footnotesize (a) Kết nối K.A.I. (\codesm{RadioCommsView}) \& hướng dẫn điều khiển}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-004.png}}
+    \par\vspace{3pt}{\footnotesize (b) Trạm máy tính nội bộ (\codesm{HackableComputerView} -- LV03)}
+\end{minipage}
+\caption[Hệ thống trợ lý K.A.I. và trạm máy tính nội bộ phân khu]{Ảnh chụp thực tế hệ thống trợ lý K.A.I. (\codesm{CompanionDirector}) và trạm máy tính phân khu}
+\label{fig:ui-kai}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-005.png}}
+    \par\vspace{3pt}{\footnotesize (a) Giao diện Hologram 2 cột (\codesm{ComputerHologramModal})}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-006.png}}
+    \par\vspace{3pt}{\footnotesize (b) Bẫy tia Laser chu kỳ 4 tia \& vùng cảnh báo sàn (LV07)}
+\end{minipage}
+\caption[Màn hình Hologram 2 cột và hàng rào bẫy Laser chu kỳ (LV07)]{Ảnh chụp thực tế màn hình giải mã Hologram và hàng rào bẫy Laser chu kỳ tại LV07}
+\label{fig:ui-holo-laser}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-007.png}}
+    \par\vspace{3pt}{\footnotesize (a) AI Security Drone kèm 2 vòng radar Alert/Catch (LV08)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fboxsep=0.5pt\fbox{\includegraphics[width=\linewidth]{fig-008.png}}
+    \par\vspace{3pt}{\footnotesize (b) Menu Tạm dừng \codesm{[Esc]} (Lưu/Tải, đổi Drone AI \& Luật điểm)}
+\end{minipage}
+\caption[AI Security Drone (LV08) và Menu Tạm dừng hoán đổi Strategy]{Ảnh chụp thực tế \codesm{DroneView} (LV08) và \codesm{PauseOverlay} cho phép hoán đổi Strategy nóng}
+\label{fig:ui-drone-pause}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fboxsep=0.8pt\fbox{\includegraphics[height=5.2cm, keepaspectratio]{fig-009.png}}
+\caption[Màn hình Chiến thắng hoàn thành Lõi MNEMOS (LV10)]{Ảnh chụp thực tế màn hình Chiến thắng hoàn thành Lõi MNEMOS (\codesm{VictoryOverlay} -- LV10)}
+\label{fig:ui-pause-victory}
+\end{figure}
+
+% ==========================================================================
+% CHUONG 5: KIEM THU, KET QUA VA BAN GIAO
+% ==========================================================================
+\clearpage
+\section{Kiểm thử, kết quả và bàn giao}
+
+\subsection{Chiến lược kiểm thử và cô lập Engine}
+\label{sec:c51}
+Bộ kiểm thử \code{EscapeRoom.Core.Tests} (\code{xUnit 2.9.3}, \code{net10.0}) tổ chức theo cấu trúc AAA (\emph{Arrange--Act--Assert}) và cô lập hoàn toàn khỏi Unity Editor nhờ 7 nhóm Test Doubles trong \code{Mocks/Tv1TestDoubles.cs} (Bảng~\ref{tab:mocks}). Chạy \code{dotnet test EscapeRoom.sln} đạt \textbf{44/44 PASS} trong $2{,}8$ giây không cần mở Scene (Hình~\ref{fig:test-runner}).
+
+\begin{table}[H]
+\centering
+\caption[Bảy nhóm Test Doubles cô lập Engine trong kiểm thử tự động]{Bảy nhóm Test Doubles trong \codesm{Mocks/Tv1TestDoubles.cs} dùng để cô lập Engine khi kiểm thử}
+\label{tab:mocks}
+\renewcommand{\arraystretch}{1.15}
+{\small
+\begin{tabularx}{\textwidth}{>{\ttfamily\footnotesize}L{4.0cm} L{3.1cm} Y}
+\toprule
+{\normalfont\textbf{Test Double (Mock / Spy)}} & \textbf{Giao diện thay thế} & \textbf{Vai trò cô lập trong kiểm thử tự động} \\
+\midrule
+MockInputProvider & \codesm{IInputProvider} & Giả lập vị trí người chơi và phím bấm \codesm{Interact/Hint/Pause} theo từng frame. \\
+MockRoomGrid & \codesm{IRoomGrid} & Cung cấp bản đồ lưới có tường chắn nhân tạo để kiểm thử $A^*$ độc lập với \codesm{RoomGrid}. \\
+MockLevelRepository & \codesm{ILevelRepository} & Trả về \codesm{LevelDataDto} và \codesm{GameConfigDto} trong bộ nhớ không đọc đĩa. \\
+MockSaveStorage & \codesm{ISaveStorage} & Mô phỏng lưu/tải đa slot và giả lập lỗi \codesm{SaveCorruptedException}. \\
+MockHighScoreStorage & \codesm{IHighScoreStorage} & Xác nhận \codesm{GameSession} ghi nhận điểm chiến thắng đúng hợp đồng. \\
+SpyHudObserver / SpyAudioObserver & \codesm{IHudObserver}, \codesm{IAudioObserver} & Ghi nhận lịch sử sự kiện HUD \& Audio phát ra từ Core để kiểm tra thứ tự. \\
+SelfUnsubscribing*\allowbreak Observer & \codesm{IHudObserver}, \codesm{IAudioObserver} & Tự hủy đăng ký ngay trong callback để kiểm thử hồi quy snapshot \codesm{.ToArray()} (\codesm{BUG-TV1-05}). \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\fboxsep=1.5pt\fbox{\includegraphics[width=0.90\textwidth]{fig-010.png}}
+\caption[Kết quả chạy dotnet test đạt 44/44 PASS không mở Unity]{Ảnh chụp thực tế chạy \codesm{dotnet test EscapeRoom.sln} đạt 44/44 PASS (0 lỗi, 2,8 giây) không mở Unity}
 \label{fig:test-runner}
 \end{figure}
 
-\subsection{Ma trận Truy vết Kiểm thử 44/44 Ca (24 TV1 + 20 TV2)}
+\subsection{Ma trận truy vết 44 ca kiểm thử tự động (24 TV1 + 20 TV2)}
 \label{sec:c52}
+Tổng cộng \textbf{44 ca kiểm thử tự động} (gồm \textbf{30 Unit Tests} [16 TV1, 14 TV2], \textbf{8 Integration Tests} và \textbf{6 Regression Tests}) được phân bổ đều trên 6 tệp kiểm thử và tổng hợp tại Bảng~\ref{tab:test-matrix}.
+
 {\small\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.16}
-\begin{longtable}{C{1.35cm} C{0.85cm} L{3.25cm} L{1.95cm} L{6.15cm} C{1.05cm}}
-\caption{Ma trận Truy vết Kiểm thử tổng hợp 44/44 ca xUnit (24 ca TV1 + 20 ca TV2)} \label{tab:test-matrix} \\
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{C{1.35cm} C{0.85cm} L{3.25cm} L{1.95cm} L{5.80cm} C{1.05cm}}
+\caption[Ma trận truy vết kiểm thử 44/44 ca xUnit (TV1 \& TV2)]{Ma trận Truy vết Kiểm thử tổng hợp 44/44 ca xUnit (24 ca TV1 + 20 ca TV2)} \label{tab:test-matrix} \\
 \toprule
 \textbf{Mã TC} & \textbf{TV} & \textbf{Tệp Kiểm thử} & \textbf{Kỹ thuật} & \textbf{Phạm vi \& Luật kiểm chứng} & \textbf{KQ} \\
 \midrule
@@ -1457,13 +1869,15 @@ TC-41..44 & TV2 & \codesm{DataPersistence\-AndExceptions\-Tests.cs} (4 ca) & Rou
 \end{longtable}
 }
 
-\subsection{Kiểm chứng Đột biến Trực tiếp (Live Mutation Check -- M1--M5)}
+\subsection{Kiểm chứng đột biến (M1--M5) và Nhật ký lỗi (Bug Log 6 cột)}
 \label{sec:c53}
+Nhằm kiểm tra sức mạnh phát hiện lỗi của bộ test thay vì chỉ chạy xanh hình thức, nhóm tiêm trực tiếp 5 đột biến đại diện vào các nhánh logic cốt lõi của cả TV1 và TV2 (\code{M1--M5}, Bảng~\ref{tab:mutation}): toàn bộ 5/5 đột biến đều bị xUnit bắt và tiêu diệt (\textbf{KILLED}); ngoài ra bộ kiểm chứng mở rộng gồm 8 đột biến (\code{M1--M8}) lưu tại \code{docs/QA/MutationTesting/mutations.csv} cũng đạt \textbf{8/8 KILLED (100\%)}. Quá trình phát triển và tích hợp ghi nhận 9 lỗi thực tế đầy đủ 6 cột gắn với mã commit và kiểm thử hồi quy tại Bảng~\ref{tab:buglog}.
+
 \begin{table}[H]
 \centering
-\caption{Kết quả Kiểm chứng Đột biến trực tiếp (5 đột biến M1--M5 trên cả TV1 và TV2)}
+\caption[Kết quả kiểm chứng đột biến trực tiếp (M1--M5)]{Kết quả Kiểm chứng Đột biến trực tiếp (5 đột biến M1--M5 trên cả TV1 và TV2)}
 \label{tab:mutation}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.16}
 {\small\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{C{0.85cm} C{0.85cm} L{4.25cm} L{4.15cm} Y}
 \toprule
@@ -1479,12 +1893,10 @@ TC-41..44 & TV2 & \codesm{DataPersistence\-AndExceptions\-Tests.cs} (4 ca) & Rou
 }
 \end{table}
 
-\subsection{Nhật ký Lỗi (Bug Log 6 Cột) và Kiểm thử Hồi quy}
-\label{sec:c54}
 {\small\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.14}
 \begin{longtable}{L{1.95cm} L{3.0cm} L{3.5cm} C{1.4cm} L{2.7cm} C{1.25cm}}
-\caption{Nhật ký Lỗi thực tế (9 lỗi TV1 \& TV2, đủ 6 cột) gắn với Commit và Regression Test} \label{tab:buglog} \\
+\caption[Nhật ký lỗi thực tế (9 lỗi TV1 \& TV2, đủ 6 cột)]{Nhật ký Lỗi thực tế (9 lỗi TV1 \& TV2, đủ 6 cột) gắn với Commit và Regression Test} \label{tab:buglog} \\
 \toprule
 \textbf{Bug-ID} & \textbf{Bước tái hiện} & \textbf{Nguyên nhân gốc (Root Cause)} & \textbf{Commit} & \textbf{Regression / Kiểm chứng} & \textbf{KQ} \\
 \midrule
@@ -1507,76 +1919,192 @@ TC-41..44 & TV2 & \codesm{DataPersistence\-AndExceptions\-Tests.cs} (4 ca) & Rou
 \end{longtable}
 }
 
-\subsection{Biên bản Playtest Chéo 16 Kịch bản (TV1 $\leftrightarrow$ TV2)}
+\subsection{Đánh giá hiệu năng kiến trúc và giới hạn minh chứng}
+\label{sec:c54}
+Về mặt thiết kế hiệu năng thời gian thực, BLACKSITE-09 áp dụng 4 cơ chế thực tế trong mã nguồn: (1) vòng lặp mô phỏng cố định \code{GameSession.FixedUpdate(dt)} tách rời tốc độ khung hình hiển thị; (2) \code{VfxPool} khởi tạo trước 5 đối tượng \code{ParticleSystem} trong \code{Queue<ParticleSystem>} để tái sử dụng, tránh sinh rác GC đột biến khi mở cửa hoặc tương tác; (3) cơ chế Airlock Streaming chỉ dựng hình học phân khu hiện hành thay vì giữ đồng thời cả 10 phòng trong bộ nhớ cảnh; và (4) toàn bộ cấu hình đọc qua đường dẫn tương đối (\code{Application.streamingAssetsPath} và \code{Application.persistentDataPath}). Bộ 44 ca kiểm thử logic lõi hoàn tất trong $2{,}8$ giây; kết quả đo hiệu năng Headless 6 kịch bản cho tầng Core+Data (\code{docs/QA/Performance/headless-performance.csv}) ghi nhận \code{LV10 Normal} đạt $p_{95} = 0{,}0293\text{ ms}$ ($0{,}18\%$ ngân sách 60~FPS) và kịch bản \code{Endurance} 36.000 ticks đạt $p_{95} = 0{,}0258\text{ ms}$ với \textbf{0} lần Gen2 GC và \textbf{0} vi phạm bất biến.
+
+\noindent\textbf{Giới hạn minh chứng hiện có:} Nhóm chưa thu thập tệp log đo tốc độ khung hình trên Unity URP GPU Profiler (\emph{FPS 1\% low}) và biểu đồ cấp phát bộ nhớ dài hạn trên nhiều cấu hình máy khác nhau; đồng thời chưa xuất báo cáo phần trăm độ phủ dòng lệnh (\emph{Code Coverage}) tự động. Vì vậy tiêu chí \code{2.3} trong Phiếu tự đánh giá được chủ động tự chấm khắt khe ở mức \textbf{C}, còn tiêu chí \code{5.3} ở mức \textbf{B}.
+
+\subsection{Đối chiếu kiểm thử tự động và Playtest chéo (16 kịch bản TV1 \texorpdfstring{$\leftrightarrow$}{<->} TV2)}
 \label{sec:c55}
+Bên cạnh 44 ca kiểm thử Headless, hai thành viên thực hiện kiểm thử chéo 16 kịch bản trực tiếp trên Unity (TV1 kiểm phần TV2 ở \code{PT-01..08}, TV2 kiểm phần TV1 ở \code{PT-09..16}) và đối chiếu với bộ test tự động tại Bảng~\ref{tab:playtest}.
+
 {\small\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.14}
-\begin{longtable}{C{1.05cm} C{1.55cm} L{2.75cm} L{8.0cm} C{1.05cm}}
-\caption{Biên bản Playtest chéo 16 kịch bản giữa TV1 và TV2 trên Unity} \label{tab:playtest} \\
+\renewcommand{\arraystretch}{1.13}
+\begin{longtable}{C{0.95cm} C{1.45cm} L{2.55cm} L{6.55cm} C{1.5cm} C{0.9cm}}
+\caption[Biên bản Playtest chéo 16 kịch bản (TV1 $\leftrightarrow$ TV2)]{Biên bản Playtest chéo 16 kịch bản (TV1 $\leftrightarrow$ TV2) đối chiếu với kiểm thử tự động} \label{tab:playtest} \\
 \toprule
-\textbf{Mã} & \textbf{Kiểm chéo} & \textbf{Hạng mục} & \textbf{Kịch bản thực thi trên Unity \& Kết quả xác nhận} & \textbf{KQ} \\
+\textbf{Mã} & \textbf{Kiểm chéo} & \textbf{Hạng mục} & \textbf{Kịch bản thực thi trên Unity \& Kết quả xác nhận} & \textbf{Đối chiếu TC} & \textbf{KQ} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Mã} & \textbf{Kiểm chéo} & \textbf{Hạng mục} & \textbf{Kịch bản thực thi trên Unity \& Kết quả xác nhận} & \textbf{KQ} \\
+\textbf{Mã} & \textbf{Kiểm chéo} & \textbf{Hạng mục} & \textbf{Kịch bản thực thi trên Unity \& Kết quả xác nhận} & \textbf{Đối chiếu TC} & \textbf{KQ} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-PT-01 & TV1 $\rightarrow$ TV2 & Menu \& Portal & \codesm{Scene\_MainMenu} $\rightarrow$ Cutscene Portal $\rightarrow$ LV01; 01 \codesm{HudView}, 0 lỗi đỏ Console. & \textbf{ĐẠT} \\
-PT-02 & TV1 $\rightarrow$ TV2 & Walkie \& Hologram & Nhặt Walkie-Phone \codesm{[E]}, hack PC $1{,}3\text{s}$, mở Phone \codesm{[J]} 3 tab đồng bộ 4 tệp. & \textbf{ĐẠT} \\
-PT-03 & TV1 $\rightarrow$ TV2 & Khóa Thẻ \& Liên kết & LV04/LV06: thiếu thẻ báo \codesm{AtmLocked}; có \codesm{KEY\_01} mở khóa (Step không tăng) \& xoay \codesm{LinkedAtm}. & \textbf{ĐẠT} \\
-PT-04 & TV1 $\rightarrow$ TV2 & Gợi ý BFS \& Cooldown & Chưa hack PC bấm \codesm{[H]} bị từ chối; sau khi hack chỉ đúng ATM tối ưu, cooldown $1{,}5\text{s}$. & \textbf{ĐẠT} \\
-PT-05 & TV1 $\rightarrow$ TV2 & Bẫy Laser (LV07) & Nháy báo $0{,}65\text{s}$; lúc tắt qua an toàn; lúc bật mở \codesm{ShowLaserDeathOverlay} + \codesm{[R]} thử lại. & \textbf{ĐẠT} \\
-PT-06 & TV1 $\rightarrow$ TV2 & Save/Load Đa Slot & Lưu tùy tên ở LV06/LV10, thoát mở lại tải slot $\rightarrow$ khôi phục 100\% TV1 \& TV2. & \textbf{ĐẠT} \\
-PT-07 & TV1 $\rightarrow$ TV2 & Chặn Save JSON hỏng & Sửa hỏng cú pháp 1 file save $\rightarrow$ bắt \codesm{SaveCorruptedException}, đánh dấu hỏng, 0 crash. & \textbf{ĐẠT} \\
-PT-08 & TV1 $\rightarrow$ TV2 & Âm lượng \& Đổi phím & Chỉnh BGM/SFX/Mute, đổi Interact \codesm{E$\rightarrow$F}, Hint \codesm{H$\rightarrow$G} $\rightarrow$ lưu bền vững \codesm{PlayerPrefs}. & \textbf{ĐẠT} \\
-PT-09 & TV2 $\rightarrow$ TV1 & Pause \& Đóng băng & Bấm \codesm{[Esc]} chờ $5\text{s}$ rồi Resume $\rightarrow$ đồng hồ \& Drone đóng băng 100\%, khóa chuột đúng. & \textbf{ĐẠT} \\
-PT-10 & TV2 $\rightarrow$ TV1 & Hoán đổi Drone AI & LV08 đổi Easy ($1{,}9\text{m}$) $\rightarrow$ Hard $A^*$ ($2{,}2\text{m}$) trong Pause $\rightarrow$ Drone truy đuổi vòng tường. & \textbf{ĐẠT} \\
-PT-11 & TV2 $\rightarrow$ TV1 & Hoán đổi Scoring & Đổi Standard ($1{,}0\times$) $\rightarrow$ TimeBonus ($1{,}5\times$) $\rightarrow$ điểm Victory phản ánh đúng hệ số. & \textbf{ĐẠT} \\
-PT-12 & TV2 $\rightarrow$ TV1 & GameOver \& Bất biến & Để đồng hồ về $0\text{s}$ khi bị phạt nhiều lần $\rightarrow$ kẹp đúng $\text{Time} = 0$, $\text{Score} \ge 0$. & \textbf{ĐẠT} \\
-PT-13 & TV2 $\rightarrow$ TV1 & Replay 2 lần sạch & Chơi lại 2 lần liên tiếp $\rightarrow$ reset sạch 100\% thẻ từ, cột hình, đồng hồ, Drone, Observer. & \textbf{ĐẠT} \\
-PT-14 & TV2 $\rightarrow$ TV1 & Airlock 10 Phân khu & Đi bộ liên hoàn qua \codesm{RoomAnchorPoint} từ LV01..LV10 $\rightarrow$ \codesm{autosave} tự ghi, không rơi sàn. & \textbf{ĐẠT} \\
-PT-15 & TV2 $\rightarrow$ TV1 & Admin \codesm{[F1]}/\codesm{[F2]}/\codesm{[F3]} & Dịch chuyển LV09/10, bật GodMode, NoClip, ẩn HUD $\rightarrow$ chỉ gọi API công khai Core. & \textbf{ĐẠT} \\
-PT-16 & TV2 $\rightarrow$ TV1 & LV10 \& Victory BXH & Giải 5 cột, 2 thẻ, 2 Laser, 2 Drone $\rightarrow$ \codesm{VfxPool} phát hạt \& lưu \codesm{highscore.json}. & \textbf{ĐẠT} \\
+PT-01 & TV1 $\rightarrow$ TV2 & Menu \& Portal & \codesm{Scene\_MainMenu} $\rightarrow$ Portal $\rightarrow$ LV01; 01 \codesm{HudView}, 0 lỗi đỏ Console. & TC-40 & \textbf{ĐẠT} \\
+PT-02 & TV1 $\rightarrow$ TV2 & Walkie \& Hologram & Nhặt Walkie-Phone \codesm{[E]}, hack PC $1{,}3\text{s}$, mở Phone \codesm{[J]} 3 tab đồng bộ. & App UI & \textbf{ĐẠT} \\
+PT-03 & TV1 $\rightarrow$ TV2 & Khóa Thẻ \& Liên kết & LV04/LV06: thiếu thẻ báo \codesm{AtmLocked}; có \codesm{KEY\_01} mở khóa \& xoay \codesm{LinkedAtm}. & TC-33..36 & \textbf{ĐẠT} \\
+PT-04 & TV1 $\rightarrow$ TV2 & Gợi ý BFS & Chưa hack PC bấm \codesm{[H]} bị chặn; sau khi hack chỉ đúng ATM tối ưu (cooldown $1{,}5\text{s}$). & TC-37..40 & \textbf{ĐẠT} \\
+PT-05 & TV1 $\rightarrow$ TV2 & Bẫy Laser (LV07) & Nháy báo $0{,}65\text{s}$; tắt qua an toàn; bật mở \codesm{ShowLaserDeathOverlay} + \codesm{[R]}. & TC-26..28 & \textbf{ĐẠT} \\
+PT-06 & TV1 $\rightarrow$ TV2 & Save/Load Đa Slot & Lưu tùy tên ở LV06/LV10, thoát mở lại tải slot $\rightarrow$ khôi phục 100\% TV1 \& TV2. & TC-18, TC-41 & \textbf{ĐẠT} \\
+PT-07 & TV1 $\rightarrow$ TV2 & Chặn Save hỏng & Sửa hỏng cú pháp 1 file save $\rightarrow$ bắt \codesm{SaveCorruptedException}, 0 crash. & TC-43..44 & \textbf{ĐẠT} \\
+PT-08 & TV1 $\rightarrow$ TV2 & Âm lượng \& Đổi phím & Chỉnh BGM/SFX/Mute, đổi phím \codesm{E$\rightarrow$F}, \codesm{H$\rightarrow$G} $\rightarrow$ lưu \codesm{PlayerPrefs}. & App Adapter & \textbf{ĐẠT} \\
+PT-09 & TV2 $\rightarrow$ TV1 & Pause \& Đóng băng & Bấm \codesm{[Esc]} chờ $5\text{s}$ rồi Resume $\rightarrow$ đồng hồ \& Drone đóng băng 100\%. & TC-13 & \textbf{ĐẠT} \\
+PT-10 & TV2 $\rightarrow$ TV1 & Hoán đổi Drone AI & LV08 đổi Easy ($1{,}9\text{m}$) $\rightarrow$ Hard $A^*$ ($2{,}2\text{m}$) $\rightarrow$ Drone truy đuổi vòng tường. & TC-07..08 & \textbf{ĐẠT} \\
+PT-11 & TV2 $\rightarrow$ TV1 & Hoán đổi Scoring & Đổi Standard ($1{,}0\times$) $\rightarrow$ TimeBonus ($1{,}5\times$) $\rightarrow$ điểm Victory đúng hệ số. & TC-16 & \textbf{ĐẠT} \\
+PT-12 & TV2 $\rightarrow$ TV1 & GameOver \& Bất biến & Để đồng hồ về $0\text{s}$ khi bị phạt $\rightarrow$ kẹp đúng $\text{Time}=0$, $\text{Score} \ge 0$. & TC-14..15 & \textbf{ĐẠT} \\
+PT-13 & TV2 $\rightarrow$ TV1 & Replay 2 lần sạch & Chơi lại 2 lần liên tiếp $\rightarrow$ reset sạch thẻ từ, cột hình, đồng hồ, Drone, Observer. & TC-24 & \textbf{ĐẠT} \\
+PT-14 & TV2 $\rightarrow$ TV1 & Airlock 10 Phân khu & Đi bộ liên hoàn qua \codesm{RoomAnchorPoint} LV01..LV10 $\rightarrow$ \codesm{autosave} tự ghi, không rơi sàn. & TC-40 & \textbf{ĐẠT} \\
+PT-15 & TV2 $\rightarrow$ TV1 & Admin \codesm{[F1]}/\codesm{[F2]}/\codesm{[F3]} & Dịch chuyển LV09/10, GodMode, NoClip, ẩn HUD $\rightarrow$ chỉ gọi API công khai Core. & App Admin & \textbf{ĐẠT} \\
+PT-16 & TV2 $\rightarrow$ TV1 & LV10 \& Victory BXH & Giải 5 cột, 2 thẻ, 2 Laser, 2 Drone $\rightarrow$ \codesm{VfxPool} phát hạt \& lưu \codesm{highscore.json}. & TC-20, TC-42 & \textbf{ĐẠT} \\
 \end{longtable}
 }
 
+\subsection{Đóng gói Clean-room, đối chiếu Git và hồ sơ bàn giao}
+\label{sec:c56}
+Lịch sử đóng góp thực tế trên nhánh \code{main} (Bảng~\ref{tab:gitstats}) xác nhận khối lượng mã nguồn lõi OOP phân bổ cân đối \textbf{44,9\% TV1 / 55,1\% TV2} (đạt chuẩn 40--60\%) với 40+ commits rải trên 3 tuần và \code{.gitignore} lọc sạch 100\% tệp sinh tự động. Hướng dẫn kiểm tra từ bản sao sạch (\emph{Clean-room} $\le 3$ phút) và bảng định vị hồ sơ được trình bày chi tiết tại Phụ lục~\ref{app:run}.
+
+\begin{table}[H]
+\centering
+\caption[Thống kê lịch sử Git và đóng góp mã nguồn thực tế]{Thống kê lịch sử Git và đóng góp mã nguồn thực tế (\codesm{git log} \& \codesm{git blame})}
+\label{tab:gitstats}
+\renewcommand{\arraystretch}{1.16}
+{\small
+\begin{tabularx}{\textwidth}{L{4.5cm} C{3.0cm} C{3.0cm} Y}
+\toprule
+\textbf{Hạng mục kiểm toán Git} & \textbf{TV1 (Nguyễn Huy Đức)} & \textbf{TV2 (Nguyễn Tiến Dũng)} & \textbf{Tổng / Ghi chú xác minh} \\
+\midrule
+Tài khoản đóng góp Git & \codesm{jackOfNoneTrade} & \codesm{Nguyen Tien Dung} & Nhánh \codesm{main} đồng bộ cục bộ tại \codesm{BTL\_OOP\_Nhom63\_\allowbreak BLACKSITE09} \\
+Thời gian \& Số commits & 10+ trên \codesm{main} (17+ toàn nhánh) & 30+ trên \codesm{main} (18+ non-merge) & \textbf{40+ commits \codesm{main}} (\textbf{50+} toàn nhánh) từ 27/11 đến 29/12/2026 ($\ge$ \textbf{3 tuần}). \\
+\codesm{git blame} Lõi OOP (\codesm{Core + Data + Tests}, 56 \codesm{.cs}) & \textbf{3.446 dòng (44,9\%)} & \textbf{4.233 dòng (55,1\%)} & Tổng 7.679 dòng mã logic thuần C\# -- đạt chuẩn cân đối 40--60\%. \\
+Tầng \codesm{App/Scripts} (49 RT + 6 Editor \codesm{.cs}) & Hoàn thiện Stage 1--3B \& Editor Builders & Dựng nền 2 Scenes, Prefabs, Views/UI & Tách sạch \codesm{.gitignore}: \textbf{0} tệp \codesm{Library/}, \codesm{Temp/}, \codesm{bin/}, \codesm{obj/}. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
 % ==========================================================================
-% PHAN 6: KET LUAN (CHUONG RIENG THEO VAN PHONG CUA NHOM)
+% CHUONG 6: KET LUAN (NGUYEN VAN CUA NHOM)
 % ==========================================================================
 \clearpage
 \section{Kết luận}
 \label{sec:c6}
 
-\subsection{Tổng kết kết quả đạt được}
-Với đề tài \textbf{Xây dựng trò chơi phiêu lưu giải đố 3D bằng Unity -- BLACKSITE-09}, \textbf{Nhóm 63} chúng em, gồm \textbf{Nguyễn Huy Đức (202418871)} và \textbf{Nguyễn Tiến Dũng (202418878)}, đã hoàn thành một trò chơi chơi được trọn vẹn từ đầu đến cuối, đi cùng một kiến trúc phần mềm được tổ chức theo hướng đối tượng.
-
-Về phía người chơi, BLACKSITE-09 có 10 phân khu (\code{LV01}--\code{LV10}) được nối với nhau bằng câu chuyện về Đối tượng 07 và trợ lý AI K.A.I. Trên hành trình đó, người chơi nhặt Walkie-Phone, hack máy tính Hologram, dùng điện thoại, mở bảng khóa cột hình, tìm thẻ từ, nối mạch khóa, né bẫy laser và đối phó với Security Drone ở hai cấp độ. Trò chơi cũng hỗ trợ lưu/tải nhiều ô với tên tùy chọn, có chế độ Admin và được đóng gói thành tệp \code{BLACKSITE09.exe} chạy trên Windows 64-bit.
-
-Về phía thiết kế, chúng em chia hệ thống thành ba tầng \code{EscapeRoom.Core}, \code{EscapeRoom.Data} và \code{EscapeRoom.App}, áp dụng nguyên lý Đảo ngược phụ thuộc và không để xảy ra phụ thuộc vòng. Riêng tầng Core gồm 44 tệp C\# thuần, hoàn toàn không phụ thuộc vào \code{UnityEngine}. Hệ thống có 15 lớp/cấu trúc miền thực chất, 8 enum, 4 thuật toán không tầm thường ($A^*$ dùng Min-Heap, FSM cho Drone, Swept AABB, BFS gợi ý đường đi) và 7 mẫu thiết kế GoF thuộc đủ ba nhóm. Khối lượng phần lõi OOP được chia tương đối cân bằng: 44,9\% và 55,1\%.
-
-Về chất lượng, cả 44/44 ca kiểm thử xUnit đều đạt trong 2,8 giây (30 Unit, 8 Integration, 6 Regression). Cả 5 đột biến cài vào logic cốt lõi đều bị phát hiện. 9 lỗi gặp trong quá trình làm được ghi lại kèm mã commit và kiểm thử hồi quy. 16/16 kịch bản playtest chéo đều đạt, không có lỗi sập ứng dụng.
-
-\subsection{Bài học kinh nghiệm}
-Điều chúng em rút ra rõ nhất là thiết kế tốt giúp mình đỡ vất vả về sau. Việc tách logic khỏi Unity lúc đầu có vẻ tốn công, nhưng nhờ vậy phần lõi có thể được kiểm thử trong vài giây mà không cần mở Editor.
-
-Thứ hai, mẫu thiết kế chỉ có giá trị khi giải quyết một vấn đề cụ thể. Hiểu khi nào cần dùng quan trọng hơn việc dùng được thật nhiều mẫu.
-
-Thứ ba, kiểm thử không phải việc để dành đến cuối. Ghi lại từng lỗi và viết kiểm thử hồi quy giúp chúng em tự tin hơn mỗi khi sửa mã.
-
-Cuối cùng, làm việc nhóm cần sự rõ ràng. Phân công cụ thể, quản lý mã bằng commit và playtest chéo giúp mỗi thành viên nhìn ra những điều người còn lại dễ bỏ sót.
+Với đề tài \textbf{``Xây dựng trò chơi phiêu lưu giải đố 3D bằng Unity''}, dự án \textbf{BLACKSITE-09} của nhóm chúng em đã được hoàn thành trọn vẹn trên nền tảng kiến trúc hướng đối tượng:
+\begin{itemize}
+    \item Về sản phẩm, trò chơi bao gồm 10 level với cốt truyện cụ thể, nhiều cơ chế giải đố, bẫy laser và drone truy bắt tùy chỉnh độ khó theo thời gian thực; lưu và tải nhiều file tiến độ chơi, chế độ Admin, cùng bản đóng gói \code{.exe} cho Windows 64-bit.
+    \item Về phần thiết kế, dự án gồm 3 tầng \code{Core}, \code{Data} và \code{App}, trong đó tầng \code{Core} viết bằng C\# thuần, không phụ thuộc vào Unity; áp dụng nguyên lý Đảo ngược phụ thuộc, 4 thuật toán không tầm thường và 7 mẫu thiết kế GoF, cùng 44/44 ca kiểm thử đều đạt.
+\end{itemize}
 
 \subsection{Hạn chế và hướng phát triển}
-Sản phẩm vẫn còn những điểm chúng em chưa làm được. Các màn chơi được thiết kế cố định trong tệp JSON, chưa có khả năng sinh màn tự động, và trò chơi mới chỉ hỗ trợ chơi đơn ngoại tuyến trên Windows 64-bit.
-
-Nếu có thêm thời gian, chúng em muốn xây dựng trình biên tập màn chơi trực quan, bổ sung các loại bẫy và phân khu cốt truyện mới, đồng thời thêm bảng xếp hạng trực tuyến. Kiến trúc hiện tại đã tính đến việc mở rộng (Decorator cho thiết bị khóa, Strategy cho AI và tính điểm), nên phần lớn nội dung mới có thể được thêm vào mà ít phải sửa phần lõi.
+\begin{itemize}
+    \item Màn chơi được cố định bằng tệp JSON, chưa sinh tự động; đồng thời chỉ hỗ trợ chơi đơn ngoại tuyến trên Windows 64-bit.
+    \item Nếu có thời gian và điều kiện thực tế, chúng em muốn bổ sung trình biên tập màn chơi, bẫy và phân khu mới, bảng xếp hạng trực tuyến.
+    \item Nhờ xây dựng các interface tách biệt mà phần lớn nội dung mới có thể thêm mà ít phải sửa phần lõi.
+\end{itemize}
 
 \subsection{Lời cảm ơn}
-Chúng em xin chân thành cảm ơn thầy \textbf{TS. Trần Ngọc Thăng}, giảng viên học phần MI4090, đã tận tình giảng dạy và góp ý để chúng em hoàn thành đồ án. Những kiến thức trong học phần đã giúp chúng em hiểu rằng lập trình hướng đối tượng không chỉ là viết các lớp, mà còn là cách tổ chức một hệ thống sao cho dễ hiểu, dễ kiểm thử và dễ phát triển.
+Chúng em xin chân thành cảm ơn thầy vì trải nghiệm thực tế đầy thú vị này. Dự án của chúng em còn non trẻ, khó tránh khỏi thiếu sót về kỹ thuật cũng như thiết kế. Chúng em rất mong nhận được góp ý của thầy để hoàn thiện hơn trong những dự án sau. Chúng em xin trân trọng cảm ơn!
 
-Do thời gian và kinh nghiệm còn hạn chế, đồ án khó tránh khỏi thiếu sót. Chúng em rất mong nhận được nhận xét của thầy để tiếp tục hoàn thiện sản phẩm và rút kinh nghiệm cho những dự án sau.
+% ==========================================================================
+% TAI LIEU THAM KHAO
+% ==========================================================================
+\clearpage
+\renewcommand{\refname}{Tài liệu tham khảo}
+\markboth{Tài liệu tham khảo}{}
+\begin{thebibliography}{10}
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
 
-\noindent Chúng em xin trân trọng cảm ơn!
+\bibitem{mi4090} TS. Trần Ngọc Thăng, \textit{Bài giảng và Hướng dẫn Bài tập lớn học phần Lập trình hướng đối tượng (MI4090)}, Khoa Toán -- Tin, Đại học Bách khoa Hà Nội, 2026.
+\bibitem{rubric} Khoa Toán -- Tin, Đại học Bách khoa Hà Nội, \textit{Phiếu tự đánh giá Bài tập lớn Lập trình Game (Sheet Nhóm 02 người -- MI4090)}, 2026.
+\bibitem{gof} E. Gamma, R. Helm, R. Johnson, and J. Vlissides, \textit{Design Patterns: Elements of Reusable Object-Oriented Software}, Addison-Wesley, 1994.
+\bibitem{clean} R. C. Martin, \textit{Clean Architecture: A Craftsman's Guide to Software Structure and Design}, Prentice Hall, 2017.
+\bibitem{unity6} Unity Technologies, \textit{Unity 6 (6000.3) User Manual \& Universal Render Pipeline (URP) Documentation}, \url{https://docs.unity3d.com/}, 2026.
+\bibitem{xunit} xUnit.net Contributors, \textit{xUnit.net 2.9.3 Documentation -- Unit Testing Framework for .NET}, \url{https://xunit.net/}, 2026.
+\bibitem{jsonnet} J. Newton-King, \textit{Newtonsoft.Json 13.0.4 Documentation}, \url{https://www.newtonsoft.com/json}, 2026.
+\bibitem{aabb} C. Ericson, \textit{Real-Time Collision Detection} (Slab Method \& Swept AABB), Morgan Kaufmann, 2004.
+\bibitem{tv1spec} Nguyễn Huy Đức \& Nguyễn Tiến Dũng, \textit{Hồ sơ Thiết kế, Sơ đồ UML, Kiểm định QA và Bàn giao BLACKSITE-09} (\codesm{docs/Design/Algorithms\_And\_Specs.md}, \codesm{docs/Design/UML\_Diagrams.md}, \codesm{docs/QA/TestTraceability\_And\_BugLog.md}, \codesm{docs/AsBuilt.md}, \codesm{docs/GitVaBanGiao.md}, \codesm{README.md}), Nhóm 63 -- MI4090, 2026.
+
+\end{thebibliography}
+
+% ==========================================================================
+% PHU LUC A & B
+% ==========================================================================
+\clearpage
+\appendix
+\renewcommand{\sectionmark}[1]{\markboth{Phụ lục \thesection. #1}{}}
+
+\section{Danh mục kiểu trong sơ đồ UML tổng thể}
+\label{app:uml}
+Để sơ đồ lớp UML tổng thể (Hình~\ref{fig:uml-master}) giữ được độ rõ nét khi in trên trang dọc A4 mà vẫn phản ánh đủ toàn bộ hệ thống kiểu trong mã nguồn, Bảng~\ref{tab:type-index} phân nhóm toàn bộ lớp, giao diện, cấu trúc và enum thực chất theo 5 vai trò kiến trúc.
+
+\begin{table}[H]
+\centering
+\caption[Danh mục tra cứu toàn bộ kiểu thực chất theo 5 nhóm vai trò]{Danh mục tra cứu toàn bộ kiểu thực chất trong hệ thống BLACKSITE-09 theo 5 nhóm vai trò}
+\label{tab:type-index}
+\renewcommand{\arraystretch}{1.16}
+{\small
+\begin{tabularx}{\textwidth}{L{3.1cm} C{1.85cm} Y}
+\toprule
+\textbf{Nhóm vai trò} & \textbf{Tầng / TV} & \textbf{Danh sách lớp / giao diện / enum thực chất} \\
+\midrule
+1. Hợp đồng Giao diện (13) & Core [TV1+TV2] & \codesm{IInputProvider}, \codesm{IHudObserver}, \codesm{IAudioObserver}, \codesm{ILevelRepository}, \codesm{ISaveStorage}, \codesm{IHighScoreStorage}, \codesm{IInteractable}, \codesm{IAtmDevice}, \codesm{IRoomGrid}, \codesm{IDroneAIStrategy}, \codesm{IGameState}, \codesm{ICommand}, \codesm{IScoringStrategy}. \\
+2. Thực thể, Thiết bị \& Decorator (12) & Core [TV2] & \codesm{RoomEntity}, \codesm{AtmDevice}, \codesm{AtmDecoratorBase}, \codesm{LockedAtmDecorator}, \codesm{LinkedAtmDecorator}, \codesm{DoorLock}, \codesm{ShapeSlot}, \codesm{KeycardItem}, \codesm{LaserTrap}, \codesm{PuzzleDeviceFactoryBase}, \codesm{PuzzleDeviceFactory}, \codesm{InteractionResult}. \\
+3. World, Va chạm, BFS \& VO (10) & Core [TV2] & \codesm{RoomLevel}, \codesm{RoomGrid}, \codesm{GridCell}, \codesm{PlayerInventory}, \codesm{ClueNote}, \codesm{CollisionDetector}, \codesm{CollisionFrameResult}, \codesm{PuzzleHintSolver}, \codesm{PuzzleHintResult}; Value Objects: \codesm{Vec3}, \codesm{GridCoord}, \codesm{AabbBounds}. \\
+4. Phiên, Luật, State, Command \& AI (17) & Core [TV1] & \codesm{GameSession}, \codesm{RuleEngine}, \codesm{ScoreCalculator}, \codesm{StandardScoringStrategy}, \codesm{TimeBonusScoringStrategy}, \codesm{GameStateMachine}, \codesm{GameStateBase} + 5 Concrete States, \codesm{InteractCommand}, \codesm{HintCommand}, \codesm{PauseCommand}, \codesm{SecurityDrone}, \codesm{DroneFsm}, \codesm{DroneAIStrategyBase}, \codesm{EasyPatrolStrategy}, \codesm{HardChaseStrategy}, \codesm{AStarPathfinder}. \\
+5. Enum ($\ge 3$ giá trị), Data \& App trọng tâm & Core + Data + App & 8 Enum miền (\codesm{GameStateType}, \codesm{ShapeType}, \codesm{AtmColor}, \codesm{AtmStateType}, \codesm{DroneStateType}, \codesm{GridCellType}, \codesm{InputActionType}, \codesm{AudioEventType}); Data: \codesm{JsonLevelLoader}, \codesm{JsonSaveManager}, \codesm{HighScoreBoard}, \codesm{InvalidLevelDataException}, \codesm{SaveCorruptedException}; App: \codesm{GameplayController}, \codesm{MainMenuController}, \codesm{HudView}, \codesm{UnityInputAdapter}, \codesm{AudioManager}, \codesm{VfxPool}, \codesm{SaveSlotRegistry}, \codesm{AdminModeService}. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\clearpage
+\section{Hướng dẫn chạy Clean-room và vị trí minh chứng}
+\label{app:run}
+
+\subsection{Chạy bản phát hành độc lập và thử lưu/tải đa slot}
+Từ thư mục gốc \code{BTL\_OOP\_Nhom63\_\allowbreak BLACKSITE09/}, mở trực tiếp tệp thực thi \code{Builds/\allowbreak BLACKSITE09\_Win64/\allowbreak BLACKSITE09.exe} (Windows 64-bit, đã đóng gói đủ 12 tệp JSON trong \code{StreamingAssets}: 11 tệp từ \code{EscapeRoom.Data} gồm \code{level\_01..10.json} + \code{config.json} và tệp bản địa hóa \code{game\_text\_vn.json}). Người chơi có thể bắt đầu chiến dịch từ Phân khu A1 (\code{LV01}), nhấn \code{[Esc]} để tạo ô lưu tùy tên, tắt và mở lại ứng dụng để xác nhận khôi phục 100\% trạng thái 2 phân hệ, hoặc bấm \code{[F1]} mở bảng Admin để chuyển nhanh qua các phân khu \code{LV01--LV10}.
+
+\subsection{Build và chạy kiểm thử tự động từ mã nguồn (\texorpdfstring{$\le 3$}{<= 3} phút)}
+Mở Terminal tại thư mục gốc \code{BTL\_OOP\_Nhom63\_BLACKSITE09/} và chạy:
+
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[language=Pseudo, caption={Lệnh xác minh trọn gói (0\% Unity, Release build, 44/44 xUnit, SHA-256) và kiểm tra đồng bộ Unity}, label={lst:cleanroom}]
+// 1. Run all 4 gates: 0% UnityEngine, Release build, 44/44 xUnit PASS, 13/13 SHA-256
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-AllChecks.ps1
+
+// 2. Verify SHA-256 parity between Core/Data and Unity Plugins/StreamingAssets
+powershell -NoProfile -ExecutionPolicy Bypass -File .\sync-to-unity.ps1 -VerifyOnly
+\end{lstlisting}
+\end{minipage}\par\vspace{4pt}
+
+\noindent Để mở trong Unity Editor: mở thư mục \code{src/EscapeRoom.App} bằng Unity 6 URP (\code{6000.3.29f1}), mở cảnh \code{Assets/\_Project/Scenes/Scene\_MainMenu.unity} và nhấn \textbf{Play}. Khi chỉnh sửa mã trong \code{EscapeRoom.Core} hoặc \code{EscapeRoom.Data}, chạy \code{.\textbackslash sync-to-unity.ps1} để biên dịch và đồng bộ DLL + JSON sang Unity.
+
+\subsection{Bảng định vị sản phẩm, tài liệu và tài nguyên}
+Bảng~\ref{tab:locator} liệt kê vị trí chính xác mọi tệp minh chứng trong thư mục dự án duy nhất \code{BTL\_OOP\_Nhom63\_BLACKSITE09/}.
+
+\begin{table}[H]
+\centering
+\caption[Bảng định vị nhanh mã nguồn, dữ liệu, kiểm thử và tài liệu]{Bảng định vị nhanh mã nguồn, dữ liệu, kiểm thử và tài liệu trong \codesm{BTL\_OOP\_Nhom63\_BLACKSITE09/}}
+\label{tab:locator}
+\renewcommand{\arraystretch}{1.15}
+{\small
+\begin{tabularx}{\textwidth}{L{4.2cm} L{5.7cm} Y}
+\toprule
+\textbf{Hạng mục minh chứng} & \textbf{Đường dẫn trong thư mục dự án} & \textbf{Nội dung chính} \\
+\midrule
+Tầng Core thuần C\# (44 \codesm{.cs}) & \codesm{src/EscapeRoom.Core/} & Entities, Devices, World, AI, Rules, States, Commands, Interfaces (0\% Unity). \\
+Tầng Data \& 11 tệp JSON & \codesm{src/EscapeRoom.Data/} & Loaders, Save/BXH, 2 Exceptions, \codesm{Levels/level\_01..10.json}, \codesm{Config/config.json}. \\
+Tầng Unity 6 App (URP) & \codesm{src/EscapeRoom.App/\allowbreak Assets/\_Project/} & 2 Scenes, Prefabs, 49 RT + 6 Ed \codesm{.cs}, \codesm{StreamingAssets/} (11 JSON Data + \codesm{game\_text\_vn.json} = 12 JSON). \\
+Bộ 44 ca xUnit \& Script QA & \codesm{tests/EscapeRoom.Core.Tests/}, \codesm{tests/Run-AllChecks.ps1} & 6 tệp Test (24 TV1 + 20 TV2), \codesm{Tv1TestDoubles.cs} \& script 4 cổng kiểm định. \\
+Cốt truyện \& Hội thoại & \codesm{GAME\_LORE\_AND\_\allowbreak DIALOGUE.json} & Toàn bộ lore 10 phân khu, thoại K.A.I., tệp Hologram \& hướng dẫn \codesm{[J]}. \\
+Bản phát hành Windows x64 & \codesm{Builds/BLACKSITE09\_Win64/\allowbreak BLACKSITE09.exe} & Tệp thực thi độc lập 456,3 MB kèm đủ 12 JSON \codesm{StreamingAssets} (gói Google Drive). \\
+Báo cáo \& Hồ sơ kỹ thuật & \codesm{BTL\_OOP\_Nhom63\_\allowbreak BLACKSITE09\_BaoCao.pdf}, \codesm{docs/} & Báo cáo 47 trang (\codesm{.tex}/\codesm{.pdf}), \codesm{AsBuilt.md}, \codesm{GitVaBanGiao.md}, \codesm{Design/*}, \codesm{QA/*}, \codesm{Delivery/*}, \codesm{Presentation/*}. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
 
 \end{document}

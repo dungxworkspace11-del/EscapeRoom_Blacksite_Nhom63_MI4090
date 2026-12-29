@@ -51,3 +51,23 @@ crashlytics-build.properties
 # ===== OS =====
 .DS_Store
 Thumbs.db
+
+# ===== Media / Video (>100 MB, ban giao qua Google Drive) =====
+docs/Presentation/video_demo.mp4
+*.mp4
+
+# ===== LaTeX build auxiliary files =====
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+
+# ===== Internal AI session rules (khong dua vao ban nop) =====
+AI_SESSION_RULES.md

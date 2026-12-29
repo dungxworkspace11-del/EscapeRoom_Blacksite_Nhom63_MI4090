@@ -27,12 +27,13 @@
 \usepackage{multirow}
 \usepackage{enumitem}
 \usepackage{graphicx}
-\graphicspath{{images/}{puml/png/}}
+\graphicspath{{images/}}
 \usepackage{caption}
 \usepackage{float}
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.multipart, fit, backgrounds, calc}
 \usepackage[hidelinks]{hyperref}
 
 \setlist{topsep=3pt, itemsep=2pt, parsep=0pt, leftmargin=1.8em}
@@ -93,6 +94,36 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Dinh nghia nut UML thuan trang-den chuan hoc thuat (vector TikZ)
+\tikzset{
+    umlclass/.style={
+        rectangle split,
+        rectangle split parts=3,
+        draw=black,
+        line width=0.65pt,
+        fill=white,
+        align=left,
+        font=\scriptsize,
+        inner sep=3.2pt
+    },
+    umliface/.style={
+        rectangle split,
+        rectangle split parts=3,
+        draw=black,
+        line width=0.65pt,
+        fill=gray!6,
+        align=left,
+        font=\scriptsize,
+        inner sep=3.2pt
+    },
+    umlinherit/.style={-{Triangle[open, length=5.5pt, width=4.5pt]}, line width=0.7pt, draw=black},
+    umlrealize/.style={-{Triangle[open, length=5.5pt, width=4.5pt]}, dashed, line width=0.7pt, draw=black},
+    umlcomp/.style={{Diamond[length=6pt, width=4.2pt]}-, line width=0.7pt, draw=black},
+    umlaggr/.style={{Diamond[open, length=6pt, width=4.2pt]}-, line width=0.7pt, draw=black},
+    umlassoc/.style={-{Stealth[length=4.5pt]}, line width=0.65pt, draw=black},
+    umldep/.style={-{Stealth[length=4.5pt]}, dashed, line width=0.65pt, draw=black}
+}
 
 \linespread{1.14}
 \setlength{\parindent}{0.75cm}
@@ -241,7 +272,7 @@
 \hline
 \multicolumn{6}{|l|}{\textbf{TRỤC II -- ĐỘ HIỂU SÂU PHÂN TÍCH -- THIẾT KẾ -- KIỂM THỬ $\leftrightarrow$ CODE (6,00 điểm -- 60\%): Nhóm 3 (Phân tích: 3.1--3.3)}} \\
 \hline
-\textbf{3.1} & Phân rã luật chơi 2 phân hệ, $\ge 8$ UC \& 1 Game Loop duy nhất (\codesm{FixedUpdate}) $\leftrightarrow$ Code; 0 luật ẩn trong đồ họa. & & & X & [TV1+TV2] Tr.~\pageref{sec:c21} \textbar{} \codesm{GameSession}, \codesm{RuleEngine}, Hình~\ref{fig:func-decomp} (PUML) \textbar{} Cây phân rã 3 mức (5 nhánh, 15 lá) \& vòng lặp 8 bước. \\
+\textbf{3.1} & Phân rã luật chơi 2 phân hệ, $\ge 8$ UC \& 1 Game Loop duy nhất (\codesm{FixedUpdate}) $\leftrightarrow$ Code; 0 luật ẩn trong đồ họa. & & & X & [TV1+TV2] Tr.~\pageref{sec:c21} \textbar{} \codesm{GameSession}, \codesm{RuleEngine}, Hình~\ref{fig:func-decomp} \textbar{} Cây phân rã 3 mức (5 nhánh, 15 lá) \& vòng lặp 8 bước. \\
 \hline
 \textbf{3.2} & Mô hình miền chung $\ge 13$ lớp Entity/VO/Enum thực chất (Khóa 1: loại DTO rỗng, Enum $\le 2$ giá trị) + dữ liệu hóa JSON. & & & X & [TV2+TV1] Tr.~\pageref{sec:c22} \textbar{} \codesm{Core/Entities}, \codesm{Devices}, \codesm{World}, \codesm{AI} \textbar{} 12 Entity + 3 VO = 15 (+8 Enum $>2$ giá trị = 23), 0 trùng định nghĩa. \\
 \hline
@@ -249,11 +280,11 @@
 \hline
 \multicolumn{6}{|l|}{\textbf{TRỤC II (tiếp): Nhóm 4 (Thiết kế, UML, OOP/SOLID \& Design Pattern: 4.1--4.6)}} \\
 \hline
-\textbf{4.1} & 01 UML Class Diagram tổng thể ($\ge 20$ lớp thực chất) khớp IDE 100\%, đủ 6 quan hệ UML \& đúng vòng đời Composition/Aggregation. & & & X & [TV1+TV2] Tr.~\pageref{sec:c31} \textbar{} Hình~\ref{fig:uml-master} (trang dọc A4, PUML) \& Bảng~\ref{tab:uml-rel} \textbar{} 01 sơ đồ tổng hợp nhất TV1+TV2, đủ 6 quan hệ UML, 0 lớp ma. \\
+\textbf{4.1} & 01 UML Class Diagram tổng thể ($\ge 20$ lớp thực chất) khớp IDE 100\%, đủ 6 quan hệ UML \& đúng vòng đời Composition/Aggregation. & & & X & [TV1+TV2] Tr.~\pageref{sec:c31} \textbar{} Hình~\ref{fig:uml-master} (trang dọc A4) \& Bảng~\ref{tab:uml-rel} \textbar{} 01 sơ đồ tổng hợp nhất TV1+TV2, đủ 6 quan hệ UML, 0 lớp ma. \\
 \hline
-\textbf{4.2} & $\ge 4$ Sơ đồ hành vi động ($\ge 1$ State + $\ge 1$ Sequence/TV, có luồng xuyên TV1$\leftrightarrow$TV2) + Guard chặn chuyển cấm. & & & X & [TV1+TV2] Tr.~\pageref{sec:c31} \textbar{} Hình~\ref{fig:state-tv1}--\ref{fig:state-tv2} (State), Hình~\ref{fig:seq-interact}--\ref{fig:seq-saveload} (Sequence) \textbar{} 5 sơ đồ động PUML TV1 \& TV2 kèm điều kiện Guard. \\
+\textbf{4.2} & $\ge 4$ Sơ đồ hành vi động ($\ge 1$ State + $\ge 1$ Sequence/TV, có luồng xuyên TV1$\leftrightarrow$TV2) + Guard chặn chuyển cấm. & & & X & [TV1+TV2] Tr.~\pageref{sec:c31} \textbar{} Hình~\ref{fig:state-machines} (3 State), Hình~\ref{fig:seq-interact}--\ref{fig:seq-saveload} (2 Sequence) \textbar{} 5 sơ đồ động TV1 \& TV2 kèm điều kiện Guard. \\
 \hline
-\textbf{4.3} & Kiến trúc $\ge 3$ tầng (Package Diagram), 0 \codesm{using UnityEngine} ở Core, 0 Circular Dep, Headless Test \& Đánh đổi (W). & & & X & [TV1+TV2] Tr.~\pageref{sec:c31} \textbar{} Hình~\ref{fig:pkg-arch} (PUML) \textbar{} 0\% \codesm{UnityEngine} trong 44 file Core \& 5 file Data, 0 Circular Dep, 44/44 Headless PASS. \\
+\textbf{4.3} & Kiến trúc $\ge 3$ tầng (Package Diagram), 0 \codesm{using UnityEngine} ở Core, 0 Circular Dep, Headless Test \& Đánh đổi (W). & & & X & [TV1+TV2] Tr.~\pageref{sec:c31} \textbar{} Hình~\ref{fig:pkg-arch} \textbar{} 0\% \codesm{UnityEngine} trong 44 file Core \& 5 file Data, 0 Circular Dep, 44/44 Headless PASS. \\
 \hline
 \textbf{4.4} & Đóng gói bất biến miền (\codesm{IReadOnlyList}), Đa hình \& Cross-Module LSP (TV1 gọi lớp con TV2 không \codesm{is}/\codesm{as} downcast). & & & X & [TV1+TV2] Tr.~\pageref{sec:c41} \textbar{} \codesm{IAtmDevice}, \codesm{IRoomGrid}, \codesm{RoomEntity}, \codesm{RuleEngine} \textbar{} 5 bất biến miền, Cross-Module LSP TV1$\leftrightarrow$TV2. \\
 \hline
@@ -535,12 +566,58 @@ Tầng \codesm{App/Scripts} (49 RT + 6 Editor \codesm{.cs}) & Hoàn thiện Stag
 
 \subsection{Phân rã Chức năng 3 mức và Vòng lặp \code{GameSession.FixedUpdate(dt)}}
 \label{sec:c21}
-Hệ thống BLACKSITE-09 được phân rã thành 5 phân hệ chức năng ở mức 2 và 15 chức năng lá ở mức 3 (Hình~\ref{fig:func-decomp}, xuất từ mã nguồn PlantUML \code{Hinh\_2\_1\_PhanRaChucNang.puml}), ánh xạ trực tiếp sang cấu trúc tầng kiến trúc và các lớp cài đặt thực tế (Bảng~\ref{tab:func-map}). Toàn bộ vòng lặp nghiệp vụ tập trung tại duy nhất \code{GameSession.FixedUpdate(float deltaTime)} (Đoạn mã~\ref{lst:gameloop}), không có luật chơi ẩn trong script đồ họa.
+Hệ thống BLACKSITE-09 được phân rã thành 5 phân hệ chức năng ở mức 2 và 15 chức năng lá ở mức 3 (Hình~\ref{fig:func-decomp}), ánh xạ trực tiếp sang cấu trúc tầng kiến trúc và các lớp cài đặt thực tế (Bảng~\ref{tab:func-map}). Toàn bộ vòng lặp nghiệp vụ tập trung tại duy nhất \code{GameSession.FixedUpdate(float deltaTime)} (Đoạn mã~\ref{lst:gameloop}), không có luật chơi ẩn trong script đồ họa.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{Hinh_2_1_PhanRaChucNang.png}
-\caption{Sơ đồ Phân rã Chức năng 3 mức của hệ thống BLACKSITE-09 (\codesm{Hinh\_2\_1\_PhanRaChucNang.puml})}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    rootnode/.style={rectangle, draw=black, line width=0.9pt, fill=white, font=\small\bfseries, minimum width=7.6cm, minimum height=0.9cm, align=center},
+    subnode/.style={rectangle, draw=black, line width=0.75pt, fill=gray!8, font=\footnotesize\bfseries, text width=3.1cm, minimum height=0.95cm, align=center},
+    leafnode/.style={rectangle, draw=black, line width=0.5pt, fill=white, font=\scriptsize, text width=3.05cm, minimum height=0.78cm, align=center},
+    edge/.style={draw=black, line width=0.65pt}
+]
+    \node[rootnode] (root) at (0, 0) {HỆ THỐNG TRÒ CHƠI PHIÊU LƯU GIẢI ĐỐ 3D BLACKSITE-09};
+
+    \node[subnode] (s1) at (-7.2, -1.9) {1. Phiên \&\\Vòng đời Game};
+    \node[subnode] (s2) at (-3.6, -1.9) {2. Giải đố\\\& Thiết bị};
+    \node[subnode] (s3) at (0.0, -1.9) {3. An ninh\\\& AI Tuần tra};
+    \node[subnode] (s4) at (3.6, -1.9) {4. Tương tác\\\& Giao diện HUD};
+    \node[subnode] (s5) at (7.2, -1.9) {5. Lưu trữ JSON\\\& Quản trị Admin};
+
+    \coordinate (mid) at (0, -0.92);
+    \draw[edge] (root.south) -- (mid);
+    \draw[edge] (-7.2, -0.92) -- (7.2, -0.92);
+    \foreach \n in {s1, s2, s3, s4, s5} { \draw[edge] (\n.north |- mid) -- (\n.north); }
+
+    \node[leafnode, below=0.35cm of s1] (l11) {1.1 Menu chính \&\\Chuyển cảnh Portal};
+    \node[leafnode, below=0.25cm of l11] (l12) {1.2 \codesm{GameStateMachine}\\5 trạng thái};
+    \node[leafnode, below=0.25cm of l12] (l13) {1.3 Đồng hồ, Điểm \&\\Airlock 1--10};
+
+    \node[leafnode, below=0.35cm of s2] (l21) {2.1 Xoay \codesm{ShapeSlot}\\và \codesm{AtmDevice}};
+    \node[leafnode, below=0.25cm of l21] (l22) {2.2 Decorator Thẻ từ\\\& Khóa Liên kết};
+    \node[leafnode, below=0.25cm of l22] (l23) {2.3 Mở cửa \codesm{DoorLock}\\\& Gợi ý BFS};
+
+    \node[leafnode, below=0.35cm of s3] (l31) {3.1 Bẫy Laser chu kỳ\\(nháy báo 0,65s)};
+    \node[leafnode, below=0.25cm of l31] (l32) {3.2 Drone FSM 4 pha\\\& $A^*$ Min-Heap};
+    \node[leafnode, below=0.25cm of l32] (l33) {3.3 Quét va chạm\\Swept AABB};
+
+    \node[leafnode, below=0.35cm of s4] (l41) {4.1 Hack PC Hologram\\2 cột giải mã 1,3s};
+    \node[leafnode, below=0.25cm of l41] (l42) {4.2 Walkie-Phone \codesm{[J]}\\\& Trợ lý K.A.I.};
+    \node[leafnode, below=0.25cm of l42] (l43) {4.3 HUD, Audio 5-Bus\\\& \codesm{VfxPool}};
+
+    \node[leafnode, below=0.35cm of s5] (l51) {5.1 Nạp 10 JSON màn\\\& Lore tùy biến};
+    \node[leafnode, below=0.25cm of l51] (l52) {5.2 Save/Load đa slot\\\& BXH \codesm{HighScoreBoard}};
+    \node[leafnode, below=0.25cm of l52] (l53) {5.3 Admin \codesm{[F1]},\\NoClip \codesm{[F2]}, \codesm{[F3]}};
+
+    \foreach \s/\a/\b/\c in {s1/l11/l12/l13, s2/l21/l22/l23, s3/l31/l32/l33, s4/l41/l42/l43, s5/l51/l52/l53} {
+        \draw[edge] (\s.south) -- (\a.north);
+        \draw[edge] (\a.south) -- (\b.north);
+        \draw[edge] (\b.south) -- (\c.north);
+    }
+\end{tikzpicture}%
+}
+\caption{Sơ đồ Phân rã Chức năng 3 mức của hệ thống BLACKSITE-09}
 \label{fig:func-decomp}
 \end{figure}
 
@@ -741,12 +818,27 @@ FUNCTION Solve(initialShapes, targetShapes, k, transitions) -> PuzzleHintResult:
 
 \subsection{Kiến trúc 3 Tầng (DIP), 6 Quan hệ UML và 5 Sơ đồ Hành vi Động}
 \label{sec:c31}
-Cả \code{EscapeRoom.App} (49 Runtime + 6 Editor \code{.cs}) và \code{EscapeRoom.Data} (5 \code{.cs}) chỉ phụ thuộc một chiều vào \code{EscapeRoom.Core} (44 \code{.cs}, \textbf{0\% \code{using UnityEngine;}}, \textbf{0 Circular Dependency}) thông qua 12 giao diện tại \code{CoreInterfaces.cs} (Hình~\ref{fig:pkg-arch}, xuất từ \code{Hinh\_3\_1\_KienTruc\_3Tang\_DIP.puml}). Việc tách lõi Pure C\# khỏi \code{MonoBehaviour.Update()} đánh đổi thêm một lớp Adapter mỏng, nhưng giúp chạy 44/44 test trong $2{,}8$ giây và triệt tiêu xung đột Git trên tệp \code{.scene}/\code{.prefab} giữa TV1 và TV2. Toàn bộ 7 mã nguồn PlantUML (\code{.puml}) của báo cáo được lưu trữ công khai tại thư mục \code{docs/latex\_report/puml/}.
+Cả \code{EscapeRoom.App} (49 Runtime + 6 Editor \code{.cs}) và \code{EscapeRoom.Data} (5 \code{.cs}) chỉ phụ thuộc một chiều vào \code{EscapeRoom.Core} (44 \code{.cs}, \textbf{0\% \code{using UnityEngine;}}, \textbf{0 Circular Dependency}) thông qua 12 giao diện tại \code{CoreInterfaces.cs} (Hình~\ref{fig:pkg-arch}). Việc tách lõi Pure C\# khỏi \code{MonoBehaviour.Update()} đánh đổi thêm một lớp Adapter mỏng, nhưng giúp chạy 44/44 test trong $2{,}8$ giây và triệt tiêu xung đột Git trên tệp \code{.scene}/\code{.prefab} giữa TV1 và TV2.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.72\textwidth]{Hinh_3_1_KienTruc_3Tang_DIP.png}
-\caption{Sơ đồ Gói (Package Diagram) kiến trúc 3 tầng và nguyên lý Đảo ngược Phụ thuộc DIP (\codesm{Hinh\_3\_1\_KienTruc\_3Tang\_DIP.puml})}
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    pkg/.style={rectangle, draw=black, line width=0.8pt, fill=white, minimum width=5.0cm, minimum height=1.55cm, align=center, font=\small},
+    dep/.style={-{Stealth[length=5.5pt]}, dashed, line width=0.75pt, draw=black}
+]
+    \node[pkg] (app) at (0, 4.0) {\textbf{EscapeRoom.App (Unity 6 URP)}\\ \scriptsize Bridge, UI, Views, Player, Audio, Input, Pool\\ \scriptsize \textit{49 Runtime + 6 Editor .cs (Composition Root)}};
+    \node[pkg] (data) at (-5.9, 1.2) {\textbf{EscapeRoom.Data}\\ \scriptsize JsonLevelLoader, JsonSaveManager,\\ \scriptsize HighScoreBoard, Custom Exceptions\\ \scriptsize \textit{5 .cs (Newtonsoft.Json)}};
+    \node[pkg, fill=gray!6] (core) at (0, -2.0) {\textbf{EscapeRoom.Core (Pure C\# .NET)}\\ \scriptsize Entities, Devices, World, AI, Rules, States, Commands, Interfaces\\ \scriptsize \textit{44 .cs --- 0\% UnityEngine}};
+    \node[pkg] (tests) at (5.9, 1.2) {\textbf{EscapeRoom.Core.Tests}\\ \scriptsize xUnit 2.9.3 Suite (44/44 PASS)\\ \scriptsize \textit{7 .cs (7 nhóm Test Doubles)}};
+
+    \draw[dep] (app.south west) -- node[fill=white, inner sep=1.5pt, font=\scriptsize] {depends on} (data.north);
+    \draw[dep] (app.south) -- node[fill=white, inner sep=2pt, font=\scriptsize, pos=0.5] {implements IInput, IHud, IAudio} (core.north);
+    \draw[dep] (data.south) -- node[fill=white, inner sep=1.5pt, font=\scriptsize, pos=0.52] {implements ILevelRepo, ISave, IHighScore} (core.west);
+    \draw[dep] (tests.south) -- node[fill=white, inner sep=1.5pt, font=\scriptsize, pos=0.52] {verifies Core \& Data} (core.east);
+\end{tikzpicture}%
+}
+\caption{Sơ đồ Gói (Package Diagram) kiến trúc 3 tầng và nguyên lý Đảo ngược Phụ thuộc (DIP)}
 \label{fig:pkg-arch}
 \end{figure}
 
@@ -771,48 +863,398 @@ Quan hệ UML & Cặp lớp / Giao diện thực tế & Ý nghĩa vòng đời t
 }
 \end{table}
 
-% --- TRANG DOC A4: 01 SO DO LOP UML TONG THE DUY NHAT (PLANTUML) ---
+% --- TRANG DOC A4: 01 SO DO LOP UML TONG THE DUY NHAT (VECTOR TIKZ DOC A4) ---
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth, height=0.80\textheight, keepaspectratio]{Hinh_3_2_UML_TongThe.png}
-\caption{Sơ đồ Lớp UML Tổng thể duy nhất (trang dọc A4, \codesm{Hinh\_3\_2\_UML\_TongThe.puml}) hợp nhất TV1 $\leftrightarrow$ TV2 với đủ 6 quan hệ UML 2.5 khớp mã nguồn thực tế}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+    % === HANG 1 (y=16.4): INTERFACES, ABSTRACT BASE & GSM ===
+    \node[umliface, text width=3.15cm] (iinter) at (0.0, 16.4) {
+        \centering\textit{\textless\textless interface\textgreater\textgreater}\\\textbf{IInteractable}
+        \nodepart{second}
+        + Id : string
+        \nodepart{third}
+        + CanInteract(keys)\\
+        + Interact(keys)
+    };
+    \node[umliface, text width=3.20cm] (iatm) at (3.8, 16.4) {
+        \centering\textit{\textless\textless interface\textgreater\textgreater}\\\textbf{IAtmDevice}
+        \nodepart{second}
+        + Color, IsLocked\\
+        + AffectedSlotIndices
+        \nodepart{third}
+        + Unlock() / MarkSolved()
+    };
+    \node[umlclass, text width=3.15cm] (rent) at (7.6, 16.4) {
+        \centering\textit{\textless\textless abstract\textgreater\textgreater}\\\textbf{RoomEntity}
+        \nodepart{second}
+        \# \_id, \_position\\
+        \# \_bounds : AabbBounds
+        \nodepart{third}
+        + \textit{Update(dt)} : void\\
+        + SetPosition(Vec3)
+    };
+    \node[umliface, text width=3.25cm] (ihud) at (11.4, 16.4) {
+        \centering\textit{\textless\textless interface\textgreater\textgreater}\\\textbf{IHudObserver / IAudio}
+        \nodepart{second}
+        \textit{Observer Cầu nối}
+        \nodepart{third}
+        + OnShapeChanged()\\
+        + OnDoorUnlocked()\\
+        + OnPlayAudio(evt)
+    };
+    \node[umlclass, text width=3.15cm] (gsm) at (15.2, 16.4) {
+        \centering\textbf{GameStateMachine}
+        \nodepart{second}
+        - \_currentState : IGameState
+        \nodepart{third}
+        + CanTransitionTo(s)\\
+        + TryTransitionTo(s)\\
+        + TransitionTo(s)
+    };
+
+    % === HANG 2 (y=12.4): DECORATOR BASE & CONCRETE ENTITIES ===
+    \node[umlclass, text width=3.20cm] (decbase) at (0.0, 12.4) {
+        \centering\textit{\textless\textless abstract\textgreater\textgreater}\\\textbf{AtmDecoratorBase}
+        \nodepart{second}
+        \# \_innerAtm : IAtmDevice
+        \nodepart{third}
+        + Interact(keys)\\
+        + \underline{UnwrapBaseEntity(d)}
+    };
+    \node[umlclass, text width=2.75cm] (atm) at (3.6, 12.4) {
+        \centering\textbf{AtmDevice}
+        \nodepart{second}
+        - \_color, \_state\\
+        - \_primarySlotIndex
+        \nodepart{third}
+        + Interact(keys)\\
+        + Update(dt)
+    };
+    \node[umlclass, text width=2.55cm] (door) at (6.55, 12.4) {
+        \centering\textbf{DoorLock}
+        \nodepart{second}
+        - \_isUnlocked
+        \nodepart{third}
+        + Unlock() : bool\\
+        + Lock()
+    };
+    \node[umlclass, text width=2.60cm] (keycard) at (9.45, 12.4) {
+        \centering\textbf{KeycardItem}
+        \nodepart{second}
+        - \_isCollected
+        \nodepart{third}
+        + Collect() : bool\\
+        + RestoreState()
+    };
+    \node[umlclass, text width=2.60cm] (laser) at (12.35, 12.4) {
+        \centering\textbf{LaserTrap}
+        \nodepart{second}
+        - \_activeDuration\\
+        + IsBeamActive
+        \nodepart{third}
+        + Update(dt)\\
+        + ExportSaveState()
+    };
+
+    % === HANG 3 (y=8.4): CONCRETE DECORATORS, ROOMLEVEL, SHAPESLOT & GAMESESSION ===
+    \node[umlclass, text width=2.95cm] (locked) at (-0.2, 8.4) {
+        \centering\textbf{LockedAtmDecorator}
+        \nodepart{second}
+        - \_requiredKeycardId\\
+        - \_isLocked
+        \nodepart{third}
+        + Interact(keys)\\
+        + Unlock()
+    };
+    \node[umlclass, text width=2.95cm] (linked) at (3.2, 8.4) {
+        \centering\textbf{LinkedAtmDecorator}
+        \nodepart{second}
+        - \_linkedSlotIndices
+        \nodepart{third}
+        + Interact(keys)\\
+        + AffectedSlotIndices
+    };
+    \node[umlclass, text width=3.95cm] (room) at (7.3, 8.4) {
+        \centering\textbf{RoomLevel}
+        \nodepart{second}
+        + Grid, Door, Inventory\\
+        + ShapeSlots / Atms / Lasers
+        \nodepart{third}
+        + InteractWithAtm(id)\\
+        + AreAllSlotsMatched()\\
+        + PopulateSaveDto()
+    };
+    \node[umlclass, text width=2.60cm] (slot) at (11.2, 8.4) {
+        \centering\textbf{ShapeSlot}
+        \nodepart{second}
+        - \_currentShape\\
+        - \_targetShape
+        \nodepart{third}
+        + CycleNext()\\
+        + IsMatched : bool
+    };
+    \node[umlclass, text width=3.65cm] (session) at (15.0, 8.4) {
+        \centering\textbf{GameSession}
+        \nodepart{second}
+        + CurrentLevel : RoomLevel\\
+        + RuleEngine / Drones
+        \nodepart{third}
+        + StartLevel() / FixedUpdate()\\
+        + TryInteract() / RequestHint()\\
+        + SaveGame() / LoadGame()
+    };
+
+    % === HANG 4 (y=4.4): FACTORY, SOLVER, GRID, DRONE & RULEENGINE ===
+    \node[umlclass, text width=3.20cm] (factory) at (0.0, 4.4) {
+        \centering\textbf{PuzzleDeviceFactory}
+        \nodepart{second}
+        \textit{extends FactoryBase}
+        \nodepart{third}
+        + CreateAtm(dto)\\
+        + CreateDoor / Laser
+    };
+    \node[umlclass, text width=3.15cm] (solver) at (3.7, 4.4) {
+        \centering\textbf{PuzzleHintSolver}
+        \nodepart{second}
+        \textit{BFS Shortest Path}
+        \nodepart{third}
+        + SolveForLevel(room)\\
+        + Solve(init, target, k)
+    };
+    \node[umlclass, text width=3.05cm] (grid) at (7.4, 4.4) {
+        \centering\textbf{RoomGrid : IRoomGrid}
+        \nodepart{second}
+        - \_cells : GridCell[,]
+        \nodepart{third}
+        + IsWalkable(c)\\
+        + WorldToGrid(v)
+    };
+    \node[umlclass, text width=3.25cm] (drone) at (11.2, 4.4) {
+        \centering\textbf{SecurityDrone}
+        \nodepart{second}
+        - \_fsm : DroneFsm\\
+        - \_strategy : IDroneAI...
+        \nodepart{third}
+        + Update(dt, pos)\\
+        + HasCaughtPlayer()
+    };
+    \node[umlclass, text width=3.25cm] (rule) at (15.0, 4.4) {
+        \centering\textbf{RuleEngine}
+        \nodepart{second}
+        + RemainingTime : float\\
+        + Score, StepCount : int
+        \nodepart{third}
+        + TickTimer(dt)\\
+        + FinalizeVictoryScore()
+    };
+
+    % === HANG 5 (y=0.5): DATA, GAMEPLAYCONTROLLER, ADAPTER, STRATEGIES & SCORE ===
+    \node[umlclass, text width=3.20cm] (data) at (0.0, 0.5) {
+        \centering\textbf{EscapeRoom.Data}
+        \nodepart{second}
+        JsonLevelLoader\\
+        JsonSaveManager
+        \nodepart{third}
+        HighScoreBoard\\
+        CustomExceptions (2)
+    };
+    \node[umlclass, text width=3.45cm] (gc) at (3.9, 0.5) {
+        \centering\textbf{GameplayController}
+        \nodepart{second}
+        - \_session : GameSession\\
+        - \_hudView : HudView
+        \nodepart{third}
+        + OnShapeChanged()\\
+        + OnDoorUnlocked()
+    };
+    \node[umlclass, text width=2.95cm] (appio) at (7.6, 0.5) {
+        \centering\textbf{UnityInputAdapter}
+        \nodepart{second}
+        \textit{implements IInput}
+        \nodepart{third}
+        + IsActionPressed()\\
+        + RebindKey()
+    };
+    \node[umliface, text width=3.25cm] (idrone) at (11.2, 0.5) {
+        \centering\textit{\textless\textless interface\textgreater\textgreater}\\\textbf{IDroneAIStrategy}
+        \nodepart{second}
+        EasyPatrol / HardChase
+        \nodepart{third}
+        - \_pathfinder : AStar\\
+        + ComputeNextPosition()
+    };
+    \node[umlclass, text width=3.25cm] (score) at (15.0, 0.5) {
+        \centering\textbf{ScoreCalculator}
+        \nodepart{second}
+        - \_strategy : IScoring
+        \nodepart{third}
+        + SetStrategy(s)\\
+        + AwardVictoryScore()
+    };
+
+    % === 6 QUAN HE UML 2.5 (ORTOGONAL SACH SE) ===
+    % 1. Ke thua & Thuc thi (Hang 1 <-> Hang 2)
+    \draw[umlinherit] (iatm.west) -- (iinter.east);
+    \draw[umlrealize] (decbase.north) -- ++(0, 0.7) -| (iatm.south west);
+    \draw[umlaggr] (decbase.north east) -- node[below right, font=\tiny, inner sep=1pt] {wraps 1} (iatm.south);
+    \draw[umlrealize] (atm.north) -- (iatm.south east);
+
+    \draw[umlinherit] (atm.north east) -- ++(0, 0.65) -| (rent.south);
+    \draw[umlinherit] (door.north) -- ++(0, 0.65) -| (rent.south);
+    \draw[umlinherit] (keycard.north) -- ++(0, 0.65) -| (rent.south);
+    \draw[umlinherit] (laser.north) -- ++(0, 0.65) -| (rent.south);
+
+    % 2. Concrete Decorators -> AtmDecoratorBase
+    \draw[umlinherit] (locked.north) -- ++(0, 0.55) -| (decbase.south);
+    \draw[umlinherit] (linked.north) -- ++(0, 0.55) -| (decbase.south);
+
+    % 3. RoomLevel Composition & Dependencies
+    \draw[umlcomp] (room.north west) -- ++(0, 0.55) -| (atm.south);
+    \draw[umlcomp] (room.north) -- ++(0, 0.55) -| (door.south);
+    \draw[umlcomp] (room.north east) -- ++(0, 0.55) -| (keycard.south);
+    \draw[umlcomp] (room.north east) ++(0.3, 0) -- ++(0, 0.4) -| (laser.south);
+    \draw[umlcomp] (room.east) -- (slot.west);
+    \draw[umlcomp] (room.south) -- (grid.north);
+    \draw[umldep] (room.south west) -- ++(0, -0.45) -| (factory.north east);
+    \draw[umldep] (factory.north) -- (locked.south);
+    \draw[umldep] (factory.north east) -- ++(0, 0.35) -| (linked.south);
+    \draw[umldep] (solver.north) -- ++(0, 0.5) -| (room.south west);
+
+    % 4. GameSession Composition & Associations
+    \draw[umlcomp] (session.north) -- (gsm.south);
+    \draw[umlcomp] (session.south) -- (rule.north);
+    \draw[umlcomp] (session.south west) -- ++(0, -0.45) -| (drone.north);
+    \draw[umlassoc] ([xshift=-0.85cm]session.north) -- (14.15, 14.65) -| (ihud.south east);
+    \draw[umlassoc] (session.west) -- (12.85, 8.4) -- (12.85, 10.25) -| ([xshift=0.35cm]room.north east);
+
+    % 5. RuleEngine, Drone & Composition Root (Hang 4 <-> Hang 5)
+    \draw[umlcomp] (rule.south) -- (score.north);
+    \draw[umlaggr] (drone.south) -- (idrone.north);
+    \draw[umldep] (idrone.west) -- ++(-0.2, 0) |- (grid.south east);
+
+    \draw[umlassoc] (gc.west) -- (data.east);
+    \draw[umlassoc] (gc.east) -- (appio.west);
+    \draw[umlrealize] (gc.south east) -- ++(0, -0.35) -- (17.15, -0.95) -- (17.15, 14.90) -| (ihud.south);
+    \draw[umlassoc] (gc.south) -- ++(0, -0.60) -- (17.45, -1.20) |- (session.east);
+    \draw[umldep] (data.south) -- ++(0, -0.85) -- (17.75, -1.45) |- (session.south east);
+\end{tikzpicture}%
+}
+\caption{Sơ đồ Lớp UML Tổng thể duy nhất (trang dọc A4) hợp nhất TV1 $\leftrightarrow$ TV2 với đủ 6 quan hệ UML 2.5 khớp mã nguồn thực tế}
 \label{fig:uml-master}
 \end{figure}
 
 \subsubsection*{Hệ thống 5 Sơ đồ Hành vi Động (đủ $\ge 1$ State + $\ge 1$ Sequence mỗi thành viên)}
 \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-    \item \textbf{[TV1] State 1 -- \code{GameStateMachine} (5 trạng thái):} \code{MainMenu} $\rightarrow$ \code{Playing} $\leftrightarrow$ \code{Paused}; từ \code{Playing} $\rightarrow$ \code{Victory} (qua cửa mở) hoặc \code{GameOver} (\code{Time == 0}); Guard chặn nhảy \code{MainMenu} $\rightarrow$ \code{Paused}/\code{Victory}/\code{GameOver} (Hình~\ref{fig:state-tv1}).
-    \item \textbf{[TV1] State 2 -- \code{DroneFsm} (4 trạng thái):} \code{Patrol} $\rightarrow$ \code{Alert} $\rightarrow$ \code{Chase} $\rightarrow$ \code{Return} $\rightarrow$ \code{Patrol} (kèm nhánh \code{Return} $\rightarrow$ \code{Alert} khi phát hiện lại); Guard $O(1)$ cấm nhảy cóc \code{Patrol} $\rightarrow$ \code{Chase} và \code{Chase} $\rightarrow$ \code{Patrol} (Hình~\ref{fig:state-tv1}).
-    \item \textbf{[TV2] State 3 -- \code{AtmDevice}/\code{LockedAtmDecorator} \& \code{DoorLock}:} ATM chuyển \code{Locked} $\rightarrow$ \code{Active} $\rightarrow$ \code{Solved} (thiếu thẻ giữ nguyên \code{Locked}; mở bằng thẻ không tăng \code{StepCount}; trạng thái \code{Solved} chặn xoay thừa). \code{DoorLock} chuyển \code{Locked} $\leftrightarrow$ \code{Unlocked} với Guard idempotent \code{if (\_isUnlocked) return false;} (Hình~\ref{fig:state-tv2}).
+    \item \textbf{[TV1] State 1 -- \code{GameStateMachine} (5 trạng thái):} \code{MainMenu} $\rightarrow$ \code{Playing} $\leftrightarrow$ \code{Paused}; từ \code{Playing} $\rightarrow$ \code{Victory} (qua cửa mở) hoặc \code{GameOver} (\code{Time == 0}); Guard chặn nhảy \code{MainMenu} $\rightarrow$ \code{Paused}/\code{Victory}/\code{GameOver} (Hình~\ref{fig:state-machines}a).
+    \item \textbf{[TV1] State 2 -- \code{DroneFsm} (4 trạng thái):} \code{Patrol} $\rightarrow$ \code{Alert} $\rightarrow$ \code{Chase} $\rightarrow$ \code{Return} $\rightarrow$ \code{Patrol} (kèm nhánh \code{Return} $\rightarrow$ \code{Alert} khi phát hiện lại); Guard $O(1)$ cấm nhảy cóc \code{Patrol} $\rightarrow$ \code{Chase} và \code{Chase} $\rightarrow$ \code{Patrol} (Hình~\ref{fig:state-machines}b).
+    \item \textbf{[TV2] State 3 -- \code{AtmDevice}/\code{LockedAtmDecorator} \& \code{DoorLock}:} ATM chuyển \code{Locked} $\rightarrow$ \code{Active} $\rightarrow$ \code{Solved} (thiếu thẻ giữ nguyên \code{Locked}; mở bằng thẻ không tăng \code{StepCount}; trạng thái \code{Solved} chặn xoay thừa). \code{DoorLock} chuyển \code{Locked} $\leftrightarrow$ \code{Unlocked} với Guard idempotent \code{if (\_isUnlocked) return false;} (Hình~\ref{fig:state-machines}c).
     \item \textbf{[TV1 $\leftrightarrow$ TV2] Sequence 1 -- Tương tác Khóa ATM \& Mở cửa:} \code{GameplayController} $\rightarrow$ \code{GameSession.}\allowbreak\code{FixedUpdate(dt)} $\rightarrow$ \code{RoomLevel.}\allowbreak\code{InteractWithAtm()} $\rightarrow$ \code{LockedAtmDecorator.}\allowbreak\code{Interact()} (khung \emph{alt}: mở khóa thẻ từ vs ủy quyền \code{LinkedAtmDecorator} xoay nhiều cột \& \code{DoorLock.}\allowbreak\code{Unlock()}) $\rightarrow$ phát Snapshot \code{OnShapeChanged} / \code{OnDoorUnlocked} tới \code{HudView}, \code{AudioManager} và \code{VfxPool.}\allowbreak\code{SpawnAt()} (Hình~\ref{fig:seq-interact}).
     \item \textbf{[TV2 $\leftrightarrow$ TV1] Sequence 2 -- Lưu \& Tải JSON 2 phân hệ:} \code{SaveGame()} gom \code{RoomLevel.}\allowbreak\code{PopulateSaveDto()} + \code{drone.}\allowbreak\code{ExportSaveState()} ghi qua \code{JsonSaveManager.}\allowbreak\code{Save()}; \code{LoadGame()} đọc/validate (nếu lỗi cú pháp hoặc số âm ném \code{SaveCorruptedException} để \code{SaveSlotRegistry} đánh dấu \code{IsCorrupted = true}, 0 crash, Hình~\ref{fig:seq-saveload}).
 \end{enumerate}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{Hinh_3_3_State_GameAndDrone.png}
-\caption{Sơ đồ Trạng thái [TV1]: \codesm{GameStateMachine} (5 trạng thái) và \codesm{DroneFsm} (4 trạng thái) kèm Guard (\codesm{Hinh\_3\_3\_State\_GameAndDrone.puml})}
-\label{fig:state-tv1}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    st/.style={rectangle, rounded corners=6pt, draw=black, line width=0.75pt, fill=white, minimum width=1.95cm, minimum height=0.72cm, font=\scriptsize\bfseries, align=center},
+    tr/.style={-{Stealth[length=4.5pt]}, line width=0.65pt, draw=black, font=\tiny}
+]
+    \node[font=\footnotesize\bfseries] at (-5.2, 2.15) {(a) [TV1] GameStateMachine (5 trạng thái)};
+    \node[st] (menu) at (-8.3, 1.0) {MainMenu};
+    \node[st, fill=gray!8] (play) at (-5.2, 1.0) {Playing};
+    \node[st] (pause) at (-5.2, -0.9) {Paused};
+    \node[st] (win) at (-2.1, 1.55) {Victory};
+    \node[st] (lose) at (-2.1, 0.25) {GameOver};
+    \draw[tr] (menu) -- node[above] {StartLevel} (play);
+    \draw[tr] (play) to[bend left=18] node[right] {Pause} (pause);
+    \draw[tr] (pause) to[bend left=18] node[left] {Resume} (play);
+    \draw[tr] (play) -- node[above, sloped] {[DoorOpen]} (win);
+    \draw[tr] (play) -- node[below, sloped] {[Time=0]} (lose);
+
+    \node[font=\footnotesize\bfseries] at (3.2, 2.15) {(b) [TV1] DroneFsm (4 trạng thái)};
+    \node[st] (pat) at (1.3, 1.0) {Patrol};
+    \node[st, fill=gray!8] (al) at (5.1, 1.0) {Alert};
+    \node[st] (ch) at (5.1, -0.9) {Chase};
+    \node[st] (ret) at (1.3, -0.9) {Return};
+    \draw[tr] (pat) -- node[above] {[dist $\le R_{\text{alert}}$]} (al);
+    \draw[tr] (al) -- node[right] {[Hard]} (ch);
+    \draw[tr] (ch) -- node[below] {[lost]} (ret);
+    \draw[tr] (ret) -- node[left] {[atHome]} (pat);
+    \draw[tr] (ret) -- node[above, sloped, pos=0.35] {[re-detect]} (al);
+
+    \node[font=\footnotesize\bfseries] at (-1.6, -2.45) {(c) [TV2] AtmDevice / LockedAtmDecorator \& DoorLock};
+    \node[st] (alock) at (-7.4, -3.45) {ATM: Locked};
+    \node[st, fill=gray!8] (aact) at (-3.9, -3.45) {ATM: Active};
+    \node[st] (asolv) at (-0.4, -3.45) {ATM: Solved};
+    \draw[tr] (alock) -- node[above] {[hasKeycard]} (aact);
+    \draw[tr] (aact) -- node[above] {[AllMatched]} (asolv);
+
+    \node[st] (dlock) at (2.8, -3.45) {Door: Locked};
+    \node[st, fill=gray!8] (dopen) at (6.4, -3.45) {Door: Unlocked};
+    \draw[tr] (dlock) to[bend left=14] node[above] {Unlock() [!open]} (dopen);
+    \draw[tr] (dopen) to[bend left=14] node[below] {Lock()} (dlock);
+\end{tikzpicture}%
+}
+\caption{Ba Sơ đồ Trạng thái (State Machines) cốt lõi của TV1 và TV2 kèm điều kiện Guard}
+\label{fig:state-machines}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\textwidth]{Hinh_3_4_State_AtmAndDoor.png}
-\caption{Sơ đồ Trạng thái [TV2]: \codesm{AtmDevice}/\codesm{LockedAtmDecorator} và \codesm{DoorLock} bảo vệ idempotent (\codesm{Hinh\_3\_4\_State\_AtmAndDoor.puml})}
-\label{fig:state-tv2}
-\end{figure}
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    actor/.style={rectangle, draw=black, line width=0.7pt, fill=white, minimum width=2.45cm, minimum height=0.66cm, font=\scriptsize\bfseries, align=center},
+    msg/.style={-{Stealth[length=4.5pt]}, line width=0.65pt, draw=black, font=\scriptsize},
+    ret/.style={-{Stealth[length=4.5pt]}, dashed, line width=0.65pt, draw=black, font=\scriptsize}
+]
+    \node[actor] (p) at (0, 0) {GameplayController};
+    \node[actor] (s) at (3.6, 0) {GameSession};
+    \node[actor] (r) at (7.2, 0) {RoomLevel};
+    \node[actor] (d) at (11.0, 0) {LockedAtmDecorator\\(\codesm{IAtmDevice})};
+    \node[actor] (h) at (14.8, 0) {HudView / Audio /\\VfxPool};
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.96\textwidth]{Hinh_3_5_Sequence_TuongTacATM.png}
-\caption{Sơ đồ Tuần tự 1 (TV1 $\leftrightarrow$ TV2): Luồng tương tác Khóa ATM, Decorator và Mở cửa (\codesm{Hinh\_3\_5\_Sequence\_TuongTacATM.puml})}
+    \foreach \x in {0, 3.6, 7.2, 11.0, 14.8} { \draw[dashed, black!55] (\x, -0.35) -- (\x, -6.3); }
+
+    \draw[msg] (0, -0.95) -- node[above] {1: FixedUpdate(dt) [Interact]} (3.6, -0.95);
+    \draw[msg] (3.6, -1.65) -- node[above] {2: InteractWithAtm(atmId)} (7.2, -1.65);
+    \draw[msg] (7.2, -2.35) -- node[above] {3: Interact(ownedKeys)} (11.0, -2.35);
+    \draw[ret] (11.0, -3.05) -- node[above] {4: InteractionResult (alt: Unlock vs Cycle)} (7.2, -3.05);
+    \draw[msg] (7.2, -3.75) -- ++(1.1, 0) -- ++(0, -0.45) -- (7.2, -4.20);
+    \node[right, font=\scriptsize] at (8.4, -3.98) {5: CycleSlots \& DoorLock.Unlock()};
+    \draw[msg] (3.6, -5.00) -- node[above] {6: Snapshot .ToArray() $\rightarrow$ OnShapeChanged / OnDoorUnlocked} (14.8, -5.00);
+    \draw[msg] (0, -5.80) -- node[above] {7: ToastView + VfxPool.SpawnAt(pos)} (14.8, -5.80);
+\end{tikzpicture}%
+}
+\caption{Sơ đồ Tuần tự 1 (TV1 $\leftrightarrow$ TV2): Luồng tương tác Khóa ATM, Decorator và Mở cửa}
 \label{fig:seq-interact}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.96\textwidth]{Hinh_3_6_Sequence_SaveLoadJSON.png}
-\caption{Sơ đồ Tuần tự 2 (TV2 $\leftrightarrow$ TV1): Lưu và Tải tiến trình JSON đồng bộ 2 phân hệ (\codesm{Hinh\_3\_6\_Sequence\_SaveLoadJSON.puml})}
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    actor/.style={rectangle, draw=black, line width=0.7pt, fill=white, minimum width=2.55cm, minimum height=0.66cm, font=\scriptsize\bfseries, align=center},
+    msg/.style={-{Stealth[length=4.5pt]}, line width=0.65pt, draw=black, font=\scriptsize},
+    ret/.style={-{Stealth[length=4.5pt]}, dashed, line width=0.65pt, draw=black, font=\scriptsize}
+]
+    \node[actor] (gc) at (0, 0) {SaveSlotRegistry /\\GameplayController};
+    \node[actor] (gs) at (3.9, 0) {GameSession};
+    \node[actor] (rl) at (7.8, 0) {RoomLevel \&\\SecurityDrone};
+    \node[actor] (jm) at (11.8, 0) {JsonSaveManager\\(\codesm{ISaveStorage})};
+
+    \foreach \x in {0, 3.9, 7.8, 11.8} { \draw[dashed, black!55] (\x, -0.35) -- (\x, -6.0); }
+
+    \draw[msg] (0, -0.95) -- node[above] {1: SaveGame(slotId)} (3.9, -0.95);
+    \draw[msg] (3.9, -1.65) -- node[above] {2: PopulateSaveDto() + ExportSaveState()} (7.8, -1.65);
+    \draw[msg] (3.9, -2.35) -- node[above] {3: Save(slotId, GameSaveDto)} (11.8, -2.35);
+    \draw[msg] (0, -3.30) -- node[above] {4: LoadGame(slotId)} (3.9, -3.30);
+    \draw[msg] (3.9, -4.00) -- node[above] {5: Load(slotId) [validate JSON \& invariants]} (11.8, -4.00);
+    \draw[ret] (11.8, -4.70) -- node[above] {6a: GameSaveDto hợp lệ (alt: 6b throw SaveCorruptedException)} (3.9, -4.70);
+    \draw[msg] (3.9, -5.45) -- node[above] {7: RestoreFromSaveDto() + RestoreFromSaveState() [100\% 2 TV]} (7.8, -5.45);
+\end{tikzpicture}%
+}
+\caption{Sơ đồ Tuần tự 2 (TV2 $\leftrightarrow$ TV1): Lưu và Tải tiến trình JSON đồng bộ 2 phân hệ}
 \label{fig:seq-saveload}
 \end{figure}
 

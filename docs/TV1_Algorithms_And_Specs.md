@@ -1,6 +1,6 @@
 # Đặc tả Kỹ thuật, Luật chơi & Thuật toán Phần TV1 (`EscapeRoom.Core` & Tích hợp Pha 5)
 
-Tài liệu này mô tả chi tiết phần việc của **Thành viên 1 (TV1)** trong dự án `EscapeRoom_NhomXX_v2026` (MI4090), đối chiếu trực tiếp với mã nguồn thực tế trên tầng `src/EscapeRoom.Core` và tích hợp Pha 5 qua `src/EscapeRoom.App/Assets/_Project/Scripts/Bridge/GameplayController.cs`.
+Tài liệu này mô tả chi tiết phần việc của **Thành viên 1 (TV1)** trong dự án `BTL_OOP_Nhom63_BLACKSITE09` (MI4090), đối chiếu trực tiếp với mã nguồn thực tế trên tầng `src/EscapeRoom.Core` và tích hợp Pha 5 qua `src/EscapeRoom.App/Assets/_Project/Scripts/Bridge/GameplayController.cs`.
 
 ---
 

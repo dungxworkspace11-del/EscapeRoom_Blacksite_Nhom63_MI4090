@@ -1,4 +1,4 @@
-# Hệ thống Sơ đồ UML 2.5 & Kiến trúc 3 tầng — Phần TV1 (`EscapeRoom_NhomXX_v2026`)
+# Hệ thống Sơ đồ UML 2.5 & Kiến trúc 3 tầng — Phần TV1 (`BTL_OOP_Nhom63_BLACKSITE09`)
 
 > [!NOTE]
 > Toàn bộ tên lớp, giao diện, enum, thuộc tính, phương thức và luồng gọi trong tài liệu này khớp **100%** với mã nguồn thực tế trên nhánh hiện tại. Phần TV1 bao phủ đầy đủ các phân hệ `States`, `Commands`, `Rules`, `AI`, cầu nối `UI` cùng các hợp đồng giao tiếp sang phân hệ TV2 (`CoreInterfaces.cs`, `RoomLevel`, `CollisionDetector`, `PuzzleHintSolver`, `EscapeRoom.Data`). Khi ghép hồ sơ tổng của nhóm, phần TV2 sẽ hợp nhất các lớp thực thể/thiết bị (`AtmDevice`, `LockedAtmDecorator`, `LinkedAtmDecorator`, `DoorLock`, `KeycardItem`, `LaserTrap`, `ShapeSlot`, `PuzzleDeviceFactory`, `VfxPool`, `Views/*`) vào cùng Class Diagram để đạt đủ tổng quy mô nhóm.

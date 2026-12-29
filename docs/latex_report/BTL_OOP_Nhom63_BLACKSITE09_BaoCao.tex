@@ -4,8 +4,8 @@
 % Nhóm 63: Nguyễn Huy Đức (202418871) & Nguyễn Tiến Dũng (202418878)
 % Chuẩn học thuật HUST thuần trắng-đen (đồng bộ mẫu trang bìa & listings KTMT)
 % Biên dịch 2 lượt:
-%   xelatex -interaction=nonstopmode BAO_CAO_MI4090_NHOM63_BLACKSITE09.tex
-%   xelatex -interaction=nonstopmode BAO_CAO_MI4090_NHOM63_BLACKSITE09.tex
+%   xelatex -interaction=nonstopmode BTL_OOP_Nhom63_BLACKSITE09_BaoCao.tex
+%   xelatex -interaction=nonstopmode BTL_OOP_Nhom63_BLACKSITE09_BaoCao.tex
 % ==========================================================================
 \documentclass[12pt,a4paper]{article}
 
@@ -198,7 +198,7 @@
 \hline
 \textbf{Mã nhóm:} Nhóm 63 \quad \textbf{Lớp:} 174374-MI4090 (K69) \quad \textbf{Đề tài:} Xây dựng trò chơi phiêu lưu giải đố 3D bằng Unity -- BLACKSITE-09 (Phân nhánh 4) \\
 \textbf{TV1:} 202418871 -- Nguyễn Huy Đức \quad \textbar{} \quad \textbf{TV2:} 202418878 -- Nguyễn Tiến Dũng \quad \textbar{} \quad \textbf{GVHD:} TS. Trần Ngọc Thăng \\
-\textbf{Kho Git:} \codesm{https://github.com/dungxworkspace11-del/EscapeRoom\_NhomXX\_\_v2026} (nhánh \codesm{main}, \codesm{.gitignore} chuẩn Unity/VS) \\
+\textbf{Kho Git:} \codesm{https://github.com/dungxworkspace11-del/BTL\_OOP\_Nhom63\_BLACKSITE09} (nhánh \codesm{main}, \codesm{.gitignore} chuẩn Unity/VS) \\
 \hline
 \textbf{TỰ KÊ KHAI KHỐI LƯỢNG (100\% kiểm chứng trên mã nguồn):} Thể loại/PCU: Nhánh 4 -- \textbf{10} phân khu JSON (\codesm{LV01}--\codesm{LV10}) + 2 chế độ AI/Điểm \textbar{} \textbf{UC:} 8 (TV1: 4 / TV2: 4) \textbar{} \textbf{Entity/UML (Khóa 1):} 15 Entity/VO thực chất (+8 Enum $>2$ giá trị) / 36 lớp thực chất + 13 Interface trong 01 UML tổng \textbar{} \textbf{Thuật toán/AI:} 4 (TV1: 2 / TV2: 2) \textbar{} \textbf{GoF:} 7 mẫu đủ 3 nhóm (không tính \codesm{VfxPool}) \textbar{} \textbf{Tests:} 30 Unit + 14 Int/Reg = \textbf{44/44 PASS} (Playtest chéo: 16/16 ĐẠT, Bug Log: 9 lỗi thật, Mutation: 5/5 KILLED) \textbar{} \textbf{Git:} 40+ commits nhánh \codesm{main} (50+ toàn nhánh) rải $> 3$ tuần; \codesm{git blame} lõi OOP \codesm{Core+Data+Tests}: \textbf{44,9\% TV1 / 55,1\% TV2}. \\
 \hline
@@ -513,7 +513,7 @@ Cả 10 phân khu (10 PCU) chạy trên duy nhất \code{Scene\_Gameplay.unity},
 \toprule
 \textbf{Hạng mục kiểm toán Git} & \textbf{TV1 (Nguyễn Huy Đức)} & \textbf{TV2 (Nguyễn Tiến Dũng)} & \textbf{Tổng / Ghi chú xác minh} \\
 \midrule
-Kho lưu trữ GitHub & \codesm{jackOfNoneTrade} & \codesm{Nguyen Tien Dung} & \codesm{dungxworkspace11-del/}\allowbreak\codesm{EscapeRoom\_NhomXX\_\_v2026} \\
+Kho lưu trữ GitHub & \codesm{jackOfNoneTrade} & \codesm{Nguyen Tien Dung} & \codesm{dungxworkspace11-del/}\allowbreak\codesm{BTL\_OOP\_Nhom63\_BLACKSITE09} \\
 Thời gian \& Số commits & 10 trên \codesm{main} (17 toàn nhánh) & 30+ trên \codesm{main} (18+ non-merge) & \textbf{40+ commits \codesm{main}} (\textbf{50+} toàn nhánh) từ 27/11 đến 29/12/2026 ($\ge$ \textbf{3 tuần}). \\
 \codesm{git blame} Lõi OOP (\codesm{Core + Data + Tests}, 56 \codesm{.cs}) & \textbf{3.446 dòng (44,9\%)} & \textbf{4.233 dòng (55,1\%)} & Tổng 7.679 dòng mã logic thuần C\# -- đạt chuẩn cân đối 40--60\%. \\
 Tầng \codesm{App/Scripts} (49 RT + 6 Editor \codesm{.cs}) & Hoàn thiện Stage 1--3B \& Editor Builders & Dựng nền 2 Scenes, Prefabs, Views/UI & Tách sạch \codesm{.gitignore}: \textbf{0} tệp \codesm{Library/}, \codesm{Temp/}, \codesm{bin/}, \codesm{obj/}. \\

@@ -33,7 +33,7 @@ Dự án Bài tập lớn môn **Lập trình hướng đối tượng (MI4090)*
 ## 2. Cấu trúc thư mục dự án
 
 ```text
-EscapeRoom_NhomXX_v2026/
+BTL_OOP_Nhom63_BLACKSITE09/
 ├── EscapeRoom.sln
 ├── README.md
 ├── GAME_LORE_AND_DIALOGUE.json           # Cốt truyện BLACKSITE-09, hội thoại K.A.I & dữ liệu máy tính

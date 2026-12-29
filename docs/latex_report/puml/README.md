@@ -1,6 +1,6 @@
 # Bộ 07 sơ đồ PlantUML — MI4090 Nhóm 63 (BLACKSITE-09)
 
-Tất cả **07 sơ đồ thiết kế kiến trúc & hành vi** trong báo cáo học thuật `BAO_CAO_MI4090_NHOM63_BLACKSITE09.pdf` được lưu dưới dạng mã nguồn mở **PlantUML** (`.puml`) chuẩn học thuật thuần trắng-đen (`#FFFFFF` / `#1E293B`) và xuất sẵn ảnh độ phân giải cao (`220 DPI`) trong thư mục `png/`:
+Tất cả **07 sơ đồ thiết kế kiến trúc & hành vi** trong báo cáo học thuật `BTL_OOP_Nhom63_BLACKSITE09_BaoCao.pdf` được lưu dưới dạng mã nguồn mở **PlantUML** (`.puml`) chuẩn học thuật thuần trắng-đen (`#FFFFFF` / `#1E293B`) và xuất sẵn ảnh độ phân giải cao (`220 DPI`) trong thư mục `png/`:
 
 | STT | Hình trong báo cáo | File `.puml` | Phân hệ |
 | :---: | :--- | :--- | :---: |

@@ -1,13 +1,13 @@
-# BLACKSITE-09 — Escape Room 3D (MI4090 — Nhóm 63)
+# BLACKSITE-09 - Escape Room 3D (MI4090 - Nhóm 63)
 
 Đồ án Bài tập lớn học phần **Lập trình hướng đối tượng (MI4090)** xây dựng trò chơi phiêu lưu giải đố thoát hiểm 3D góc nhìn thứ nhất/thứ ba (**BLACKSITE-09**) trên **Unity 6 (`6000.3.29f1` URP)** theo kiến trúc **3 tầng tách biệt hoàn toàn (Acyclic Dependency)**, trong đó toàn bộ tầng logic lõi viết bằng C# thuần (`netstandard2.1`, **0% `UnityEngine`**).
 
 - **Đơn vị:** Khoa Toán – Tin, Đại học Bách khoa Hà Nội (HUST)
-- **Lớp học phần:** `174374-MI4090` — **Nhóm 63**
+- **Lớp học phần:** `174374-MI4090` - **Nhóm 63**
 - **Giảng viên hướng dẫn:** **TS. Trần Ngọc Thăng**
 - **Thành viên thực hiện:**
-  - **TV1:** Nguyễn Huy Đức (`202418871`) — Git: `jackOfNoneTrade`
-  - **TV2:** Nguyễn Tiến Dũng (`202418878`) — Git: `Nguyen Tien Dung`
+  - **TV1:** Nguyễn Huy Đức (`202418871`) - Git: `jackOfNoneTrade`
+  - **TV2:** Nguyễn Tiến Dũng (`202418878`) - Git: `Nguyen Tien Dung`
 
 ---
 
@@ -30,8 +30,8 @@ Lịch sử Git trên nhánh `main` gồm **45 commits** (**29 commits thực ch
 
 | Thành viên | Phạm vi sở hữu trong mã nguồn | Pattern / Thuật toán chính | Kiểm thử & Hồ sơ |
 | :--- | :--- | :--- | :--- |
-| **TV1 — Nguyễn Huy Đức (`202418871`)** | `Core/States/`, `Core/Commands/`, `Core/Rules/`, `Core/AI/`, tích hợp Pha 5 `GameplayController` ↔ `GameSession`, hệ thống K.A.I / Walkie-Phone / Hologram / `SaveSlotRegistry` / `AdminConsole` | **State**, **Command**, **Observer** (`IHudObserver`, `IAudioObserver`), **Strategy + Template Method** (`IDroneAIStrategy`, `IScoringStrategy`), **A\* Pathfinding** (Manhattan + Min-Heap), **Drone FSM** | **24/44 xUnit tests** + 7 nhóm Mocks (`Tv1TestDoubles.cs`), báo cáo LaTeX & tài liệu kỹ thuật |
-| **TV2 — Nguyễn Tiến Dũng (`202418878`)** | `Core/Interfaces/`, `Enums/`, `DTOs/`, `Entities/`, `Devices/`, `World/`, `Collision/`, `Solver/`, toàn bộ `EscapeRoom.Data/` + 10 màn JSON, nền `App/` (2 Scenes, 10 Room Prefabs, `MainMenuController`, `HudView`, `Views/`, `Audio/`, `Input/`, `Builder/`, `Pool/`) | **Factory Method** (`PuzzleDeviceFactoryBase`), **Decorator** (`LockedAtmDecorator`, `LinkedAtmDecorator`), **Swept AABB (Slab Method)**, **BFS `PuzzleHintSolver`**, **Object Pool** (`VfxPool`), **JSON Data Persistence** | **20/44 xUnit tests** (4 tệp kiểm thử, duyệt đủ 10/10 JSON), cân bằng màn chơi & Unity 3D/UI |
+| **TV1 - Nguyễn Huy Đức (`202418871`)** | `Core/States/`, `Core/Commands/`, `Core/Rules/`, `Core/AI/`, tích hợp Pha 5 `GameplayController` ↔ `GameSession`, hệ thống K.A.I / Walkie-Phone / Hologram / `SaveSlotRegistry` / `AdminConsole` | **State**, **Command**, **Observer** (`IHudObserver`, `IAudioObserver`), **Strategy + Template Method** (`IDroneAIStrategy`, `IScoringStrategy`), **A\* Pathfinding** (Manhattan + Min-Heap), **Drone FSM** | **24/44 xUnit tests** + 7 nhóm Mocks (`Tv1TestDoubles.cs`), báo cáo LaTeX & tài liệu kỹ thuật |
+| **TV2 - Nguyễn Tiến Dũng (`202418878`)** | `Core/Interfaces/`, `Enums/`, `DTOs/`, `Entities/`, `Devices/`, `World/`, `Collision/`, `Solver/`, toàn bộ `EscapeRoom.Data/` + 10 màn JSON, nền `App/` (2 Scenes, 10 Room Prefabs, `MainMenuController`, `HudView`, `Views/`, `Audio/`, `Input/`, `Builder/`, `Pool/`) | **Factory Method** (`PuzzleDeviceFactoryBase`), **Decorator** (`LockedAtmDecorator`, `LinkedAtmDecorator`), **Swept AABB (Slab Method)**, **BFS `PuzzleHintSolver`**, **Object Pool** (`VfxPool`), **JSON Data Persistence** | **20/44 xUnit tests** (4 tệp kiểm thử, duyệt đủ 10/10 JSON), cân bằng màn chơi & Unity 3D/UI |
 
 ---
 
@@ -112,7 +112,7 @@ Do giới hạn dung lượng tệp tối đa **100 MB/file** của GitHub, các
 - **Windows 10/11** (PowerShell 5.1+).
 - *(Chỉ cần khi mở mã nguồn Unity hoặc build lại `.exe`)* **Unity Hub & Unity Editor `6000.3.29f1`** (URP + Windows Build Support).
 
-### Bước 1 — Chạy trọn gói 4 cổng kiểm định tự động (.NET CLI, ~8 giây)
+### Bước 1 - Chạy trọn gói 4 cổng kiểm định tự động (.NET CLI, ~8 giây)
 Mở PowerShell tại thư mục gốc `BTL_OOP_Nhom63_BLACKSITE09/` và chạy:
 
 ```powershell
@@ -122,7 +122,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-AllChecks.ps1
 
 Kết quả mong đợi: `EXIT=0` gồm **0** tham chiếu `UnityEngine`/`UnityEditor` trong 49 tệp `Core + Data`, build `Release` **0 Warnings / 0 Errors**, **44/44 xUnit PASS** (xuất báo cáo vào `TestResults/core-results.{trx,csv}` và `core-console.log`), và **13/13 SHA-256 MATCH** (`2 DLL + 11 JSON`).
 
-### Bước 2 — Xác thực đồng bộ Core/Data ↔ Unity (SHA-256 Drift Check)
+### Bước 2 - Xác thực đồng bộ Core/Data ↔ Unity (SHA-256 Drift Check)
 ```powershell
 # Chỉ kiểm tra khớp SHA-256 giữa Core/Data và Unity Plugins/StreamingAssets (không build lại):
 powershell -NoProfile -ExecutionPolicy Bypass -File .\sync-to-unity.ps1 -VerifyOnly
@@ -131,14 +131,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\sync-to-unity.ps1 -VerifyO
 powershell -NoProfile -ExecutionPolicy Bypass -File .\sync-to-unity.ps1
 ```
 
-### Bước 3 — Chạy bản phát hành độc lập Windows x64 (`.exe`)
+### Bước 3 - Chạy bản phát hành độc lập Windows x64 (`.exe`)
 Từ gói bàn giao trên Google Drive (hoặc sau khi tự build từ Unity), mở trực tiếp:
 ```text
 Builds/BLACKSITE09_Win64/BLACKSITE09.exe
 ```
 *(Thư mục `BLACKSITE09_Data/StreamingAssets/` đi kèm cùng cấp đã chứa đầy đủ 12/12 tệp JSON).*
 
-### Bước 4 — Mở & chạy trên Unity Editor `6000.3.29f1` (tùy chọn build lại `.exe`)
+### Bước 4 - Mở & chạy trên Unity Editor `6000.3.29f1` (tùy chọn build lại `.exe`)
 1. Mở **Unity Hub** -> **Add** -> **Add project from disk** -> trỏ tới `src/EscapeRoom.App` (phiên bản **`6000.3.29f1`**).
 2. Mở scene khởi động `Assets/_Project/Scenes/Scene_MainMenu.unity` (Scene `0` trong `EditorBuildSettings.asset`, tiếp theo là `Scene_Gameplay.unity` ở vị trí `1`) và nhấn **Play**.
 3. Để xuất lại file thực thi Windows x64 bằng công cụ 1-click tích hợp (`BlacksiteReleaseBuildTool.cs`), chọn menu **`Tools -> EscapeRoom -> Build Windows x64 Release (.exe)`** -> xuất ra `Builds/BLACKSITE09_Win64/BLACKSITE09.exe`.

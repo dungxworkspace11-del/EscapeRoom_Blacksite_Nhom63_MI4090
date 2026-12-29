@@ -1,6 +1,6 @@
-# UNITY_MAP_AND_MODEL_GUIDE — Cẩm Nang Tự Dựng Map & Thay Model (Dành Cho Người Mới 0 Biết Unity)
+# UNITY_MAP_AND_MODEL_GUIDE - Cẩm Nang Tự Dựng Map & Thay Model (Dành Cho Người Mới 0 Biết Unity)
 
-> Tài liệu này hướng dẫn từng bước để bạn **tự kiếm Model 3D trên mạng**, **tự dựng tay từng căn phòng (`Room_01`..`Room_10`)**, **thay hình dáng 7 vật thể gameplay**, và **kéo thả vị trí xuất thẳng ra file JSON** — không cần biết code vẫn làm được.
+> Tài liệu này hướng dẫn từng bước để bạn **tự kiếm Model 3D trên mạng**, **tự dựng tay từng căn phòng (`Room_01`..`Room_10`)**, **thay hình dáng 7 vật thể gameplay**, và **kéo thả vị trí xuất thẳng ra file JSON** - không cần biết code vẫn làm được.
 
 ---
 
@@ -25,7 +25,7 @@
    - Từ khóa hay cho game cổ điển: `Medieval`, `Dungeon`, `Victorian`, `Library`, `Vintage`, `Steampunk`, `Old Room`, `Modular`.
 2. **Sketchfab / Poly Pizza / Quaternius / Kenney** (lọc giấy phép **CC0** hoặc **CC-BY**, ưu tiên định dạng `.fbx`):
    - Tải `.fbx` kèm thư mục texture ảnh (`.png`/`.jpg`) rồi đưa vào `Assets/_Project/Art/Models/<TenGoi>/` trong Unity.
-   - **Lưu ý định dạng `.glb` / `.gltf`:** Unity không mở sẵn `.glb/.gltf` mặc định — nếu dùng 2 định dạng này cần cài thêm gói **glTFast** (`com.unity.cloud.gltfast`) trong `Window → Package Manager`, còn `.fbx` dùng được trực tiếp không cần cài thêm gì.
+   - **Lưu ý định dạng `.glb` / `.gltf`:** Unity không mở sẵn `.glb/.gltf` mặc định - nếu dùng 2 định dạng này cần cài thêm gói **glTFast** (`com.unity.cloud.gltfast`) trong `Window → Package Manager`, còn `.fbx` dùng được trực tiếp không cần cài thêm gì.
    - **Lưu ý bản quyền `CC-BY`:** Nếu dùng model giấy phép `CC-BY` (Creative Commons Attribution), bắt buộc phải có mục **Credits** ghi rõ tên tác giả & nguồn trong `README.md` / Báo cáo / màn hình Credits của game.
    - **Mẹo quan trọng cho `.fbx` ngoài:** Bấm vào file `.fbx` trong Unity → ở bảng **Inspector** bên phải → tab **Model** → tick vào ô **`Generate Colliders`** rồi bấm **Apply** để model tự có va chạm đứng được/chặn tường được!
 
@@ -73,7 +73,7 @@ Các script của game (`AtmView`, `DoorView`, `DroneView`, `KeycardView`...) g�
    - Mở Prefab → giữ nguyên `ATM_Prefab` (có `AtmView`), `ScreenCanvas`/`ScreenPanel`/`ScreenText`.
    - Thay mesh thân máy ATM bên trong bằng model trụ cổ / bàn cơ khí của bạn. Kéo ô `ColorBeacon` (đèn báo màu) lên vị trí dễ thấy hoặc gán MeshRenderer của phần phát sáng vào ô `Accent Renderer` trên `AtmView`.
 2. **`Door_Prefab.prefab` (Cửa thoát hiểm):**
-   - Giữ nguyên `Door_Prefab` (có `DoorView`) — script này tự trượt cả Prefab lên cao `2.8m` (`_openSlideHeight`) khi mở khóa. Chỉ cần thay mesh cánh cửa con bên trong (đảm bảo có `Collider` để chặn người chơi khi chưa mở!).
+   - Giữ nguyên `Door_Prefab` (có `DoorView`) - script này tự trượt cả Prefab lên cao `2.8m` (`_openSlideHeight`) khi mở khóa. Chỉ cần thay mesh cánh cửa con bên trong (đảm bảo có `Collider` để chặn người chơi khi chưa mở!).
 3. **`ClueBoard_Prefab.prefab` (Bảng gợi ý / Vật ghi chép Lore):**
    - Giữ nguyên `ClueBoard_Prefab` (`ClueBoardView`) và `ClueCanvas`/`ClueText`. Có thể đổi `BoardMesh` thành tờ giấy da, bảng gỗ hay cuốn sách mở trên bệ.
 4. **`Keycard_Prefab.prefab` (Vật mở khóa):**

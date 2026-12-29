@@ -1,4 +1,4 @@
-# GAME_DESIGN_FOR_LORE — Bản Tóm Tắt Lối Chơi & Cấu Trúc 10 Phòng (Dùng để viết Lore cùng Claude)
+# GAME_DESIGN_FOR_LORE - Bản Tóm Tắt Lối Chơi & Cấu Trúc 10 Phòng (Dùng để viết Lore cùng Claude)
 
 > **Cách dùng file này:** Gửi thẳng nội dung file này cho Claude kèm ý tưởng bối cảnh bạn muốn (ví dụ: biệt thự cổ, tháp đồng hồ, hầm lưu trữ, phòng thí nghiệm bỏ hoang...), rồi yêu cầu Claude viết `LoreTitle`, `LoreText` (nhật ký/mảnh giấy) và `ClueText` (manh mối giải đố lồng vào Lore) cho đủ 10 phòng `LV01`–`LV10`.
 
@@ -42,8 +42,8 @@
 | **LV05** | Xuất hiện **Mạch liên kết** (bấm 1 trụ xoay cùng lúc 2 cột) | 3 trụ / 3 cột | Đọc trong `level_05.json` | Cảnh báo 1 trụ đang liên kết dây chuyền với trụ khác |
 | **LV06** | Xuất hiện **hình thứ 4 (`Capsule`)**, kết hợp 1 Khóa + 2 Liên kết | 4 trụ / 4 cột | Đọc trong `level_06.json` | Nhắc sự xuất hiện của biểu tượng thứ 4 (`Capsule`) & cặp liên kết |
 | **LV07** | Có vách ngăn + **2 Bẫy tia** bật/tắt theo chu kỳ | 4 trụ / 4 cột | Đọc trong `level_07.json` | Cảnh báo bẫy tia theo nhịp trong hành lang |
-| **LV08** | Có vách ngăn + **1 Kẻ canh gác (Easy — tuần tra & báo động)** | 4 trụ / 4 cột | Đọc trong `level_08.json` | Cảnh báo kẻ canh gác xuất hiện đầu tiên trong khu vực |
-| **LV09** | **1 Kẻ canh gác (Hard — truy đuổi vòng tường)** + Khóa + Liên kết | 4 trụ / 4 cột | Đọc trong `level_09.json` | Cảnh báo kẻ canh gác biết truy đuổi vòng qua vách ngăn |
+| **LV08** | Có vách ngăn + **1 Kẻ canh gác (Easy - tuần tra & báo động)** | 4 trụ / 4 cột | Đọc trong `level_08.json` | Cảnh báo kẻ canh gác xuất hiện đầu tiên trong khu vực |
+| **LV09** | **1 Kẻ canh gác (Hard - truy đuổi vòng tường)** + Khóa + Liên kết | 4 trụ / 4 cột | Đọc trong `level_09.json` | Cảnh báo kẻ canh gác biết truy đuổi vòng qua vách ngăn |
 | **LV10** | **Phòng cuối:** 5 trụ, 4 hình, 2 Khóa (`KEY_01`, `KEY_02`), 2 Liên kết, 2 Bẫy tia, **2 Kẻ canh gác (1 Easy + 1 Hard)** | 5 trụ / 5 cột | `Sphere, Capsule, Cylinder, Cube, Sphere` | Cao trào kết thúc hành trình + gợi ý `KEY_01 -> Xanh lá`, `KEY_02 -> Cyan`, `Xanh lá <-> Đỏ`, `Tím <-> Vàng` |
 
 ---
@@ -62,4 +62,4 @@ Khi nhờ Claude viết xong, yêu cầu Claude xuất cho từng phòng `LV01`.
 }
 ```
 
-> **Lưu ý:** Sau khi có JSON từ Claude, bạn chỉ cần dán `LevelName`, `LoreTitle`, `LoreText`, `ClueText` vào cả `src/EscapeRoom.Data/Levels/level_XX.json` và `src/EscapeRoom.App/Assets/StreamingAssets/Levels/level_XX.json` (hoặc chạy `./sync-to-unity.ps1` để tự đồng bộ) — **không cần sửa bất kỳ dòng code C# nào!**
+> **Lưu ý:** Sau khi có JSON từ Claude, bạn chỉ cần dán `LevelName`, `LoreTitle`, `LoreText`, `ClueText` vào cả `src/EscapeRoom.Data/Levels/level_XX.json` và `src/EscapeRoom.App/Assets/StreamingAssets/Levels/level_XX.json` (hoặc chạy `./sync-to-unity.ps1` để tự đồng bộ) - **không cần sửa bất kỳ dòng code C# nào!**

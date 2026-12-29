@@ -423,7 +423,7 @@ Mục tiêu của đồ án là xây dựng đồng thời một trò chơi gi�
 \label{sec:c12}
 \textbf{BLACKSITE-09} là trò chơi phiêu lưu giải đố thoát hiểm 3D góc nhìn thứ nhất (hỗ trợ chuyển đổi góc nhìn thứ ba bằng phím \code{[V]}) lấy bối cảnh tại cơ sở nghiên cứu ngầm bị phong tỏa mang tên \emph{Blacksite-09}. Người chơi nhập vai \textbf{Đối tượng 07}, đột ngột tỉnh dậy trong \textbf{Buồng giam số 09} tại Phân khu A1 lúc 03:14 sáng khi lưới điện chính sụt áp làm chốt điện từ buồng giam tự bung, trong khi toàn bộ cổng thoát hiểm của 10 phân khu khóa cứng theo giao thức phong tỏa tự động.
 
-Đồng hành cùng người chơi là \textbf{K.A.I.} (\emph{Knowledge Assistance Interface}) --- trợ lý trí tuệ nhân tạo còn hoạt động trong mạng nội bộ cơ sở. Ngay đầu màn 1, người chơi nhặt điện thoại bộ đàm (\textbf{Walkie-Phone}) để kết nối với K.A.I., hack trạm máy tính nội bộ từng phân khu và lần theo hồ sơ mật do nhân vật ký tên \textbf{K.} để lại. Xuyên suốt 10 phân khu từ Khu Buồng Giam (A1) đến \textbf{Lõi MNEMOS (E2)}, người chơi dần khám phá ra sự thật: chính \textbf{Kỹ sư trưởng Khải (K.)} là Đối tượng 07; ông đã tự nguyện bước vào khoang ngủ đông số 07 để xóa công thức hệ thống thao túng ký ức MNEMOS khỏi đầu mình nhằm ngăn Hội đồng lạm dụng, và để lại K.A.I. dẫn chính mình quay lại tắt hoàn toàn Lõi MNEMOS.
+Đồng hành cùng người chơi là \textbf{K.A.I.} (\emph{Knowledge Assistance Interface}), trợ lý trí tuệ nhân tạo còn hoạt động trong mạng nội bộ cơ sở. Ngay đầu màn 1, người chơi nhặt điện thoại bộ đàm (\textbf{Walkie-Phone}) để kết nối với K.A.I., hack trạm máy tính nội bộ từng phân khu và lần theo hồ sơ mật do nhân vật ký tên \textbf{K.} để lại. Xuyên suốt 10 phân khu từ Khu Buồng Giam (A1) đến \textbf{Lõi MNEMOS (E2)}, người chơi dần khám phá ra sự thật: chính \textbf{Kỹ sư trưởng Khải (K.)} là Đối tượng 07; ông đã tự nguyện bước vào khoang ngủ đông số 07 để xóa công thức hệ thống thao túng ký ức MNEMOS khỏi đầu mình nhằm ngăn Hội đồng lạm dụng, và để lại K.A.I. dẫn chính mình quay lại tắt hoàn toàn Lõi MNEMOS.
 
 \begin{figure}[H]
 \centering
@@ -885,7 +885,7 @@ Cả \code{EscapeRoom.App} (49 Runtime + 6 Editor \code{.cs}) và \code{EscapeRo
 ]
     \node[pkg] (app) at (0, 3.8) {\textbf{EscapeRoom.App (Unity 6 URP)}\\ \scriptsize Bridge, UI, Views, Player, Audio, Input, Pool\\ \scriptsize \textit{49 Runtime + 6 Editor .cs (Composition Root)}};
     \node[pkg] (data) at (-5.9, 1.1) {\textbf{EscapeRoom.Data}\\ \scriptsize JsonLevelLoader, JsonSaveManager,\\ \scriptsize HighScoreBoard, Custom Exceptions\\ \scriptsize \textit{5 .cs (Newtonsoft.Json)}};
-    \node[pkg, fill=gray!6] (core) at (0, -1.9) {\textbf{EscapeRoom.Core (Pure C\# .NET)}\\ \scriptsize Entities, Devices, World, AI, Rules, States, Commands, Interfaces\\ \scriptsize \textit{44 .cs --- 0\% UnityEngine}};
+    \node[pkg, fill=gray!6] (core) at (0, -1.9) {\textbf{EscapeRoom.Core (Pure C\# .NET)}\\ \scriptsize Entities, Devices, World, AI, Rules, States, Commands, Interfaces\\ \scriptsize \textit{44 .cs (0\% UnityEngine)}};
     \node[pkg] (tests) at (5.9, 1.1) {\textbf{EscapeRoom.Core.Tests}\\ \scriptsize xUnit 2.9.3 Suite (44/44 PASS)\\ \scriptsize \textit{7 .cs (7 nhóm Test Doubles)}};
 
     \draw[dep] (app.south west) -- node[fill=white, inner sep=1.5pt, font=\scriptsize] {depends on} (data.north);
@@ -1356,7 +1356,7 @@ Cả 5 nguyên lý SOLID cùng tính thay thế xuyên phân hệ (\emph{Cross-M
 \toprule
 \textbf{Nguyên lý} & \textbf{Quyết định thiết kế trong BLACKSITE-09} & \textbf{Vị trí kiểm chứng thực tế trên mã nguồn} \\
 \midrule
-\textbf{SRP} & Tách rạch ròi trách nhiệm: \codesm{RuleEngine} (đồng hồ/phạt), \codesm{ScoreCalculator} (tính điểm), \codesm{CollisionDetector} (va chạm), \codesm{PuzzleHintSolver} (BFS), \codesm{JsonSaveManager} (I/O) -- không có God Object. & 44 tệp \codesm{Core} phân vào 11 thư mục chuyên trách; mỗi lớp chỉ có một lý do thay đổi. \\
+\textbf{SRP} & Tách rạch ròi trách nhiệm: \codesm{RuleEngine} (đồng hồ/phạt), \codesm{ScoreCalculator} (tính điểm), \codesm{CollisionDetector} (va chạm), \codesm{PuzzleHintSolver} (BFS), \codesm{JsonSaveManager} (I/O), không có God Object. & 44 tệp \codesm{Core} phân vào 11 thư mục chuyên trách; mỗi lớp chỉ có một lý do thay đổi. \\
 \textbf{OCP} & Mở rộng hành vi không sửa lớp cũ: thêm Decorator khóa ATM mới kế thừa \codesm{AtmDecoratorBase}, thêm AI Drone mới kế thừa \codesm{DroneAIStrategyBase}, thêm luật điểm mới thực thi \codesm{IScoringStrategy}. & \codesm{PuzzleDeviceFactory.CreateAtm()}, \codesm{SecurityDrone.SetStrategy()}, \codesm{ScoreCalculator.SetStrategy()}. \\
 \textbf{LSP} {\footnotesize (Cross)} & TV1 (\codesm{GameSession}, \codesm{AStarPathfinder}) gọi đa hình lớp con TV2 qua \codesm{IAtmDevice}, \codesm{IRoomGrid}, \codesm{RoomEntity} không dùng \codesm{is}/\codesm{as} downcast. & Xếp chồng \codesm{Locked(Linked(AtmDevice))} chạy đồng nhất; thay \codesm{RoomGrid} bằng \codesm{MockRoomGrid} trong xUnit. \\
 \textbf{ISP} & Tách nhỏ 13 giao diện chuyên biệt (\codesm{IHudObserver} tách riêng \codesm{IAudioObserver}, \codesm{ILevelRepository} tách riêng \codesm{ISaveStorage}), không có Fat Interface. & \codesm{src/EscapeRoom.Core/Interfaces/CoreInterfaces.cs} (Bảng~\ref{tab:contracts}). \\
@@ -1979,7 +1979,7 @@ Lịch sử đóng góp thực tế trên nhánh \code{main} (Bảng~\ref{tab:gi
 \midrule
 Tài khoản đóng góp Git & \codesm{jackOfNoneTrade} & \codesm{Nguyen Tien Dung} & Nhánh \codesm{main} đồng bộ cục bộ tại \codesm{BTL\_OOP\_Nhom63\_\allowbreak BLACKSITE09} \\
 Thời gian \& Số commits & 10+ trên \codesm{main} (17+ toàn nhánh) & 30+ trên \codesm{main} (18+ non-merge) & \textbf{40+ commits \codesm{main}} (\textbf{50+} toàn nhánh) từ 27/11 đến 29/12/2026 ($\ge$ \textbf{3 tuần}). \\
-\codesm{git blame} Lõi OOP (\codesm{Core + Data + Tests}, 56 \codesm{.cs}) & \textbf{3.446 dòng (44,9\%)} & \textbf{4.233 dòng (55,1\%)} & Tổng 7.679 dòng mã logic thuần C\# -- đạt chuẩn cân đối 40--60\%. \\
+\codesm{git blame} Lõi OOP (\codesm{Core + Data + Tests}, 56 \codesm{.cs}) & \textbf{3.446 dòng (44,9\%)} & \textbf{4.233 dòng (55,1\%)} & Tổng 7.679 dòng mã logic thuần C\#, đạt chuẩn cân đối 40--60\%. \\
 Tầng \codesm{App/Scripts} (49 RT + 6 Editor \codesm{.cs}) & Hoàn thiện Stage 1--3B \& Editor Builders & Dựng nền 2 Scenes, Prefabs, Views/UI & Tách sạch \codesm{.gitignore}: \textbf{0} tệp \codesm{Library/}, \codesm{Temp/}, \codesm{bin/}, \codesm{obj/}. \\
 \bottomrule
 \end{tabularx}

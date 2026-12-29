@@ -1,6 +1,6 @@
-# BLACKSITE-09 — Bản đồ Kiến trúc, Luật chơi & Cài đặt (As-Built)
+# BLACKSITE-09 - Bản đồ Kiến trúc, Luật chơi & Cài đặt (As-Built)
 
-Tài liệu tóm tắt một trang đối chiếu giữa **Luật chơi ↔ Mã nguồn 3 tầng ↔ Bộ kiểm thử xUnit** cho đồ án **BLACKSITE-09 (Escape Room 3D)** — **MI4090, Nhóm 63**, xây dựng trên **Unity 6 (`6000.3.29f1` URP)** và **.NET (`netstandard2.1` + `net10.0`)**.
+Tài liệu tóm tắt một trang đối chiếu giữa **Luật chơi ↔ Mã nguồn 3 tầng ↔ Bộ kiểm thử xUnit** cho đồ án **BLACKSITE-09 (Escape Room 3D)** - **MI4090, Nhóm 63**, xây dựng trên **Unity 6 (`6000.3.29f1` URP)** và **.NET (`netstandard2.1` + `net10.0`)**.
 
 - Báo cáo học thuật đầy đủ (47 trang): [BTL_OOP_Nhom63_BLACKSITE09_BaoCao.pdf](latex_report/BTL_OOP_Nhom63_BLACKSITE09_BaoCao.pdf)
 - Slide bảo vệ & Video demo: [Presentation/README.md](Presentation/README.md)
@@ -12,9 +12,9 @@ Tài liệu tóm tắt một trang đối chiếu giữa **Luật chơi ↔ Mã 
 
 | Tầng | Đường dẫn | Target / Công nghệ | Quy mô hiện tại | Trách nhiệm chính |
 | :--- | :--- | :--- | :---: | :--- |
-| **Tầng 1 — Core** | `src/EscapeRoom.Core/` | `netstandard2.1` (0% `UnityEngine`) | 44 `.cs` (5.036 dòng) | State Machine, Command, RuleEngine, Scoring Strategy, A* + Drone FSM/Strategy, Factory Method + Decorator, Swept AABB Collision, BFS Hint Solver |
-| **Tầng 2 — Data** | `src/EscapeRoom.Data/` | `netstandard2.1`, `Newtonsoft.Json 13.0.4` | 5 `.cs` (693 dòng) + 11 JSON | `JsonLevelLoader`, `JsonSaveManager`, `HighScoreBoard`, ngoại lệ `InvalidLevelDataException` & `SaveCorruptedException`, dữ liệu `level_01..10.json` & `config.json` |
-| **Tầng 3 — App** | `src/EscapeRoom.App/` | Unity `6000.3.29f1` URP | 55 `.cs` (30.299 dòng) + 10 Room Prefab | Composition Root (`GameplayController`), 2 Scene (`Scene_MainMenu`, `Scene_Gameplay`), HUD, Walkie-Phone, Computer Hologram, Admin Console, 3D Views, Audio, VFX Pool |
+| **Tầng 1 - Core** | `src/EscapeRoom.Core/` | `netstandard2.1` (0% `UnityEngine`) | 44 `.cs` (5.036 dòng) | State Machine, Command, RuleEngine, Scoring Strategy, A* + Drone FSM/Strategy, Factory Method + Decorator, Swept AABB Collision, BFS Hint Solver |
+| **Tầng 2 - Data** | `src/EscapeRoom.Data/` | `netstandard2.1`, `Newtonsoft.Json 13.0.4` | 5 `.cs` (693 dòng) + 11 JSON | `JsonLevelLoader`, `JsonSaveManager`, `HighScoreBoard`, ngoại lệ `InvalidLevelDataException` & `SaveCorruptedException`, dữ liệu `level_01..10.json` & `config.json` |
+| **Tầng 3 - App** | `src/EscapeRoom.App/` | Unity `6000.3.29f1` URP | 55 `.cs` (30.299 dòng) + 10 Room Prefab | Composition Root (`GameplayController`), 2 Scene (`Scene_MainMenu`, `Scene_Gameplay`), HUD, Walkie-Phone, Computer Hologram, Admin Console, 3D Views, Audio, VFX Pool |
 | **Kiểm thử** | `tests/EscapeRoom.Core.Tests/` | `net10.0`, xUnit `2.9.3` | 7 `.cs` (1.950 dòng) | 44 ca test tự động kiểm chứng cả tầng `Core` lẫn tầng `Data` + Test Doubles cô lập TV1/TV2 |
 
 ---

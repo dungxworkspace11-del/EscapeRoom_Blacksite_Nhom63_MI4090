@@ -42,7 +42,7 @@ Tài liệu này mô tả chi tiết phần việc của **Thành viên 1 (TV1)*
 3. **Công thức tính điểm chiến thắng (`IScoringStrategy`)**:
    - **`StandardScoringStrategy`**:
      $$\text{ClearScore} = \max(0, \text{BaseClearScore}) + \text{round}(\max(0, t_{\text{rem}}) \cdot \max(0, w_t)) + \text{StepBonus}$$
-   - **`TimeBonusScoringStrategy`** (ưu tiên tốc độ — nhân `1.5f` phần thưởng thời gian):
+   - **`TimeBonusScoringStrategy`** (ưu tiên tốc độ - nhân `1.5f` phần thưởng thời gian):
      $$\text{ClearScore} = \max(0, \text{BaseClearScore}) + \text{round}(\max(0, t_{\text{rem}}) \cdot \max(0, w_t) \cdot 1.5) + \text{StepBonus}$$
    - Trong đó $\text{StepBonus} = \max(0, \text{OptimalStepBonus})$ nếu `optimalStepCount > 0 && stepCount <= optimalStepCount`, ngược lại bằng `0`.
 
@@ -173,7 +173,7 @@ FUNCTION FindPath(grid: IRoomGrid, start: GridCoord, goal: GridCoord) -> List<Gr
 | Trạng thái hiện tại | Tập trạng thái đích hợp lệ (`TransitionTable`) | Chuyển trạng thái bị chặn (ví dụ) |
 | :--- | :--- | :--- |
 | `Patrol` | `{ Alert }` | Cấm nhảy cóc `Patrol -> Chase`, `Patrol -> Return` |
-| `Alert` | `{ Chase, Return, Patrol }` | — |
+| `Alert` | `{ Chase, Return, Patrol }` | - |
 | `Chase` | `{ Return, Alert }` | Cấm nhảy trực tiếp `Chase -> Patrol` |
 | `Return` | `{ Patrol, Alert }` | Cấm nhảy trực tiếp `Return -> Chase` |
 
@@ -200,8 +200,8 @@ FUNCTION FindPath(grid: IRoomGrid, start: GridCoord, goal: GridCoord) -> List<Gr
 ## 6. Ghi chú chuẩn bị Vấn đáp phần TV1 ($\Delta$ Nhiễu loạn & $W$ Đánh đổi Pattern)
 
 ### 6.1. Kịch bản $\Delta$ (Mở rộng / Nhiễu loạn trực tiếp trên code)
-1. **Live OCP 3 phút — Thêm chiến lược Drone mới không sửa `SecurityDrone`**:
-   - Tạo lớp `AggressivePatrolStrategy : DroneAIStrategyBase` override `EvaluateAlert`, `EvaluateChase`, `GetEffectiveSpeed` (ví dụ tốc độ tuần tra `1.3x` và truy đuổi ngay khi phát hiện), rồi truyền vào `session.SetAllDronesStrategy(new AggressivePatrolStrategy())` — không cần sửa bất kỳ dòng nào trong `SecurityDrone` hay `GameSession`.
+1. **Live OCP 3 phút - Thêm chiến lược Drone mới không sửa `SecurityDrone`**:
+   - Tạo lớp `AggressivePatrolStrategy : DroneAIStrategyBase` override `EvaluateAlert`, `EvaluateChase`, `GetEffectiveSpeed` (ví dụ tốc độ tuần tra `1.3x` và truy đuổi ngay khi phát hiện), rồi truyền vào `session.SetAllDronesStrategy(new AggressivePatrolStrategy())` - không cần sửa bất kỳ dòng nào trong `SecurityDrone` hay `GameSession`.
 2. **Thay đổi hệ số cân bằng game ngoài code**:
    - Sửa `src/EscapeRoom.Data/Config/config.json` (ví dụ tăng `DroneCatchPenaltySeconds` hoặc `HintPenaltyScore`), chạy lại `sync-to-unity.ps1` mà không cần biên dịch lại `EscapeRoom.Core.dll`.
 3. **Thay đổi chiến lược tính điểm tại runtime**:

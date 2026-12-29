@@ -1,4 +1,4 @@
-# Ma trận Truy vết Kiểm thử, Mutation Check, Bug Log & Playtest — Phần TV1
+# Ma trận Truy vết Kiểm thử, Mutation Check, Bug Log & Playtest - Phần TV1
 
 Tài liệu kiểm định chất lượng phần việc **Thành viên 1 (TV1)** cho bộ test tự động `tests/EscapeRoom.Core.Tests` (`net10.0`, xUnit `2.9.3`) và quy trình Playtest trên Unity `6000.3.29f1`.
 
@@ -20,7 +20,7 @@ Tài liệu kiểm định chất lượng phần việc **Thành viên 1 (TV1)*
 
 ---
 
-## 2. Ma trận Truy vết Kiểm thử (Test Traceability Matrix — TV1: 24 ca)
+## 2. Ma trận Truy vết Kiểm thử (Test Traceability Matrix - TV1: 24 ca)
 
 | TC-ID | Luật / Use Case | Lớp & Hàm kiểm thử | Kỹ thuật thiết kế | Phương thức Test (`tests/EscapeRoom.Core.Tests`) | Kết quả |
 | :--- | :--- | :--- | :--- | :--- | :---: |
@@ -66,7 +66,7 @@ Tài liệu kiểm định chất lượng phần việc **Thành viên 1 (TV1)*
 
 ---
 
-## 4. Kết quả Kiểm chứng Đột biến Trực tiếp (Live Mutation Check — Khóa 4)
+## 4. Kết quả Kiểm chứng Đột biến Trực tiếp (Live Mutation Check - Khóa 4)
 
 Để chứng minh bộ test không phải test hình thức (Assertion-free / luôn xanh), đã tiêm thử 3 đột biến vào logic TV1, chạy `dotnet test EscapeRoom.sln --no-build` xác nhận bộ test phát hiện FAIL đỏ, sau đó hoàn tác sạch nguyên trạng:
 

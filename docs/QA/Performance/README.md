@@ -40,7 +40,7 @@ Ngân sách khung hình mục tiêu ở **60 FPS** là **`16.67 ms/frame`** (`10
 
 ### 3.1. `GameSession_LV10_Normal` (1,800 ticks `FixedUpdate` = 30 giây ở 60 Hz)
 - **Thiết lập:** Chạy màn chơi nặng nhất `LV10` (`level_10.json`: lưới `18×18`, 2 Drone gồm `DRONE_PATROL` chiến lược `Easy` và `DRONE_CHASE` chiến lược `Hard` dùng A*, 2 cụm Laser luân phiên `LASER_01`/`LASER_02`, 5 máy ATM có Decorator khóa/liên kết, 2 thẻ từ `KEY_01`/`KEY_02`, gắn Observer HUD và Audio). Nhân vật di chuyển liên tục qua hành lang, vùng ATM, tia Laser và vùng phát hiện của Drone (`590/1,800` ticks Drone ở trạng thái `Chase`, phát sinh `26` sự kiện âm thanh và `1,810` sự kiện cập nhật HUD Timer).
-- **Đánh giá:** `p95 = 0.0293 ms` và `max = 0.1754 ms` — chỉ chiếm **0.18%** ngân sách khung hình `16.67 ms` (dư địa ~569× cho Unity rendering và vật lý). Không có bất kỳ vi phạm nào đối với bất biến `RemainingTime >= 0`, `Score >= 0` hay tọa độ hữu hạn của Drone (`0` vi phạm).
+- **Đánh giá:** `p95 = 0.0293 ms` và `max = 0.1754 ms` - chỉ chiếm **0.18%** ngân sách khung hình `16.67 ms` (dư địa ~569× cho Unity rendering và vật lý). Không có bất kỳ vi phạm nào đối với bất biến `RemainingTime >= 0`, `Score >= 0` hay tọa độ hữu hạn của Drone (`0` vi phạm).
 
 ### 3.2. `GameSession_LV10_Endurance` (36,000 ticks `FixedUpdate` = 10 phút mô phỏng ở 60 Hz)
 - **Thiết lập:** Mô phỏng liên tục 10 phút ở 60 Hz trên `LV10` (tự động `StartLevel("LV10")` sạch khi phiên hết giờ về `GameOver`, tổng cộng `11` lần khởi động lại màn chơi; ghi nhận `8,614` ticks Drone truy đuổi bằng A*). Thời gian đồng hồ tường gồm cả 11 lần nạp lại màn là `478.81 ms`; riêng 36,000 ticks `FixedUpdate` tốn tổng `443.7031 ms`.
@@ -51,16 +51,16 @@ Ngân sách khung hình mục tiêu ở **60 FPS** là **`16.67 ms/frame`** (`10
 
 ### 3.3. `AStar_Grid_Pathfinding` (2,000 truy vấn `AStarPathfinder.FindPath`)
 - **Thiết lập:** 2,000 cặp tọa độ đi được có khoảng cách Manhattan $\ge 6$ trên các bản đồ lưới `18×18` thực tế của `LV08`, `LV09`, `LV10` (với vách ngăn kính và hành lang hẹp). Độ dài đường đi trung bình đạt `16.52` ô.
-- **Đánh giá:** `p95 = 0.0246 ms`, `p99 = 0.0345 ms` (**0.15%** khung hình 60 FPS). Toàn bộ 2,000 đường đi đều vượt qua kiểm tra tính hợp lệ (liên tiếp bước Manhattan = 1, mọi ô đều đi được, đúng điểm đầu và điểm đích). Cấp phát trung bình `15.2 KB/lần` do khởi tạo `MinHeap`, `Dictionary` và `HashSet` mới mỗi lần tìm đường — hoàn toàn an toàn vì `LV10` chỉ có 1–2 Drone và chỉ tính A* khi ở trạng thái `Chase`/`Return`.
+- **Đánh giá:** `p95 = 0.0246 ms`, `p99 = 0.0345 ms` (**0.15%** khung hình 60 FPS). Toàn bộ 2,000 đường đi đều vượt qua kiểm tra tính hợp lệ (liên tiếp bước Manhattan = 1, mọi ô đều đi được, đúng điểm đầu và điểm đích). Cấp phát trung bình `15.2 KB/lần` do khởi tạo `MinHeap`, `Dictionary` và `HashSet` mới mỗi lần tìm đường - hoàn toàn an toàn vì `LV10` chỉ có 1–2 Drone và chỉ tính A* khi ở trạng thái `Chase`/`Return`.
 
 ### 3.4. `BFS_HintSolver_All10Levels` (200 lượt quét × 10 màn = 2,000 lần `PuzzleHintSolver.Solve`)
 - **Thiết lập:** Giải lại toàn bộ 10 màn chơi thực `LV01`..`LV10` nạp từ JSON 200 lần liên tiếp, đồng thời mô phỏng chạy lại chuỗi `AtmSequence` để kiểm chứng tổ hợp đích đạt khớp 100%.
 - **Số bước tối ưu xác nhận trên cả 10 màn:**
   - `LV01: 3`, `LV02: 3`, `LV03: 5`, `LV04: 5`, `LV05: 3`, `LV06: 6`, `LV07: 8`, `LV08: 8`, `LV09: 5`, `LV10: 10`.
-- **Đánh giá:** `mean = 0.0689 ms`, `p95 = 0.2770 ms` (chịu chi phối bởi `LV10` có không gian trạng thái lớn nhất $4^5 = 1,024$ trạng thái), `max = 0.4148 ms` — chỉ bằng **1.66%** ngân sách một khung hình `16.67 ms`, và trên thực tế hàm này chỉ chạy theo yêu cầu khi người chơi bấm phím gợi ý `[H]` hoặc lúc khởi tạo màn chơi.
+- **Đánh giá:** `mean = 0.0689 ms`, `p95 = 0.2770 ms` (chịu chi phối bởi `LV10` có không gian trạng thái lớn nhất $4^5 = 1,024$ trạng thái), `max = 0.4148 ms` - chỉ bằng **1.66%** ngân sách một khung hình `16.67 ms`, và trên thực tế hàm này chỉ chạy theo yêu cầu khi người chơi bấm phím gợi ý `[H]` hoặc lúc khởi tạo màn chơi.
 
 ### 3.5. `SweptAABB_Collision_Stress` (10,000 lượt `CollisionDetector.EvaluateFrame`)
-- **Thiết lập:** Đẩy tải 10,000 bước va chạm tốc độ cao (quãng nhảy `8–16` đơn vị mỗi bước để ép thử chống xuyên vật thể — anti-tunneling) trên `LV10` khi cả 2 tia Laser đang bật, đi xuyên qua `LASER_01`, `LASER_02`, thẻ từ và hạ cánh vào vùng kích hoạt của 5 máy ATM.
+- **Thiết lập:** Đẩy tải 10,000 bước va chạm tốc độ cao (quãng nhảy `8–16` đơn vị mỗi bước để ép thử chống xuyên vật thể - anti-tunneling) trên `LV10` khi cả 2 tia Laser đang bật, đi xuyên qua `LASER_01`, `LASER_02`, thẻ từ và hạ cánh vào vùng kích hoạt của 5 máy ATM.
 - **Đánh giá:** `p50 = 0.0007 ms` (`0.7 µs`), `p95 = 0.0010 ms` (`1.0 µs`, tức **0.006%** khung hình 60 FPS), cấp phát rất thấp (`417.34 B/op`). Phát hiện chính xác 100% (`8,334/8,334` lần cắt Laser, `8,334/8,334` lần chạm vùng ATM, `0` lỗi xuyên tia).
 
 ### 3.6. `Json_SaveLoad_RoundTrip_LV10` (500 chu kỳ `JsonSaveManager.Save` + `Load`)

@@ -59,4 +59,4 @@ Toàn bộ quá trình kiểm chứng được chạy trên **bản sao cô lậ
 
 - Cả **8/8 đột biến** bao phủ các thành phần cốt lõi của cả TV1 (bất biến thời gian, A* tránh vật cản, bảng chuyển trạng thái FSM, chiến lược tính điểm Strategy) và TV2 (Swept AABB Slab Method, BFS tìm đường giải đố, Decorator khóa thẻ từ ATM, xử lý ngoại lệ JSON Save) đều bị bộ kiểm thử xUnit phát hiện và kết thúc với mã lỗi `process_exit = 1`.
 - Không ghi nhận đột biến sống sót (**0/8 Survived**) trong tập 8 đột biến mục tiêu.
-- Riêng nhóm đột biến biên `M1` (`RuleEngine.TickTimer`), `M5` (`CollisionDetector.UpdateAxisSlab`) và `M8` (`JsonSaveManager.ReadAndDeserialize`) hiện chỉ có đúng **1 ca test** tiêu diệt trực tiếp — đây là điểm cần duy trì nghiêm ngặt khi tái cấu trúc test để tránh giảm năng lực bắt lỗi hồi quy.
+- Riêng nhóm đột biến biên `M1` (`RuleEngine.TickTimer`), `M5` (`CollisionDetector.UpdateAxisSlab`) và `M8` (`JsonSaveManager.ReadAndDeserialize`) hiện chỉ có đúng **1 ca test** tiêu diệt trực tiếp - đây là điểm cần duy trì nghiêm ngặt khi tái cấu trúc test để tránh giảm năng lực bắt lỗi hồi quy.

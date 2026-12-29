@@ -1,6 +1,6 @@
-# Git và Hồ sơ Bàn giao — `BTL_OOP_Nhom63_BLACKSITE09`
+# Git và Hồ sơ Bàn giao - `BTL_OOP_Nhom63_BLACKSITE09`
 
-Tài liệu tổng hợp toàn bộ hồ sơ bàn giao đồ án môn **Lập trình hướng đối tượng (MI4090)** — lớp `174374-MI4090`, **Nhóm 63**, GVHD: **TS. Trần Ngọc Thăng**.
+Tài liệu tổng hợp toàn bộ hồ sơ bàn giao đồ án môn **Lập trình hướng đối tượng (MI4090)** - lớp `174374-MI4090`, **Nhóm 63**, GVHD: **TS. Trần Ngọc Thăng**.
 
 ---
 

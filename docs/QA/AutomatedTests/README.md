@@ -1,4 +1,4 @@
-# Kiểm thử Tự động (Automated Tests — xUnit 2.9.3)
+# Kiểm thử Tự động (Automated Tests - xUnit 2.9.3)
 
 Bộ kiểm thử tự động nằm tại `tests/EscapeRoom.Core.Tests/` (`net10.0`, xUnit `2.9.3`), kiểm chứng trực tiếp cả tầng **Core** (`src/EscapeRoom.Core`) và tầng **Data** (`src/EscapeRoom.Data`) mà không cần mở Unity Editor.
 

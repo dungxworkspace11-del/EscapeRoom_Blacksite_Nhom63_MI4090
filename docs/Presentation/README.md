@@ -1,6 +1,6 @@
-# Tài liệu Trình bày & Video Demo — BLACKSITE-09 (Nhóm 63)
+# Tài liệu Trình bày & Video Demo - BLACKSITE-09 (Nhóm 63)
 
-Thư mục lưu trữ trực tiếp sản phẩm trình bày bảo vệ đồ án môn **MI4090 — Lập trình hướng đối tượng**:
+Thư mục lưu trữ trực tiếp sản phẩm trình bày bảo vệ đồ án môn **MI4090 - Lập trình hướng đối tượng**:
 
 | Tệp | Nội dung | Dung lượng | Kênh bàn giao |
 | :--- | :--- | :---: | :---: |

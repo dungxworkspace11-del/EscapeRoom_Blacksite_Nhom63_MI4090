@@ -1,14 +1,14 @@
 # Ma trận Kiểm chứng 10 Màn chơi & Phiếu Playtest Thủ công (15 Kịch bản)
 
 - **Phiếu CSV dùng cho Excel / kiểm chéo trên Unity:** [playtest-15.csv](playtest-15.csv) (`15` kịch bản: `PT-01..PT-10` cho toàn bộ 10 màn `LV01..LV10` + `PT-11..PT-15` cho 5 luồng UX trọng yếu).
-- **Trạng thái nghiệm thu thủ công hiện tại:** **0/15 lượt được người chơi điền tay** — toàn bộ 4 cột thủ công (`Nguoi_choi`, `Ngay_gio`, `Quan_sat_thuc_te`, `Ket_qua_thu_cong`) trong [playtest-15.csv](playtest-15.csv) được giữ trống trung thực để thành viên nhóm tự chạy và điền trên Unity `6000.3.29f1` (`Scene_MainMenu.unity` -> `Scene_Gameplay.unity`) hoặc bản build Windows `Builds/BLACKSITE09_Win64/BLACKSITE09.exe`.
+- **Trạng thái nghiệm thu thủ công hiện tại:** **0/15 lượt được người chơi điền tay** - toàn bộ 4 cột thủ công (`Nguoi_choi`, `Ngay_gio`, `Quan_sat_thuc_te`, `Ket_qua_thu_cong`) trong [playtest-15.csv](playtest-15.csv) được giữ trống trung thực để thành viên nhóm tự chạy và điền trên Unity `6000.3.29f1` (`Scene_MainMenu.unity` -> `Scene_Gameplay.unity`) hoặc bản build Windows `Builds/BLACKSITE09_Win64/BLACKSITE09.exe`.
 - **Đối chiếu checklist 8 kịch bản gốc TV1 (`PT-TV1-01..08`):** [TestTraceability_And_BugLog.md](../TestTraceability_And_BugLog.md#5-danh-sách-8-ca-playtest-thủ-công-trên-unity-editor-scene_mainmenu--scene_gameplay).
 
 ---
 
 ## 1. Bảng Kiểm chứng Tự động Toàn bộ 10 Màn JSON (Core + `PuzzleHintSolver` BFS)
 
-Toàn bộ 10 tệp `src/EscapeRoom.Data/Levels/level_01.json` .. `level_10.json` đã được kiểm chứng thực tế qua `JsonLevelLoader`, `RoomLevel`, `RoomGrid` và `PuzzleHintSolver.SolveForLevel(..., ignoreLockedState: true)` tại commit `d238f9f` (tương ứng ca tích hợp `PuzzleHintSolverTests.Integration_AllTenJsonLevels_LoadValidHaveWalkableWaypointsAndSolvedByBfs` — **10/10 PASS**):
+Toàn bộ 10 tệp `src/EscapeRoom.Data/Levels/level_01.json` .. `level_10.json` đã được kiểm chứng thực tế qua `JsonLevelLoader`, `RoomLevel`, `RoomGrid` và `PuzzleHintSolver.SolveForLevel(..., ignoreLockedState: true)` tại commit `d238f9f` (tương ứng ca tích hợp `PuzzleHintSolverTests.Integration_AllTenJsonLevels_LoadValidHaveWalkableWaypointsAndSolvedByBfs` - **10/10 PASS**):
 
 | Màn | Tên phân khu (`RoomPrefab`) | Thời gian | Lưới | Cột × Hình (Không gian) | ATM (Khóa / Liên kết / Chồng) | Thẻ từ | Laser | Drone (Chế độ / Waypoint đi được) | Số bước BFS tối ưu | Chuỗi bấm ATM ngắn nhất (BFS thực thi mở cửa 100%) |
 | :--- | :--- | ---: | :---: | :---: | :---: | ---: | ---: | :---: | ---: | :--- |
@@ -43,4 +43,4 @@ Toàn bộ 10 tệp `src/EscapeRoom.Data/Levels/level_01.json` .. `level_10.json
 
 1. Mở dự án `src/EscapeRoom.App` bằng Unity `6000.3.29f1` (bắt đầu từ `Assets/_Project/Scenes/Scene_MainMenu.unity`) hoặc chạy bản build `Builds/BLACKSITE09_Win64/BLACKSITE09.exe`.
 2. Thực hiện lần lượt `PT-01..PT-15` trong [playtest-15.csv](playtest-15.csv) và điền trung thực 4 cột cuối: `Nguoi_choi`, `Ngay_gio`, `Quan_sat_thuc_te`, `Ket_qua_thu_cong` (`Dat` / `Khong dat`).
-3. Cột `Core_Data_Check` chỉ phản ánh phần logic thuần C# và dữ liệu JSON đã kiểm chứng tự động — **không thay thế** việc quan sát đồ họa 3D URP, âm thanh không gian, góc nhìn FPS và thao tác UI của người chơi thật.
+3. Cột `Core_Data_Check` chỉ phản ánh phần logic thuần C# và dữ liệu JSON đã kiểm chứng tự động - **không thay thế** việc quan sát đồ họa 3D URP, âm thanh không gian, góc nhìn FPS và thao tác UI của người chơi thật.

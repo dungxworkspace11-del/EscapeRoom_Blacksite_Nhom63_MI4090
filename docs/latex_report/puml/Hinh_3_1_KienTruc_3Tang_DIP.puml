@@ -1,0 +1,44 @@
+@startuml Hinh_3_1_KienTruc_3Tang_DIP
+' Hinh 3.1 - So do Goi (Package Diagram) Kien truc 3 tang & DIP
+skinparam backgroundColor #FFFFFF
+skinparam dpi 160
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 6
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 1.3
+skinparam nodesep 36
+skinparam ranksep 38
+top to bottom direction
+
+package "EscapeRoom.App (Unity 6 URP — 49 Runtime + 6 Editor .cs)" as APP #FFFFFF;line:0F172A {
+  rectangle "<b>Bridge & Composition Root</b>\nGameplayController, SaveSlotRegistry,\nCompanionDirector, AdminModeService\n---\n<b>Views, UI, Input, Audio & Pool</b>\nHudView, MainMenuController, UnityInputAdapter,\nAudioManager, VfxPool, 10 View 3D" as APPBOX #FFFFFF;line:475569
+}
+
+together {
+  package "EscapeRoom.Data\n(5 .cs + 11 JSON)" as DATA #FFFFFF;line:0F172A {
+    rectangle "JsonLevelLoader, JsonSaveManager,\nHighScoreBoard\nInvalidLevelDataException,\nSaveCorruptedException" as DATABOX #FFFFFF;line:475569
+  }
+
+  package "EscapeRoom.Core.Tests\n(7 .cs — xUnit 2.9.3)" as TESTS #FFFFFF;line:0F172A {
+    rectangle "44/44 Automated Tests PASS\n(30 Unit + 8 Int + 6 Reg)\n7 nhóm Test Doubles\n(Tv1TestDoubles.cs)" as TESTBOX #FFFFFF;line:475569
+  }
+}
+
+package "EscapeRoom.Core (Pure C# .NET Standard 2.1 — 44 .cs, 0% UnityEngine)" as CORE #F8FAFC;line:0F172A {
+  rectangle "<b>Interfaces & Contracts (12 + IScoringStrategy)</b>\nIInputProvider, IHudObserver, IAudioObserver, ILevelRepository,\nISaveStorage, IHighScoreStorage, IRoomGrid, IAtmDevice\n---\n<b>Domain Entities, Rules, AI, Collision & Solver</b>\nGameSession, RuleEngine, GameStateMachine, SecurityDrone, AStarPathfinder,\nRoomLevel, AtmDevice, Decorators, CollisionDetector, PuzzleHintSolver" as COREBOX #FFFFFF;line:334155
+}
+
+APP -down..> DATA : " JSON I/O"
+APP -down..> CORE : " thực thi IInput, IHud, IAudio"
+DATA -down..> CORE : " thực thi ILevelRepo, ISave, IHighScore"
+TESTS -down..> CORE : " kiểm thử Headless"
+TESTS -left..> DATA : " Save/Load & Exceptions"
+
+legend bottom center
+  <i>Nguyên tắc DIP: Phụ thuộc đi một chiều về EscapeRoom.Core • 0% using UnityEngine trong Core/Data • 0 Circular Dependency.</i>
+endlegend
+
+@enduml

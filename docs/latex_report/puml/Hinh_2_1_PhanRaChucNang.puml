@@ -1,0 +1,46 @@
+@startuml Hinh_2_1_PhanRaChucNang
+' Hinh 2.1 - So do Phan ra Chuc nang 3 muc he thong BLACKSITE-09
+skinparam backgroundColor #FFFFFF
+skinparam dpi 220
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam padding 6
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 1.3
+skinparam nodesep 26
+skinparam ranksep 34
+top to bottom direction
+
+rectangle "<b>HỆ THỐNG TRÒ CHƠI PHIÊU LƯU GIẢI ĐỐ 3D BLACKSITE-09</b>" as ROOT #F1F5F9;line:0F172A;text:0F172A
+
+rectangle "<b>1. Phiên & Vòng đời</b>" as S1 #F8FAFC;line:1E293B
+rectangle "<b>2. Giải đố & Thiết bị</b>" as S2 #F8FAFC;line:1E293B
+rectangle "<b>3. An ninh & AI</b>" as S3 #F8FAFC;line:1E293B
+rectangle "<b>4. Tương tác & HUD</b>" as S4 #F8FAFC;line:1E293B
+rectangle "<b>5. Lưu trữ & Admin</b>" as S5 #F8FAFC;line:1E293B
+
+rectangle "1.1 Menu chính & Portal\n1.2 GameStateMachine (5 pha)\n1.3 Đồng hồ, Điểm & Airlock 1–10" as L1 #FFFFFF;line:475569
+rectangle "2.1 Xoay ShapeSlot & AtmDevice\n2.2 Decorator Thẻ từ & Liên kết\n2.3 Mở cửa DoorLock & Gợi ý BFS" as L2 #FFFFFF;line:475569
+rectangle "3.1 Bẫy Laser chu kỳ (báo 0,65s)\n3.2 Drone FSM 4 pha & A* Min-Heap\n3.3 Quét va chạm Swept AABB" as L3 #FFFFFF;line:475569
+rectangle "4.1 Hack PC Hologram (1,3s)\n4.2 Walkie-Phone [J] & Trợ lý K.A.I.\n4.3 HUD, Audio 5-Bus & VfxPool" as L4 #FFFFFF;line:475569
+rectangle "5.1 Nạp 10 JSON màn & Lore\n5.2 Save/Load đa slot & HighScore\n5.3 Admin [F1], NoClip [F2], [F3]" as L5 #FFFFFF;line:475569
+
+ROOT -down-> S1
+ROOT -down-> S2
+ROOT -down-> S3
+ROOT -down-> S4
+ROOT -down-> S5
+
+S1 -down-> L1
+S2 -down-> L2
+S3 -down-> L3
+S4 -down-> L4
+S5 -down-> L5
+
+legend bottom center
+  <i>Phân rã 3 mức gồm 5 phân hệ chức năng và 15 chức năng lá ánh xạ trực tiếp sang tầng Core, Data và App.</i>
+endlegend
+
+@enduml

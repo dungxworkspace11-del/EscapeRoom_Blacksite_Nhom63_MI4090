@@ -1,0 +1,239 @@
+@startuml Hinh_3_2_UML_TongThe
+' Hinh 3.2 - 01 So do Lop UML Tong the duy nhat (TV1 <-> TV2), bo cuc trang doc A4
+skinparam backgroundColor #FFFFFF
+skinparam dpi 140
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam roundcorner 4
+skinparam padding 3
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 1.2
+skinparam nodesep 12
+skinparam ranksep 20
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1E293B
+  HeaderBackgroundColor #F8FAFC
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #64748B
+  FontStyle bold
+}
+top to bottom direction
+
+package "1. Hợp đồng Giao diện & Lớp cơ sở (EscapeRoom.Core)" as PKG1 {
+  interface IInteractable {
+    + Id : string
+    + Interact(keys)
+  }
+  interface IAtmDevice {
+    + Color, IsLocked
+    + Unlock() / MarkSolved()
+  }
+  abstract class RoomEntity {
+    # _id, _position, _bounds
+    + {abstract} Update(dt)
+  }
+  interface IRoomGrid {
+    + IsWalkable(c)
+    + WorldToGrid(v)
+  }
+  interface IHudObserver {
+    + OnShapeChanged()
+    + OnDoorUnlocked()
+  }
+  interface IAudioObserver {
+    + OnPlayAudio(evt)
+  }
+  interface IInputProvider {
+    + IsActionPressed(a)
+    + RebindKey(a, k)
+  }
+  IInteractable <|-- IAtmDevice
+  RoomEntity -[hidden]down- IAtmDevice
+}
+
+package "2A. TV2 — Thiết bị & Mẫu Decorator (Core)" as PKG2A {
+  abstract class AtmDecoratorBase {
+    # _innerAtm : IAtmDevice
+    + {static} UnwrapBaseEntity(d)
+  }
+  class LockedAtmDecorator {
+    - _requiredKeycardId
+    + Interact() / Unlock()
+  }
+  class LinkedAtmDecorator {
+    - _linkedSlotIndices
+    + Interact()
+  }
+  class AtmDevice {
+    - _color, _state
+    + Interact()
+  }
+  class DoorLock {
+    - _isUnlocked
+    + Unlock() / Lock()
+  }
+  class KeycardItem {
+    - _isCollected
+    + Collect()
+  }
+  class LaserTrap {
+    + IsBeamActive
+    + Update(dt)
+  }
+  AtmDecoratorBase <|-- LockedAtmDecorator
+  AtmDecoratorBase <|-- LinkedAtmDecorator
+}
+
+package "2B. TV2 — World, Factory, Va chạm & BFS (Core)" as PKG2B {
+  class RoomLevel {
+    + Grid, Door, Inventory
+    + ShapeSlots, Atms, Lasers
+    + InteractWithAtm() / PopulateSaveDto()
+  }
+  class PuzzleDeviceFactory {
+    + CreateAtm() / CreateDoor()
+    + CreateLaser() / CreateKeycard()
+  }
+  class ShapeSlot {
+    + CycleNext() / IsMatched
+  }
+  class PlayerInventory {
+    + AddKeycard() / HasKeycard()
+  }
+  class RoomGrid {
+    - _cells : GridCell[,]
+    + IsWalkable(c)
+  }
+  class CollisionDetector {
+    + CheckSweptAabb() / EvaluateFrame()
+  }
+  class PuzzleHintSolver {
+    + SolveForLevel() / Solve()
+  }
+  RoomLevel *-- ShapeSlot
+  RoomLevel *-- PlayerInventory
+  RoomLevel *-- RoomGrid
+  RoomLevel ..> PuzzleDeviceFactory
+  RoomLevel <.. CollisionDetector
+  RoomLevel <.. PuzzleHintSolver
+  PlayerInventory -[hidden]down- CollisionDetector
+  PuzzleDeviceFactory -[hidden]down- PuzzleHintSolver
+  ShapeSlot -[hidden]down- RoomGrid
+}
+
+package "3. TV1 — Phiên chơi, Luật, Command & AI Drone (Core)" as PKG3 {
+  class GameSession {
+    + CurrentLevel, RuleEngine, Drones
+    + StartLevel() / FixedUpdate()
+    + SaveGame() / LoadGame()
+  }
+  class GameStateMachine {
+    - _currentState : IGameState
+    + TryTransitionTo() / TransitionTo()
+  }
+  class RuleEngine {
+    + RemainingTime, Score, StepCount
+    + TickTimer() / FinalizeVictoryScore()
+  }
+  class ScoreCalculator {
+    - _strategy : IScoringStrategy
+    + SetStrategy() / AwardVictoryScore()
+  }
+  interface ICommand {
+    + Execute()
+  }
+  class "Interact/Hint/PauseCommand" as CMDS {
+    + Execute()
+  }
+  class SecurityDrone {
+    - _fsm, _strategy
+    + Update(dt, pos) / HasCaughtPlayer()
+  }
+  class DroneFsm {
+    + TryTransitionTo() / TransitionTo()
+  }
+  interface IDroneAIStrategy {
+    + ComputeNextPosition()
+  }
+  class "EasyPatrol / HardChaseStrategy" as DSTRAT {
+    - _pathfinder : AStarPathfinder
+  }
+  class AStarPathfinder {
+    + FindPath(grid, start, goal)
+  }
+  GameSession *-- GameStateMachine
+  GameSession *-- RuleEngine
+  GameSession *-- SecurityDrone
+  GameSession *-- CMDS
+  RuleEngine *-- ScoreCalculator
+  ICommand <|.. CMDS
+  SecurityDrone *-- DroneFsm
+  SecurityDrone o-- IDroneAIStrategy
+  IDroneAIStrategy <|.. DSTRAT
+  DSTRAT *-- AStarPathfinder
+}
+
+package "4. Tầng Data & Unity App (Composition Root)" as PKG4 {
+  class "JsonLevelLoader / JsonSaveManager /\nHighScoreBoard (+2 Exceptions)" as DATACLS {
+    + LoadLevel() / Save() / Load()
+  }
+  class GameplayController {
+    - _session : GameSession
+    - _hudView : HudView
+    + OnShapeChanged() / OnDoorUnlocked()
+  }
+  class "HudView / AudioManager /\nUnityInputAdapter / VfxPool" as APPCLS {
+    + OnPlayAudio() / IsActionPressed()
+  }
+  GameplayController --> DATACLS
+  GameplayController --> APPCLS
+}
+
+' Ep xep chong doc thanh cot A4 portrait gon gang
+LockedAtmDecorator -[hidden]down- RoomLevel
+LaserTrap -[hidden]down- RoomLevel
+CollisionDetector -[hidden]down- GameSession
+PuzzleHintSolver -[hidden]down- GameSession
+AStarPathfinder -[hidden]down- GameplayController
+ScoreCalculator -[hidden]down- GameplayController
+
+' === 6 QUAN HE UML 2.5 XUYEN TANG (CHIEU DOC KHONG CHU TRINH) ===
+IAtmDevice <|.. AtmDecoratorBase
+IAtmDevice <--o AtmDecoratorBase
+IAtmDevice <|.. AtmDevice
+RoomEntity <|-- AtmDevice
+RoomEntity <|-- DoorLock
+RoomEntity <|-- KeycardItem
+RoomEntity <|-- LaserTrap
+
+IRoomGrid <|.. RoomGrid
+LockedAtmDecorator <.. PuzzleDeviceFactory
+LinkedAtmDecorator <.. PuzzleDeviceFactory
+AtmDevice --* RoomLevel
+DoorLock --* RoomLevel
+LaserTrap --* RoomLevel
+KeycardItem --o PlayerInventory
+
+RoomLevel <-- GameSession
+CollisionDetector <.. GameSession
+PuzzleHintSolver <.. GameSession
+IHudObserver <-- GameSession
+IAudioObserver <-- GameSession
+IRoomGrid <.. AStarPathfinder
+
+GameSession <-- GameplayController
+GameSession ..> DATACLS
+IHudObserver <|.. GameplayController
+IAudioObserver <|.. APPCLS
+IInputProvider <|.. APPCLS
+
+legend bottom center
+  <i>01 Sơ đồ Lớp UML tổng thể (trang dọc A4) — hợp nhất TV1 & TV2 với đủ 6 quan hệ UML 2.5, khớp 100% mã nguồn trên nhánh main.</i>
+endlegend
+
+@enduml

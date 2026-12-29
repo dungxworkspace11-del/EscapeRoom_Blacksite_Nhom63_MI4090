@@ -1,0 +1,47 @@
+@startuml Hinh_3_3_State_GameAndDrone
+' Hinh 3.3 - Hai So do Trang thai phan he TV1 (GameStateMachine & DroneFsm)
+skinparam backgroundColor #FFFFFF
+skinparam dpi 220
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam padding 6
+skinparam ArrowThickness 1.4
+skinparam ArrowColor #1E293B
+skinparam nodesep 40
+skinparam ranksep 36
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1E293B
+  BorderThickness 1.4
+  RoundCorner 10
+  FontStyle bold
+}
+hide empty description
+
+state "(a) [TV1] GameStateMachine — 5 trạng thái vòng đời" as GSM #F8FAFC {
+  [*] -right-> MainMenu
+  MainMenu -right-> Playing : StartLevel(levelId)
+  Playing -down-> Paused : PauseCommand [Esc]
+  Paused -up-> Playing : Resume()
+  Playing -right-> Victory : [DoorUnlocked && EnteredDoor]
+  Playing -down-> GameOver : [RemainingTime <= 0]
+  Victory -up-> MainMenu : ReturnToMainMenu()
+  GameOver -left-> MainMenu : ReturnToMainMenu()
+}
+
+state "(b) [TV1] DroneFsm — 4 trạng thái AI tuần tra" as DFSM #F8FAFC {
+  [*] -right-> Patrol
+  Patrol -right-> Alert : [dist <= AlertRadius]
+  Alert -down-> Chase : [HardStrategy && inRange]
+  Alert -left-> Patrol : [lost && atHome]
+  Chase -left-> Return : [lostTarget]
+  Return -up-> Patrol : [atHomeWaypoint]
+  Return -right-> Alert : [re-detect]
+}
+
+legend bottom center
+  <i>Guard O(1) qua TransitionTable chặn nhảy cóc cấm (MainMenu → Paused/Victory; Patrol → Chase; Chase → Patrol).</i>
+endlegend
+
+@enduml

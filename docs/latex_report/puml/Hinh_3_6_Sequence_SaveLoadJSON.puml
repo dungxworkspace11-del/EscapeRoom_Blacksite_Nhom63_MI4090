@@ -1,0 +1,60 @@
+@startuml Hinh_3_6_Sequence_SaveLoadJSON
+' Hinh 3.6 - So do Tuan tu 2 (TV2 <-> TV1): Luu & Tai tien trinh JSON 2 phan he
+skinparam backgroundColor #FFFFFF
+skinparam dpi 180
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #1E293B
+skinparam ArrowThickness 1.3
+skinparam LifeLineBorderColor #475569
+skinparam LifeLineBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #1E293B
+skinparam ParticipantBackgroundColor #F8FAFC
+autonumber
+
+participant "SaveSlotRegistry /\nGameplayController" as GC
+participant "GameSession\n(Core TV1)" as GS
+participant "RoomLevel & Drones\n(Core TV2+TV1)" as CORE
+participant "JsonSaveManager\n(ISaveStorage TV2)" as SAVE
+
+== Luồng Lưu tiến trình (SaveGame) ==
+GC -> GS : SaveGame(slotId)
+activate GC
+activate GS
+
+GS -> CORE : RoomLevel.PopulateSaveDto(dto)\n+ Drone.ExportSaveState()
+activate CORE
+CORE --> GS : GameSaveDto (đủ trạng thái TV1 & TV2)
+deactivate CORE
+
+GS -> SAVE : Save(slotId, GameSaveDto)
+activate SAVE
+SAVE --> GS : Ghi tệp JSON thành công
+deactivate SAVE
+deactivate GS
+
+== Luồng Tải tiến trình (LoadGame & Chặn tệp hỏng) ==
+GC -> GS : LoadGame(slotId)
+activate GS
+
+GS -> SAVE : Load(slotId) [validate cú pháp & số âm]
+activate SAVE
+alt Tệp JSON hợp lệ
+  SAVE --> GS : GameSaveDto
+  deactivate SAVE
+  GS -> CORE : RestoreFromSaveDto(dto)\n+ RestoreFromSaveState() + RuleEngine.RestoreState()
+  activate CORE
+  CORE --> GS : Khôi phục 100% trạng thái 2 phân hệ
+  deactivate CORE
+  GS --> GC : true (Đồng bộ HUD & View 3D)
+else Tệp JSON hỏng hoặc thiếu trường
+  SAVE --> GS : throw SaveCorruptedException
+  GS --> GC : Bắt ngoại lệ → đánh dấu IsCorrupted = true (0 crash)
+end
+deactivate GS
+deactivate GC
+
+@enduml

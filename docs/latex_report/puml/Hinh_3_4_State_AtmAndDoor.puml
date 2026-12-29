@@ -1,0 +1,42 @@
+@startuml Hinh_3_4_State_AtmAndDoor
+' Hinh 3.4 - So do Trang thai thiet bi ATM / LockedAtmDecorator & DoorLock (TV2)
+skinparam backgroundColor #FFFFFF
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam padding 6
+skinparam ArrowThickness 1.4
+skinparam ArrowColor #1E293B
+skinparam nodesep 40
+skinparam ranksep 34
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1E293B
+  BorderThickness 1.4
+  RoundCorner 10
+  FontStyle bold
+}
+hide empty description
+
+state "(a) [TV2] AtmDevice / LockedAtmDecorator" as ATM #F8FAFC {
+  [*] -down-> Locked : [RequiredKeycardId != empty]
+  [*] -down-> Active : [Không niêm phong]
+  Locked -right-> Locked : Interact() [!hasKeycard]\n/ AtmLocked
+  Locked -down-> Active : Interact() [hasKeycard]\n/ Unlock() (StepCount không đổi)
+  Active -right-> Active : Interact() [!AllMatched]\n/ CycleSlots() & StepCount++
+  Active -down-> Solved : [AreAllSlotsMatched() == true]\n/ MarkSolved()
+}
+
+state "(b) [TV2] DoorLock (Guard Idempotent)" as DOOR #F8FAFC {
+  [*] -down-> DoorLocked
+  DoorLocked -down-> DoorUnlocked : Unlock() [!_isUnlocked] / return true
+  DoorUnlocked -right-> DoorUnlocked : Unlock() [_isUnlocked]\n/ return false (Idempotent)
+  DoorUnlocked -up-> DoorLocked : Lock() / Reset màn
+}
+
+legend bottom center
+  <i>Mở niêm phong LockedAtmDecorator bằng thẻ từ không tăng StepCount (BUG-TV1-03); DoorLock.Unlock() bảo vệ idempotent.</i>
+endlegend
+
+@enduml

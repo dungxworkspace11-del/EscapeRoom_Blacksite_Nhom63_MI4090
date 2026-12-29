@@ -1543,18 +1543,40 @@ PT-16 & TV2 $\rightarrow$ TV1 & LV10 \& Victory BXH & Giải 5 cột, 2 thẻ, 2
 }
 
 % ==========================================================================
-% PHAN 6: KET LUAN (CHUONG RIENG VIET DANG DOAN VAN HOC THUAT)
+% PHAN 6: KET LUAN (CHUONG RIENG THEO VAN PHONG CUA NHOM)
 % ==========================================================================
 \clearpage
 \section{Kết luận}
 \label{sec:c6}
 
-Đồ án \textbf{Xây dựng trò chơi phiêu lưu giải đố 3D bằng Unity -- BLACKSITE-09} của \textbf{Nhóm 63} (\textbf{Nguyễn Huy Đức -- 202418871} và \textbf{Nguyễn Tiến Dũng -- 202418878}) đã hoàn thiện trọn vẹn cả hai khía cạnh sản phẩm chơi được và kiến trúc phần mềm hướng đối tượng. Về mặt trải nghiệm, trò chơi cung cấp chiến dịch hoàn chỉnh gồm 10 phân khu độc bản được dữ liệu hóa 100\% bằng JSON (\code{LV01}--\code{LV10}), gắn kết bởi cốt truyện xuyên suốt về Đối tượng 07 và trợ lý AI K.A.I., kết hợp các cơ chế giải đố nhiều tầng (nhặt Walkie-Phone, hack máy tính Hologram, Điện thoại \code{[J]}, bảng khóa 3--5 cột hình, thẻ từ niêm phong, mạch khóa liên kết, bẫy tia Laser chu kỳ và 2 cấp độ AI Security Drone) cùng hệ thống lưu/tải đa ô lưu tùy tên, chế độ quản trị Admin \code{[F1]} và gói phát hành độc lập \code{BLACKSITE09.exe} trên Windows 64-bit.
+\subsection{Tổng kết kết quả đạt được}
+Với đề tài \textbf{Xây dựng trò chơi phiêu lưu giải đố 3D bằng Unity -- BLACKSITE-09}, \textbf{Nhóm 63} chúng em, gồm \textbf{Nguyễn Huy Đức (202418871)} và \textbf{Nguyễn Tiến Dũng (202418878)}, đã hoàn thành một trò chơi chơi được trọn vẹn từ đầu đến cuối, đi cùng một kiến trúc phần mềm được tổ chức theo hướng đối tượng.
 
-Về mặt thiết kế hướng đối tượng, nhóm đã triển khai thành công kiến trúc 3 tầng tách biệt hoàn toàn giữa \code{EscapeRoom.Core} (44 tệp mã nguồn thuần C\#, \textbf{0\% phụ thuộc \code{UnityEngine}}), \code{EscapeRoom.Data} và \code{EscapeRoom.App} theo nguyên lý Đảo ngược Phụ thuộc (DIP) với 0 phụ thuộc vòng tròn. Hệ thống đáp ứng đầy đủ các chuẩn mực kỹ thuật phần mềm của học phần MI4090: 15 lớp/cấu trúc miền thực chất cùng 8 Enum miền, 4 thuật toán phi tầm thường ($A^*$ Min-Heap, Drone FSM $O(1)$, Swept AABB Slab Method, bộ giải gợi ý đường đi ngắn nhất BFS), 7 mẫu thiết kế GoF trải đủ cả 3 nhóm Creational--Structural--Behavioral (tách riêng \code{VfxPool}) và phân công dọc cân đối giữa hai thành viên (44,9\% TV1 / 55,1\% TV2 trên lõi OOP).
+Về phía người chơi, BLACKSITE-09 có 10 phân khu (\code{LV01}--\code{LV10}) được nối với nhau bằng câu chuyện về Đối tượng 07 và trợ lý AI K.A.I. Trên hành trình đó, người chơi nhặt Walkie-Phone, hack máy tính Hologram, dùng điện thoại, mở bảng khóa cột hình, tìm thẻ từ, nối mạch khóa, né bẫy laser và đối phó với Security Drone ở hai cấp độ. Trò chơi cũng hỗ trợ lưu/tải nhiều ô với tên tùy chọn, có chế độ Admin và được đóng gói thành tệp \code{BLACKSITE09.exe} chạy trên Windows 64-bit.
 
-Chất lượng và độ tin cậy của hệ thống được xác thực chặt chẽ thông qua kiểm thử tự động độc lập với Engine: toàn bộ \textbf{44/44 ca kiểm thử xUnit} (30 Unit Tests, 8 Integration Tests và 6 Regression Tests sử dụng 7 nhóm Test Doubles) đều đạt kết quả PASS trong $2{,}8$ giây; \textbf{5/5 đột biến} tiêm trực tiếp vào các nhánh logic cốt lõi (M1--M5) đều bị phát hiện và tiêu diệt (KILLED); \textbf{9 lỗi thực tế} phát sinh trong quá trình phát triển và tích hợp được ghi vết đầy đủ 6 cột gắn với mã commit và kiểm thử hồi quy; đồng thời toàn bộ \textbf{16/16 kịch bản playtest chéo} giữa hai thành viên trên Unity đều đạt yêu cầu với 0 khối \code{catch \{\}} rỗng và 0 lỗi sập ứng dụng.
+Về phía thiết kế, chúng em chia hệ thống thành ba tầng \code{EscapeRoom.Core}, \code{EscapeRoom.Data} và \code{EscapeRoom.App}, áp dụng nguyên lý Đảo ngược phụ thuộc và không để xảy ra phụ thuộc vòng. Riêng tầng Core gồm 44 tệp C\# thuần, hoàn toàn không phụ thuộc vào \code{UnityEngine}. Hệ thống có 15 lớp/cấu trúc miền thực chất, 8 enum, 4 thuật toán không tầm thường ($A^*$ dùng Min-Heap, FSM cho Drone, Swept AABB, BFS gợi ý đường đi) và 7 mẫu thiết kế GoF thuộc đủ ba nhóm. Khối lượng phần lõi OOP được chia tương đối cân bằng: 44,9\% và 55,1\%.
 
-Bên cạnh những kết quả đạt được, sản phẩm hiện tại vẫn còn một số giới hạn nhất định như cấu trúc 10 phân khu được thiết kế cố định qua tệp JSON (chưa có trình sinh màn chơi thủ tục tại runtime) và mới hỗ trợ chế độ chơi đơn ngoại tuyến trên nền tảng Windows 64-bit. Trong hướng phát triển tiếp theo, nhờ nền tảng kiến trúc mở theo nguyên lý OCP (Decorator cho thiết bị khóa, Strategy cho hành vi AI/tính điểm và dữ liệu hóa JSON tách biệt hoàn toàn khỏi engine), hệ thống có thể dễ dàng mở rộng thêm trình biên tập màn chơi trực quan cho người dùng cuối, bổ sung các biến thể bẫy môi trường mới, đồng bộ bảng xếp hạng trực tuyến và mở rộng sang nhiều phân khu cốt truyện mới mà không cần sửa đổi tầng lõi hiện có.
+Về chất lượng, cả 44/44 ca kiểm thử xUnit đều đạt trong 2,8 giây (30 Unit, 8 Integration, 6 Regression). Cả 5 đột biến cài vào logic cốt lõi đều bị phát hiện. 9 lỗi gặp trong quá trình làm được ghi lại kèm mã commit và kiểm thử hồi quy. 16/16 kịch bản playtest chéo đều đạt, không có lỗi sập ứng dụng.
+
+\subsection{Bài học kinh nghiệm}
+Điều chúng em rút ra rõ nhất là thiết kế tốt giúp mình đỡ vất vả về sau. Việc tách logic khỏi Unity lúc đầu có vẻ tốn công, nhưng nhờ vậy phần lõi có thể được kiểm thử trong vài giây mà không cần mở Editor.
+
+Thứ hai, mẫu thiết kế chỉ có giá trị khi giải quyết một vấn đề cụ thể. Hiểu khi nào cần dùng quan trọng hơn việc dùng được thật nhiều mẫu.
+
+Thứ ba, kiểm thử không phải việc để dành đến cuối. Ghi lại từng lỗi và viết kiểm thử hồi quy giúp chúng em tự tin hơn mỗi khi sửa mã.
+
+Cuối cùng, làm việc nhóm cần sự rõ ràng. Phân công cụ thể, quản lý mã bằng commit và playtest chéo giúp mỗi thành viên nhìn ra những điều người còn lại dễ bỏ sót.
+
+\subsection{Hạn chế và hướng phát triển}
+Sản phẩm vẫn còn những điểm chúng em chưa làm được. Các màn chơi được thiết kế cố định trong tệp JSON, chưa có khả năng sinh màn tự động, và trò chơi mới chỉ hỗ trợ chơi đơn ngoại tuyến trên Windows 64-bit.
+
+Nếu có thêm thời gian, chúng em muốn xây dựng trình biên tập màn chơi trực quan, bổ sung các loại bẫy và phân khu cốt truyện mới, đồng thời thêm bảng xếp hạng trực tuyến. Kiến trúc hiện tại đã tính đến việc mở rộng (Decorator cho thiết bị khóa, Strategy cho AI và tính điểm), nên phần lớn nội dung mới có thể được thêm vào mà ít phải sửa phần lõi.
+
+\subsection{Lời cảm ơn}
+Chúng em xin chân thành cảm ơn thầy \textbf{TS. Trần Ngọc Thăng}, giảng viên học phần MI4090, đã tận tình giảng dạy và góp ý để chúng em hoàn thành đồ án. Những kiến thức trong học phần đã giúp chúng em hiểu rằng lập trình hướng đối tượng không chỉ là viết các lớp, mà còn là cách tổ chức một hệ thống sao cho dễ hiểu, dễ kiểm thử và dễ phát triển.
+
+Do thời gian và kinh nghiệm còn hạn chế, đồ án khó tránh khỏi thiếu sót. Chúng em rất mong nhận được nhận xét của thầy để tiếp tục hoàn thiện sản phẩm và rút kinh nghiệm cho những dự án sau.
+
+\noindent Chúng em xin trân trọng cảm ơn!
 
 \end{document}
